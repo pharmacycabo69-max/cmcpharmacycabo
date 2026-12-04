@@ -20,6 +20,15 @@ const nextConfig: NextConfig = {
       { source: "/cabonurse/success", destination: "/iv-therapy/success", permanent: true },
       { source: "/ivtherapy", destination: "/iv-therapy", permanent: true },
       // Old WooCommerce/WordPress URLs that still get visits or backlinks
+      // Historical URLs with Search Console impressions that returned 404 after the migration (checked 4 Dec 2026)
+      { source: "/cmc-pharmacy-single-product", destination: "/shop", permanent: true },
+      { source: "/about-us", destination: "/about-us-pharmacy-delivery", permanent: true },
+      { source: "/delivery-shipping", destination: "/delivery-areas", permanent: true },
+      { source: "/:year(20\\d{2})/:path*", destination: "/blog", permanent: true },
+      { source: "/product-category/:cat/page/:n(\\d+)", destination: "/product-category/:cat?page=:n", permanent: true },
+      { source: "/product/:slug(eternal-nutrition-infinity-vitamin-d3-k2-liposomal-k2-mk4mk7-d3-mct-folato-.+-150-caps)", destination: "/product/eternal-nutrition-infinity-vitamin-d3-k2-liposomal-k2-mk4mk7-d3-mct-folato-150-caps", permanent: true },
+      { source: "/product/t-shirt-cerveceria-nomada-x-new-era-short-sleeve-oversize-2", destination: "/shop", permanent: true },
+      { source: "/product/x-rush-treadmill-professional-electric-foldable-10-km-entrenamiento-for-casa-gimnasio", destination: "/product-category/medical-equipment", permanent: true },
       { source: "/cart", destination: "/shop", permanent: true },
       { source: "/checkout", destination: "/shop", permanent: true },
       { source: "/my-account", destination: "/shop", permanent: true },
