@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import merged from "./content/merged-pages.json";
+import retired from "./content/retired-products.json";
 
 const nextConfig: NextConfig = {
   images: { formats: ["image/avif", "image/webp"], qualities: [60, 75] },
@@ -26,9 +27,16 @@ const nextConfig: NextConfig = {
       { source: "/delivery-shipping", destination: "/delivery-areas", permanent: true },
       { source: "/:year(20\\d{2})/:path*", destination: "/blog", permanent: true },
       { source: "/product-category/:cat/page/:n(\\d+)", destination: "/product-category/:cat?page=:n", permanent: true },
+      // Imported slugs with non-ASCII characters ("·", "，", "³") now live at their ASCII slug (cleanSlug in lib/products.ts)
       { source: "/product/:slug(eternal-nutrition-infinity-vitamin-d3-k2-liposomal-k2-mk4mk7-d3-mct-folato-.+-150-caps)", destination: "/product/eternal-nutrition-infinity-vitamin-d3-k2-liposomal-k2-mk4mk7-d3-mct-folato-150-caps", permanent: true },
-      { source: "/product/t-shirt-cerveceria-nomada-x-new-era-short-sleeve-oversize-2", destination: "/shop", permanent: true },
-      { source: "/product/x-rush-treadmill-professional-electric-foldable-10-km-entrenamiento-for-casa-gimnasio", destination: "/product-category/medical-equipment", permanent: true },
+      { source: "/product/:slug(eternal-nutrition-essentials-turmeric-95-ginger-supercritico-piperina-antiinflamatorio-natural-.+-100-caps)", destination: "/product/eternal-nutrition-essentials-turmeric-95-ginger-supercritico-piperina-antiinflamatorio-natural-100-caps", permanent: true },
+      { source: "/product/:slug(scale-sun-grasa-body[^-].*scale-grasa-body-smart-bluetooth-5-0scale-digital)", destination: "/product/scale-sun-grasa-body-scale-grasa-body-smart-bluetooth-5-0scale-digital", permanent: true },
+      { source: "/product/:slug(affresh-cleanser-parrillas-induccia[^-].*n-284gr-10oz)", destination: "/product/affresh-cleanser-parrillas-induccia-n-284gr-10oz", permanent: true },
+      // WordPress feeds and leftovers that Google still crawls (Search Console 404 report, 4 Dec 2026)
+      { source: "/feed", destination: "/blog", permanent: true },
+      { source: "/:path+/feed", destination: "/:path+", permanent: true },
+      { source: "/shop-1", destination: "/shop", permanent: true },
+      { source: "/product", destination: "/shop", permanent: true },
       { source: "/cart", destination: "/shop", permanent: true },
       { source: "/checkout", destination: "/shop", permanent: true },
       { source: "/my-account", destination: "/shop", permanent: true },
@@ -36,6 +44,10 @@ const nextConfig: NextConfig = {
       { source: "/category/:path*", destination: "/blog", permanent: true },
       // Duplicate hotel posts merged into their landing page (content/merged-pages.json)
       ...Object.entries(merged)
+        .filter(([from]) => !from.startsWith("_"))
+        .map(([from, to]) => ({ source: `/${from}`, destination: `/${to}`, permanent: true })),
+      // Hidden catalog products (no photo, no price) go to their category (content/retired-products.json)
+      ...Object.entries(retired)
         .filter(([from]) => !from.startsWith("_"))
         .map(([from, to]) => ({ source: `/${from}`, destination: `/${to}`, permanent: true })),
     ];
