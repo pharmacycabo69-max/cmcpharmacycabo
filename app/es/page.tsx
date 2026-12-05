@@ -41,8 +41,8 @@ export default function Inicio() {
         <div className="mx-auto grid max-w-[76rem] items-center gap-10 px-4 pb-14 pt-10 lg:grid-cols-[1.05fr_1fr] lg:pb-20 lg:pt-14">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-navy ring-1 ring-line"><span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden />Farmacéuticos por WhatsApp de 8 am a 11:30 pm</p>
-            <h1 className="mt-5 font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-tight text-navy sm:text-6xl">¿Cómo podemos ayudarte hoy?</h1>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">Atención médica y farmacia a domicilio en Los Cabos. Farmacéuticos y médicos bilingües, en tu hotel, villa o casa.</p>
+            <h1 className="mt-5 font-display text-[2.1rem] font-extrabold leading-[1.05] tracking-tight text-navy sm:text-5xl lg:text-[3.35rem]">Farmacia a domicilio y concierge médico en Cabo San Lucas</h1>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">Atención médica y farmacia a domicilio en Los Cabos. Farmacéuticos y médicos bilingües, en tu hotel, villa o casa. ¿Cómo podemos ayudarte hoy?</p>
             <HeroSearch lang="es" />
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               <Link href="/request" className="btn btn-primary !py-3.5">Solicitar disponibilidad de medicamentos</Link>

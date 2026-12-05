@@ -17,12 +17,13 @@ import { SITE, abs } from "@/lib/site";
 import { DOCTOR, MEDICAL_PRICES } from "@/lib/team";
 
 export const metadata: Metadata = {
-  title: { absolute: "Cabo San Lucas Pharmacy: Hotel Delivery | CMC Pharmacy Cabo" },
+  // Keeps "Cabo San Lucas pharmacy" (top Search Console query family) first, then the service and the brand
+  title: { absolute: "Cabo San Lucas Pharmacy Delivery | CMC Pharmacy & Doctors" },
   description:
     "Pharmacy delivery to every hotel in Cabo San Lucas & San José del Cabo, 8 am–11:30 pm. English-speaking doctors, IV therapy, lab tests. Free delivery from $99.",
   alternates: { canonical: "/", languages: { en: "/", es: "/es", "x-default": "/" } },
   openGraph: {
-    title: "Cabo San Lucas Pharmacy: Hotel Delivery | CMC Pharmacy Cabo",
+    title: "Cabo San Lucas Pharmacy Delivery | CMC Pharmacy & Doctors",
     description: "Pharmacy delivery to every hotel in Los Cabos, English-speaking doctors, IV therapy and lab tests.",
     url: "/",
   },
@@ -37,6 +38,19 @@ const INTENTS: { icon: Icon; t: string; d: string; href: string; cta: string }[]
   { icon: IconFlask, t: "I need a medical test", d: "Lab tests and X-ray, coordinated by our doctors.", href: "/lab-tests-imaging", cta: "Request a quote" },
   { icon: IconCard, t: "I have travel insurance", d: "US & Canadian policies, verified before your visit.", href: "/international-insurance", cta: "Verify my insurance" },
   { icon: IconSparkle, t: "Aesthetic medicine", d: "Lip fillers, botulinum toxin, rejuvenation, brightening.", href: "/aesthetic-medicine", cta: "See treatments" },
+];
+
+/** Commercial quick access under the hero H1: plain links, so they also pass relevance to each landing page. */
+const QUICK_ACCESS: [string, string][] = [
+  ["Shop pharmacy", "/shop"],
+  ["Hotel delivery", "/24-7-pharmacy-delivery-cabo-san-lucas"],
+  ["Home doctor", "/hotel-doctor-cabo"],
+  ["Video consultation", "/doctor-consultation"],
+  ["IV therapy", "/iv-therapy"],
+  ["Group IV therapy", "/iv-therapy#menu"],
+  ["Medical tests", "/lab-tests-imaging"],
+  ["Aesthetic medicine", "/aesthetic-medicine"],
+  ["International insurance", "/international-insurance"],
 ];
 
 const STEPS = [
@@ -82,8 +96,13 @@ export default function Home() {
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-white/15">
               <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden />Medical concierge &amp; pharmacy · Los Cabos
             </p>
-            <h1 className="mt-5 font-display text-[2.5rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl">How can we help you <span className="bg-gradient-to-r from-teal-300 to-cyan-200 bg-clip-text text-transparent">today?</span></h1>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">Medical care and pharmacy delivery in Los Cabos: medicine to your room, a doctor by video, at the clinic or at your hotel, IV therapy and tests, in English or Spanish.</p>
+            <h1 className="mt-5 font-display text-[2.15rem] font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.35rem]">Pharmacy Delivery &amp; Medical Concierge <span className="bg-gradient-to-r from-teal-300 to-cyan-200 bg-clip-text text-transparent">in Cabo San Lucas</span></h1>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">Medicine to your room, a doctor by video, at the clinic or at your hotel, IV therapy and tests across Los Cabos, in English or Spanish. How can we help you today?</p>
+            <nav aria-label="Quick access" className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+              {QUICK_ACCESS.map(([label, href]) => (
+                <Link key={label} href={href} className="shrink-0 whitespace-nowrap rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/20">{label}</Link>
+              ))}
+            </nav>
             <ConciergeConsole />
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               <Link href="/request" className="btn btn-primary !py-3.5">Request medication availability</Link>
