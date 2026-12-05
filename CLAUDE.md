@@ -49,6 +49,19 @@ sends clean paths only). robots/noindex are not security: private routes require
 `isRx()` / `isControlled()` in `lib/products.ts`: Rx items require a prescription answer; controlled medicines are
 never requested online. Do not add restricted-medicine keywords to ads.
 
+## SEO and indexing
+- Never request a Search Console removal ("Retirada de URLs") for a prefix of this site: a prefix removal of
+  `https://cmcpharmacycabo.com/` hid the whole domain from 20 Oct 2026 until it was cancelled on 4 Dec 2026.
+- Do not delete or rename indexed URLs without a 301. Old URLs Google still crawls are redirected in
+  `next.config.ts`: hotel posts (`content/merged-pages.json`), hidden catalog products with no photo and no price
+  (`content/retired-products.json`; regenerate it if the catalog changes), WordPress feeds and sitemaps.
+- Redirect patterns must not match their own destination (a `.+` between two fixed parts can match `-`: use
+  `[^-].*`). Test with `curl -L` and check the redirect count.
+- `/sitemap.xml` is a sitemap index (`app/sitemap-index.xml`) served through rewrites, also at the old WordPress
+  sitemap URLs. IndexNow key: `public/412254c86f7e94e85c58f3032f68e79f.txt`; submit only changed URLs, once.
+- Search, request, concierge, payment and tracking pages stay `noindex` / disallowed.
+- A requested indexing is not an indexed page: confirm with URL Inspection ("La URL está en Google").
+
 ## Workflow
 - Work on a branch, push it, let Vercel build the preview; merge to `main` only with the owner's explicit OK.
 - The local index cannot hold some WordPress mirror paths with `?` (Windows): commit with plumbing
