@@ -6,7 +6,7 @@ import { MAX_QTY, clearRequest, newRequestId, setQty, useRequest, type RequestIt
 
 const WA_NUMBER = "5216242261023"; // bot line (V4 §4)
 const AREAS = ["Cabo San Lucas", "Tourist Corridor", "San José del Cabo", "Other / not sure"];
-const WINDOWS = ["As soon as possible", "Morning (7 am – 12 pm)", "Afternoon (12 – 6 pm)", "Evening (6 – 11 pm)"];
+const WINDOWS = ["As soon as possible", "Morning (8 am – 12 pm)", "Afternoon (12 – 6 pm)", "Evening (6 – 11:30 pm)"];
 const LAST = "cmc-request-last";
 
 type Contact = { name: string; phone: string; area: string; place: string; window: string; rx: "" | "have" | "need" | "none"; instructions: string };
@@ -150,7 +150,7 @@ export function RequestView() {
         </ul>
         <div className="space-y-1 border-t border-line bg-surface px-6 py-4 text-sm">
           {priced.length > 0 && <p className="flex justify-between font-semibold text-navy"><span>Catalog subtotal{priced.length < items.length ? " (priced items)" : ""}</span><span>{money(subtotal)}</span></p>}
-          <p className="text-slate-600">Catalog prices are a reference. The pharmacist confirms availability, final price and delivery fee (free on orders of $59 or more) before anything is charged.</p>
+          <p className="text-slate-600">Catalog prices are a reference. The pharmacist confirms availability, final price and delivery fee (free on orders of $99 or more) before anything is charged.</p>
         </div>
         <div className="px-6 py-4"><Link href="/shop" className="text-sm font-semibold text-brand hover:underline">← Keep browsing</Link></div>
       </section>

@@ -19,7 +19,7 @@ import { DOCTOR, MEDICAL_PRICES } from "@/lib/team";
 export const metadata: Metadata = {
   title: { absolute: "Cabo San Lucas Pharmacy: Hotel Delivery | CMC Pharmacy Cabo" },
   description:
-    "Pharmacy delivery to every hotel in Cabo San Lucas & San José del Cabo, 7 am–11 pm. English-speaking doctors, IV therapy, lab tests. Free delivery from $59.",
+    "Pharmacy delivery to every hotel in Cabo San Lucas & San José del Cabo, 8 am–11:30 pm. English-speaking doctors, IV therapy, lab tests. Free delivery from $99.",
   alternates: { canonical: "/", languages: { en: "/", es: "/es", "x-default": "/" } },
   openGraph: {
     title: "Cabo San Lucas Pharmacy: Hotel Delivery | CMC Pharmacy Cabo",
@@ -46,7 +46,7 @@ const STEPS = [
 ];
 
 const FAQ = [
-  { q: "Is there a pharmacy near me in Cabo San Lucas?", a: `Yes. The ${SITE.parent} network has ${LOCATIONS.length} pharmacies in Cabo San Lucas open every day from 8 am to 6 pm, and ${SITE.name}, its delivery service, brings medicine to your hotel, villa or home from 7 am to 11 pm.` },
+  { q: "Is there a pharmacy near me in Cabo San Lucas?", a: `Yes. The ${SITE.parent} network has ${LOCATIONS.length} pharmacies in Cabo San Lucas open every day from 8 am to 6 pm, and ${SITE.name}, its delivery service, brings medicine to your hotel, villa or home from 8 am to 11:30 pm.` },
   { q: "Do you deliver to my hotel?", a: "We deliver to hotels, resorts, villas and vacation rentals in Cabo San Lucas, San José del Cabo and the Corridor. Some hotels only accept deliveries at the front desk or the entrance; we coordinate the hand-over with you." },
   { q: "Do I pay online?", a: "Not for pharmacy orders. You send a request, a pharmacist confirms availability and the total, and you pay through the channel we agree on. Some medical services, like IV therapy, take a deposit when you book." },
   { q: "Can I get prescription medication?", a: "Prescription-only medicines are dispensed only with a valid prescription. If you don't have one, our English-speaking doctors can see you by video, at the clinic or at your hotel." },
