@@ -79,7 +79,7 @@ export default function Home() {
             <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-navy ring-1 ring-line">
               <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden />Pharmacists on WhatsApp {SITE.deliveryHours.label.replace(", every day", " daily")}
             </p>
-            <h1 className="mt-5 font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-tight text-navy sm:text-6xl">How can we help you today?</h1>
+            <h1 className="mt-5 font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-tight text-navy sm:text-6xl">Pharmacy delivery to your hotel in Cabo San Lucas</h1>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">Medical care and pharmacy delivery in Los Cabos. English-speaking pharmacists and doctors, to your hotel, villa or home.</p>
             <HeroSearch />
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">

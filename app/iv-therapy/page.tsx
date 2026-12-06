@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HotelConcierge } from "@/components/HotelConcierge";
 import Image from "next/image";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { BookDripButton } from "@/components/BookDripButton";
@@ -99,6 +100,8 @@ export default function IvTherapy() {
           </ol>
         </div>
       </section>
+
+      <HotelConcierge topic="iv" />
 
       <section className="section" aria-labelledby="zones">
         <h2 id="zones" className="h2">Hotel &amp; villa delivery across Los Cabos</h2>
