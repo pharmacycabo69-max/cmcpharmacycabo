@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HotelConcierge } from "@/components/HotelConcierge";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import Image from "next/image";
@@ -121,6 +122,8 @@ export default function HotelDoctor() {
             ))}
           </ol>
         </section>
+
+        <HotelConcierge topic="hotel-doctor" inset />
 
         <section className="py-4" aria-labelledby="where">
           <h2 id="where" className="text-2xl font-bold tracking-tight">Where we make house calls</h2>

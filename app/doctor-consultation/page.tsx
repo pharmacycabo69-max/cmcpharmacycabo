@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HotelConcierge } from "@/components/HotelConcierge";
 import Image from "next/image";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { InsuranceNotice } from "@/components/InsuranceNotice";
@@ -143,6 +144,8 @@ export default function DoctorConsultation() {
       <div className="mt-12"><InsuranceNotice compact /></div>
 
       <RelatedServices current="/doctor-consultation" />
+
+      <HotelConcierge topic="doctor" inset />
 
       <section className="mt-12" aria-labelledby="faq-h">
         <h2 id="faq-h" className="text-xl font-semibold">Frequently asked questions</h2>
