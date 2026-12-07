@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 const FAQ = [
   { q: "Is there a pharmacy near me in Cabo San Lucas?", a: `Yes. The ${SITE.parent} network has ${LOCATIONS.length} pharmacies in Cabo San Lucas, in Centro, downtown and the Marina area (${LOCATIONS.map((l) => l.gbpName).filter((n, i, a) => a.indexOf(n) === i).join(", ")}). They are open every day; hours vary by store, and Mercado Marina is open 24 hours.` },
-  { q: "What are the pharmacy opening hours?", a: "All our pharmacies are open every day, 8:00 am to 6:00 pm. If you need something outside those hours, our delivery service brings it to your hotel or villa every day from 8 am to 11:30 pm." },
+  { q: "What are the pharmacy opening hours?", a: `Every store is open every day, with the hours of its Google profile: ${LOCATIONS.map((l) => `${l.placeLabel} ${hoursSummary(l.hours).replace(/^Every day, /, "").toLowerCase()}`).join("; ")}. Outside those hours, our delivery service brings your order to your hotel or villa every day from 8 am to 11:30 pm.` },
   { q: "Do the pharmacists speak English?", a: "Yes. Our stores and our delivery team attend in English and Spanish." },
   { q: "Can I get prescription medicine?", a: "Prescription-only medicines are dispensed with a valid prescription. If you don't have one, our English-speaking doctors can see you by video or at our clinic." },
   { q: "Do you deliver to my hotel instead?", a: `Yes. ${SITE.name}, the delivery service of ${SITE.parent}, delivers to every hotel, resort, villa and vacation rental in Los Cabos every day from 8 am to 11:30 pm. Delivery is free on orders of $${SITE.freeDeliveryFrom} or more.` },

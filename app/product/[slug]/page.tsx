@@ -51,7 +51,7 @@ export default async function Product({ params }: Props) {
     rx ? `Hi, I have a prescription for: ${item}. I'll send a photo of it here.`
     : `Hi, ${hasPrice(p) ? "I'd like to order" : "I'd like the price and availability of"}: ${item}`,
   );
-  const same = cat ? products.filter((x) => x.cats.includes(cat.id) && x.id !== p.id && x.img).slice(0, 4) : [];
+  const same = cat ? products.filter((x) => x.cats.includes(cat.id) && x.id !== p.id && x.img).slice(0, 8) : [];
   const ld = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.sku ?? undefined, mpn: p.sku ?? undefined,
     description: text(p.short || p.description).slice(0, 300) || p.name,
