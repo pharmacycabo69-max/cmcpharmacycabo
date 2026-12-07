@@ -36,7 +36,7 @@ const GROUPS: { title: string; items: { q: string; a: string }[] }[] = [
     title: "Doctors, IV therapy & other services",
     items: [
       { q: "Is this an emergency service?", a: "No. In an emergency, call 911 or go to the nearest hospital. We provide general consultations, IV therapy and other services by appointment." },
-      { q: "How much is IV therapy?", a: "At your hotel or villa: IV therapy $159, Multivitamin $189 and NAD+ $279. At the clinic: IV therapy $129, Multivitamin $154 and NAD+ $279. Groups of 3 or more: ask us for a group quote. USD, taxes included, after a medical assessment. Nothing is charged before we confirm your time." },
+      { q: "How much is IV therapy?", a: "At your hotel or villa: IV therapy $159, Multivitamin $189 and NAD+ $279. At the clinic: IV therapy $129, Multivitamin $154 and NAD+ $279. Groups of 3 or more: ask us for a group quote. USD, taxes included, after a medical assessment. When you book online you pay the full price by card; if we cannot attend you, we refund 100%." },
       { q: "Do you offer lab tests and imaging?", a: "Yes. Our medical team coordinates blood work, urine and stool tests, X-rays and ultrasound. Ask for a quote on WhatsApp." },
     ],
   },
