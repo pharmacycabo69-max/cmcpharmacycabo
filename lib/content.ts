@@ -71,6 +71,12 @@ const CLAIMS: [RegExp, string | ((m: string) => string)][] = [
   [/Email us\s*<p>[^<]*<\/p>/gi, "WhatsApp <p> +52 624 226 1023 </p>"],
   [/<a\b[^>]*href=\\?"mailto:[^>]*>[\s\S]*?<\/a>/gi, ""],
   [/[A-Za-z0-9._%+-]+@[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*\.(?!(?:png|jpe?g|webp|svg|gif|avif)\b)[A-Za-z]{2,}\b/g, ""],
+  // No unsupported medical claims (owner, 2026-12-07): no "medical director", no free consultation
+  [/Yes\. Every protocol is designed and supervised by our medical director\. Infusions/g, "After a medical assessment, infusions"],
+  [/\bA free 10-minute medical consultation is included with your first IV: we review/g, "Before your session our medical team reviews"],
+  [/Free 10-minute phone or in-person consultation with our medical team\./g, "A short medical assessment with our team before the session."],
+  [/\s*Our medical director is available by phone during all sessions\./g, ""],
+  [/\bour medical director\b/gi, "our medical team"],
   // WhatsApp: the bot-connected main line (master data §2)
   [/wa\.me\/521?6242673177/g, "wa.me/5216242261023"],
   // Delivery fees (owner V5, 26 Nov 2026): free on orders of $99+. Imported copy invents fees/minimums ($5–15, $20–25,
