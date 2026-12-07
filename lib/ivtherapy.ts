@@ -202,8 +202,8 @@ const PRICE_MULTIVITAMIN = 189;
 const MULTIVITAMIN_IDS = new Set(["myers-cocktail-classic"]);
 export const IV_PRICE_NOTES = {
   inClinic: "In clinic: IV therapy $129, Multivitamin $154, NAD+ $279.",
-  // V4 §4 (25 Nov 2026): group pricing is quoted, not published, until the owner confirms it
-  groups: "Groups of 3 or more: ask us for a group quote.",
+  // Owner, 2026-12-07: groups of 3+ at $139 per person (published), booked on WhatsApp
+  groups: "Groups of 3 or more: $139 per person, booked on WhatsApp.",
 };
 const PENDING_VALIDATION = new Set(["immune-boost"]); // high-dose vitamin C
 /** Descriptive taglines (master data §4.1: no detox/immunity/cure or results claims without clinical evidence). */
@@ -237,11 +237,11 @@ export const getDrip = (id: string) => IV_DRIPS.find((d) => d.id === id);
 export const IV_FAQ: { q: string; a: string }[] = [
   {
     "q": "Is IV therapy safe?",
-    "a": "Yes. Every protocol is designed and supervised by our medical director. Infusions are administered by certified nursing staff using pharmaceutical-grade supplies and disposable sterile equipment."
+    "a": "Infusions are given by licensed nursing staff with pharmaceutical-grade supplies and single-use sterile equipment, after a medical assessment. Our medical team decides whether a drip is right for you."
   },
   {
     "q": "Do I need a prescription or prior consultation?",
-    "a": "No prescription is required. A free 10-minute medical consultation is included with your first IV: we review your health history, your goals, and rule out any contraindications before the session."
+    "a": "No prescription is required. Before your session our medical team reviews your health history and checks for contraindications."
   },
   {
     "q": "How often should I do an IV session?",
@@ -265,7 +265,7 @@ export const IV_FAQ: { q: string; a: string }[] = [
   },
   {
     "q": "What if I have a reaction during the drip?",
-    "a": "Reactions are rare, and our nursing staff is trained to manage and stop infusions immediately if needed. Our medical director is available by phone during all sessions. For your first IV, we recommend the in-pharmacy setting where you can be monitored in our dedicated treatment area."
+    "a": "Reactions are rare, and our nursing staff is trained to manage and stop infusions immediately if needed. For your first IV, we recommend the in-pharmacy setting where you can be monitored in our dedicated treatment area."
   }
 ];
 
