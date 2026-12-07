@@ -8,12 +8,13 @@ const TEXT: Record<string, string> = {
   config: "Online payment is temporarily unavailable.",
   stripe: "We couldn’t start the payment. Please try again.",
   notify: "We couldn’t register your booking, so nothing was charged.",
+  cancelled: "The payment was not completed, so nothing was charged.",
 };
 
 /** Shows the reason when /api/iv-therapy/checkout bounces back with ?error= (keeps the page static). */
 export function BookingError() {
   const [code, setCode] = useState("");
-  useEffect(() => setCode(new URLSearchParams(location.search).get("error") ?? ""), []);
+  useEffect(() => { const q = new URLSearchParams(location.search); setCode(q.get("error") ?? (q.get("cancelled") ? "cancelled" : "")); }, []);
   if (!code) return null;
   return (
     <p role="alert" className="mb-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { IV, IV_DRIPS, getDrip } from "@/lib/ivtherapy";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -26,19 +26,38 @@ function caboNow() {
 }
 
 type Form = { name: string; phone: string; email: string; loc: string; notes: string };
+const SAVE_KEY = "cmc_iv_booking";
+type Saved = { k: string; date: string; time: string; f: Form; tip: number; custom: boolean; customUsd: string; notice: string };
+/** Back from Stripe (cancelled) or from a checkout error: what the client typed, to reopen at "Review & pay" (this tab only). */
+function readSaved(drip: string): Saved | null {
+  if (typeof window === "undefined") return null;
+  const q = new URLSearchParams(location.search);
+  if (!q.get("cancelled") && !q.get("error")) return null;
+  try {
+    const s = JSON.parse(sessionStorage.getItem(SAVE_KEY) || "null");
+    if (!s || s.k !== drip) return null;
+    return { ...s, notice: q.get("cancelled") ? "The payment was not completed, so nothing was charged. Your details are saved: you can pay below." : "We couldn’t start the payment. Your details are saved: please try again." };
+  } catch { return null; } // storage blocked: the client starts again
+}
 export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () => void }) {
   const now = useMemo(caboNow, []);
-  const [step, setStep] = useState(1); // 1 service (preselected), 2 date/time, 3 details, 4 review
+  const [saved] = useState(() => readSaved(drip));
+  const [step, setStep] = useState(saved ? 4 : 1); // 1 service (preselected), 2 date/time, 3 details, 4 review
   const [k, setK] = useState(getDrip(drip) ? drip : "");
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("");
+  const [date, setDate] = useState(saved?.date ?? "");
+  const [time, setTime] = useState(saved?.time ?? "");
   const [cy, setCy] = useState(now.y);
   const [cm, setCm] = useState(now.m);
-  const [f, setF] = useState<Form>({ name: "", phone: "", email: "", loc: "", notes: "" });
+  const [f, setF] = useState<Form>(saved?.f ?? { name: "", phone: "", email: "", loc: "", notes: "" });
   const [err, setErr] = useState("");
-  const [tip, setTip] = useState(15); // owner 2026-12-06: 15% pre-selected
-  const [custom, setCustom] = useState(false);
-  const [customUsd, setCustomUsd] = useState("");
+  const [tip, setTip] = useState(saved?.tip ?? 15); // owner 2026-12-06: 15% pre-selected
+  const [custom, setCustom] = useState(saved?.custom ?? false);
+  const [customUsd, setCustomUsd] = useState(saved?.customUsd ?? "");
+  const [busy, setBusy] = useState(false);
+  const notice = saved?.notice ?? "";
+
+  // the browser "back" button can show this page from cache with the button still disabled
+  useEffect(() => { const on = () => setBusy(false); window.addEventListener("pageshow", on); return () => window.removeEventListener("pageshow", on); }, []);
 
   const svc = getDrip(k);
   const tipUsd = !svc ? 0 : custom ? Math.min(Math.max(Number(customUsd) || 0, 0), svc.priceUsd) : Math.round(svc.priceUsd * tip) / 100;
@@ -154,7 +173,12 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
         )}
 
         {step === 4 && svc && (
-          <form method="post" action="/api/iv-therapy/checkout">
+          <form method="post" action="/api/iv-therapy/checkout" onSubmit={(e) => {
+            if (busy) { e.preventDefault(); return; } // one tap = one booking
+            setBusy(true);
+            try { sessionStorage.setItem(SAVE_KEY, JSON.stringify({ k, date, time, f, tip, custom, customUsd })); } catch { /* not needed to pay */ }
+          }}>
+            {notice && <p role="status" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{notice}</p>}
             {([["drip", k], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["loc", f.loc], ["notes", f.notes], ["tip", custom ? "" : tip], ["tip_usd", custom ? customUsd : ""]] as const).map(([n, v]) => <input key={n} type="hidden" name={n} value={v} />)}
             <dl className="rounded-xl bg-surface p-4 text-sm">
               {([["Service", svc.name], ["Date", dlabel(date)], ["Time", tlabel(time)], ["Name", f.name], ["Phone", f.phone], ["Location", f.loc]] as const).map(([a, b]) => (
@@ -166,7 +190,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
               <div className="mt-2 grid grid-cols-5 gap-2">
                 {TIPS.map((p) => (
                   <button key={p} type="button" data-tip={p} aria-pressed={!custom && tip === p} onClick={() => { setCustom(false); setTip(p); }}
-                    className={`rounded-lg border-2 py-2 text-sm font-semibold ${!custom && tip === p ? "border-brand bg-brand-soft" : "border-line"}`}>{p}%</button>
+                    className={`rounded-lg border-2 py-2 text-sm font-semibold ${!custom && tip === p ? "border-brand bg-brand-soft" : "border-line"}`}>{p === 0 ? "No tip" : `${p}%`}</button>
                 ))}
                 <button type="button" aria-pressed={custom} onClick={() => setCustom(true)} className={`rounded-lg border-2 py-2 text-sm font-semibold ${custom ? "border-brand bg-brand-soft" : "border-line"}`}>Other</button>
               </div>
@@ -178,7 +202,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
               <div className="flex justify-between border-t border-line pt-2 text-base"><dt className="font-bold">Total today</dt><dd className="font-bold text-brand">{money(svc.priceUsd + tipUsd)} USD</dd></div>
             </dl>
             <div className="mt-5 flex flex-col gap-3">
-              <button type="submit" className={primary}>Pay {money(svc.priceUsd + tipUsd)} and book</button>
+              <button type="submit" className={primary} disabled={busy} aria-busy={busy}>{busy ? "Opening secure payment…" : `Pay ${money(svc.priceUsd + tipUsd)} and book`}</button>
               <a href={waHref} target="_blank" rel="noopener" className={`${ghost} text-center`}>Questions first? Ask on WhatsApp</a>
             </div>
             <p className="mt-4 text-xs leading-relaxed text-slate-500">You pay the full price by card with Stripe when you book (USD, taxes included). Our team confirms the exact time by WhatsApp; if we cannot attend you, we refund 100%. Not for emergencies — call 911.</p>
