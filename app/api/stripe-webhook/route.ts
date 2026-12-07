@@ -1,7 +1,10 @@
-// POST /api/stripe-webhook — emails the owner one message when a Checkout payment is confirmed.
-// Env: STRIPE_WEBHOOK_SECRET (whsec_...), RESEND_API_KEY, NOTIFY_EMAIL (comma-separated), NOTIFY_FROM (optional), BUSINESS_NAME (optional).
-// Subscribe the Stripe endpoint to: checkout.session.completed, checkout.session.async_payment_succeeded.
+// POST /api/stripe-webhook — emails the team once per CMC payment, failed payment or refund (owner, 2026-12-07).
+// Env: STRIPE_SECRET_KEY (refund lookup), STRIPE_WEBHOOK_SECRET (whsec_...), RESEND_API_KEY, NOTIFY_EMAIL (comma-separated), NOTIFY_FROM (optional).
+// Stripe events: checkout.session.completed, checkout.session.async_payment_succeeded,
+// checkout.session.async_payment_failed, charge.refunded. Payments of other brands (metadata.brand != "cmc") are ignored.
+// The email carries only folio, amounts and the Stripe link: the booking details went to the team before payment.
 import crypto from "node:crypto";
+import { getStripe } from "@/lib/stripe";
 
 const TOLERANCE_SECONDS = 300;
 
@@ -15,25 +18,31 @@ function verify(raw: string, header: string | null, secret: string) {
   return sigs.some((s) => { const b = Buffer.from(s); return b.length === expected.length && crypto.timingSafeEqual(expected, b); });
 }
 
-type Session = { metadata?: Record<string, string>; customer_details?: { name?: string; phone?: string; email?: string }; amount_total?: number; currency?: string; payment_intent?: string; payment_status?: string };
+type Obj = {
+  metadata?: Record<string, string>; amount_total?: number; amount_refunded?: number; currency?: string;
+  payment_intent?: string | null; payment_status?: string; id?: string;
+};
 
-function compose(s: Session) {
-  const m = s.metadata ?? {}, cd = s.customer_details ?? {};
-  const paid = (s.amount_total ?? 0) / 100;
-  const total = m.service_total_usd ? Number(m.service_total_usd) : null;
-  const when = [m.booking_date, m.booking_time === "ASAP" ? "as soon as possible" : m.booking_time].filter(Boolean).join(" ");
-  const service = m.service_name || "service";
-  const lines = [
-    `New paid booking: ${service}`, `When: ${when || "not specified"} (Cabo time)`,
-    `Customer: ${m.customer_name || cd.name || "-"}`, `Phone: ${m.customer_phone || cd.phone || "-"}`, `Email: ${cd.email || "-"}`,
-  ];
-  if (m.location) lines.push(`Location: ${m.location}`);
-  if (m.notes) lines.push(`Notes: ${m.notes}`);
-  lines.push(`Deposit paid: $${paid.toFixed(2)} ${(s.currency || "usd").toUpperCase()}`);
-  if (total !== null && !Number.isNaN(total)) lines.push(`Balance due after service: $${(total - paid).toFixed(2)} (total $${total})`);
-  if (s.payment_intent) lines.push(`Stripe: https://dashboard.stripe.com/payments/${s.payment_intent}`);
-  const biz = process.env.BUSINESS_NAME ? `${process.env.BUSINESS_NAME} — ` : "";
-  return { subject: `${biz}Paid booking: ${service} — ${when || "no date"}`, text: lines.join("\n") };
+const usd = (c?: number) => `$${((c ?? 0) / 100).toFixed(2)}`;
+const link = (pi?: string | null) => (pi ? `Stripe: https://dashboard.stripe.com/payments/${pi}` : "");
+
+function compose(type: string, o: Obj): { subject: string; text: string } | null {
+  const m = o.metadata ?? {};
+  if (m.brand !== "cmc") return null; // shared Stripe account: other brands' payments are not ours
+  const folio = m.folio || "no folio";
+  const cur = (o.currency || "usd").toUpperCase();
+  if (type === "charge.refunded") {
+    return { subject: `CMC refund ${folio}: ${usd(o.amount_refunded)} ${cur}`, text: [`Folio: ${folio}`, `Refunded: ${usd(o.amount_refunded)} ${cur}`, link(o.payment_intent)].filter(Boolean).join("\n") };
+  }
+  if (type === "checkout.session.async_payment_failed") {
+    return { subject: `CMC payment FAILED ${folio}`, text: [`Folio: ${folio}`, "The bank declined or did not complete the payment. Contact the client on WhatsApp.", link(o.payment_intent)].filter(Boolean).join("\n") };
+  }
+  const paid = type === "checkout.session.async_payment_succeeded" || (type === "checkout.session.completed" && o.payment_status === "paid");
+  if (!paid) return null;
+  return {
+    subject: `CMC paid ${folio}: ${usd(o.amount_total)} ${cur}`,
+    text: [`Folio: ${folio}`, `Type: ${m.kind || "-"}`, `Service: $${m.service_usd || "-"}`, `Tip: $${m.tip_usd || "0.00"}`, `Total paid: ${usd(o.amount_total)} ${cur}`, link(o.payment_intent)].filter(Boolean).join("\n"),
+  };
 }
 
 export async function POST(req: Request) {
@@ -45,13 +54,16 @@ export async function POST(req: Request) {
   const raw = await req.text(); // exact body, required for signature verification
   if (!verify(raw, req.headers.get("stripe-signature"), secret)) return new Response("Invalid signature", { status: 400 });
 
-  let event: { type: string; data?: { object?: Session } };
+  let event: { type: string; data?: { object?: Obj } };
   try { event = JSON.parse(raw); } catch { return new Response("Bad JSON", { status: 400 }); }
-  const session = event.data?.object;
-  const confirmed = event.type === "checkout.session.async_payment_succeeded" || (event.type === "checkout.session.completed" && session?.payment_status === "paid");
-  if (!confirmed || !session) return new Response("ignored", { status: 200 });
+  const obj = event.data?.object;
+  // A refunded charge does not carry the PaymentIntent's metadata: read brand and folio from the PaymentIntent.
+  if (obj && event.type === "charge.refunded" && !obj.metadata?.brand && obj.payment_intent) {
+    try { const pi = await getStripe()?.paymentIntents.retrieve(obj.payment_intent); if (pi) obj.metadata = pi.metadata as Record<string, string>; } catch { /* key cannot read it: ignored below */ }
+  }
+  const msg = obj ? compose(event.type, obj) : null;
+  if (!msg) return new Response("ignored", { status: 200 });
 
-  const msg = compose(session);
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },

@@ -48,7 +48,7 @@ const STEPS = [
 const FAQ = [
   { q: "Is there a pharmacy near me in Cabo San Lucas?", a: `Yes. The ${SITE.parent} network has ${LOCATIONS.length} pharmacies in Cabo San Lucas open every day from 8 am to 6 pm, and ${SITE.name}, its delivery service, brings medicine to your hotel, villa or home from 8 am to 11:30 pm.` },
   { q: "Do you deliver to my hotel?", a: "We deliver to hotels, resorts, villas and vacation rentals in Cabo San Lucas, San José del Cabo and the Corridor. Some hotels only accept deliveries at the front desk or the entrance; we coordinate the hand-over with you." },
-  { q: "Do I pay online?", a: "Not for pharmacy orders. You send a request, a pharmacist confirms availability and the total, and you pay through the channel we agree on. Some medical services, like IV therapy, take a deposit when you book." },
+  { q: "Do I pay online?", a: "Not for pharmacy orders. You send a request, a pharmacist confirms availability and the total, and you pay through the channel we agree on. IV therapy is paid in full by card when you book; if we cannot attend you, we refund 100%." },
   { q: "Can I get prescription medication?", a: "Prescription-only medicines are dispensed only with a valid prescription. If you don't have one, our English-speaking doctors can see you by video, at the clinic or at your hotel." },
   { q: "Do you accept travel insurance?", a: "We accept international health and travel insurance from the United States and Canada, subject to policy verification and coverage confirmation. Contact our team to verify your eligibility and payment arrangements before receiving medical services." },
   { q: "Is this an emergency service?", a: "No. In an emergency, call 911 or go to the nearest hospital." },

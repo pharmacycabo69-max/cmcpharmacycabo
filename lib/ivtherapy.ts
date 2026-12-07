@@ -261,7 +261,7 @@ export const IV_FAQ: { q: string; a: string }[] = [
   },
   {
     "q": "How do I pay?",
-    "a": "Send your booking request online; our team confirms the time first and then explains how to pay. Accepted payment methods: credit card (Visa, MasterCard, AMEX), USD cash or bank transfer. Receipts are available for travel insurance reimbursement."
+    "a": "You pay the full price by card (Stripe) when you book online, plus an optional tip. Our team then confirms the exact time on WhatsApp; if we cannot attend you, we refund 100%. Receipts are available for travel insurance reimbursement."
   },
   {
     "q": "What if I have a reaction during the drip?",
@@ -275,5 +275,5 @@ export const IV = {
   timezone: "America/Mazatlan", // Cabo time
   hours: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], // first-visit start hours (9 AM – 9 PM)
   maxDays: 90,
-  depositRate: 0.5,
+  payShare: 1, // owner 2026-12-07: full price at booking, 100% refund if we cannot attend
 };
