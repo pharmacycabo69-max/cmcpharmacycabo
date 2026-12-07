@@ -165,7 +165,7 @@ export function RequestView() {
         {hasRx && (
           <fieldset className="rounded-xl border border-amber-200 bg-amber-50 p-4">
             <legend className="px-1 text-sm font-semibold text-amber-950">Prescription items</legend>
-            <p className="text-xs text-amber-950/80">Mexican law requires a valid prescription for ℞ items.</p>
+            <p className="text-xs text-amber-950/80">Mexican law requires a prescription for antibiotics and controlled medicines (℞ items).</p>
             {([["have", "I have a valid prescription"], ["need", "I need a doctor consultation"]] as const).map(([v, l]) => (
               <label key={v} className="mt-2 flex items-center gap-2 text-sm text-amber-950"><input type="radio" name="rx" checked={c.rx === v} onChange={() => setC({ ...c, rx: v })} />{l}</label>
             ))}

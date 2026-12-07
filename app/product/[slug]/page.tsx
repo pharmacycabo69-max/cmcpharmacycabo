@@ -92,7 +92,7 @@ export default async function Product({ params }: Props) {
                 <p className="mt-1">
                   {controlled
                     ? "Controlled medicine under Mexican law: we can only dispense it against an original special prescription from a Mexican-licensed doctor, checked at delivery."
-                    : "Mexican law requires a valid prescription for this medicine. Send us a photo of yours, or get one from our English-speaking doctor."}
+                    : "Antibiotics need a valid prescription under Mexican law. Send us a photo of yours, or get one from our English-speaking doctor."}
                 </p>
               </div>
               <div className="mt-5 flex flex-wrap gap-3">

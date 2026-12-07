@@ -27,7 +27,7 @@ const GROUPS: { title: string; items: { q: string; a: string }[] }[] = [
   {
     title: "Prescriptions",
     items: [
-      { q: "Do I need a prescription in Mexico?", a: "Antibiotics, GLP-1 medicines such as Ozempic or Wegovy and other prescription-only medicines require a valid prescription. Controlled medicines require an original special prescription from a Mexican-licensed doctor." },
+      { q: "Do I need a prescription in Mexico?", a: "Only for antibiotics and controlled medicines, as Mexican law requires. Antibiotics need a valid prescription; controlled medicines need an original special prescription from a Mexican-licensed doctor. Other medicines can be requested without a prescription, and a pharmacist confirms every request before delivery." },
       { q: "Can I use my prescription from home?", a: "Send us a photo and our team will tell you whether we can dispense it or whether you need a consultation with one of our doctors." },
       { q: "I don't have a prescription. What can I do?", a: "Book a consultation with an English-speaking doctor: video $59, clinic visit $99 or a visit at your hotel or villa $189 (USD, taxes included)." },
     ],
