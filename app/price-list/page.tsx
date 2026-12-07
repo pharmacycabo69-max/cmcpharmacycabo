@@ -28,7 +28,7 @@ const FAQ = [
   },
   {
     q: "Do I need a prescription to buy antibiotics in Cabo?",
-    a: "Yes. Mexican law requires a valid prescription for antibiotics, GLP-1 medicines such as Ozempic or Wegovy, and other prescription drugs. If you don't have one, our English-speaking doctors can consult with you by video or at your hotel.",
+    a: "Only for antibiotics and controlled medicines, as Mexican law requires. Other medicines can be requested without one; a pharmacist confirms every request. If you need a prescription and don't have one, our English-speaking doctors can consult with you by video or at your hotel.",
   },
   {
     q: "How much does pharmacy delivery cost in Cabo?",

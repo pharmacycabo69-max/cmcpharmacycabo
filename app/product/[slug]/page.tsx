@@ -51,7 +51,7 @@ export default async function Product({ params }: Props) {
     rx ? `Hi, I have a prescription for: ${item}. I'll send a photo of it here.`
     : `Hi, ${hasPrice(p) ? "I'd like to order" : "I'd like the price and availability of"}: ${item}`,
   );
-  const same = cat ? products.filter((x) => x.cats.includes(cat.id) && x.id !== p.id && x.img).slice(0, 4) : [];
+  const same = cat ? products.filter((x) => x.cats.includes(cat.id) && x.id !== p.id && x.img).slice(0, 8) : [];
   const ld = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.sku ?? undefined, mpn: p.sku ?? undefined,
     description: text(p.short || p.description).slice(0, 300) || p.name,
@@ -92,7 +92,7 @@ export default async function Product({ params }: Props) {
                 <p className="mt-1">
                   {controlled
                     ? "Controlled medicine under Mexican law: we can only dispense it against an original special prescription from a Mexican-licensed doctor, checked at delivery."
-                    : "Mexican law requires a valid prescription for this medicine. Send us a photo of yours, or get one from our English-speaking doctor."}
+                    : "Antibiotics need a valid prescription under Mexican law. Send us a photo of yours, or get one from our English-speaking doctor."}
                 </p>
               </div>
               <div className="mt-5 flex flex-wrap gap-3">

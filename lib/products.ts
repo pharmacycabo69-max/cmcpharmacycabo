@@ -131,9 +131,9 @@ export function search({ q, cat, page = 1, sort }: { q?: string; cat?: number; p
   return { items: list.slice((cur - 1) * PAGE_SIZE, cur * PAGE_SIZE), total, pages, page: cur };
 }
 
-/** Categories named "... Rx" (and their subcategories) hold prescription-only medicines. */
-const RX_CATS = (() => {
-  const ids = new Set(categories.filter((c) => /\bRx\b/.test(c.name)).map((c) => c.id));
+/** The "Antibiotics Rx" category and its subcategories. */
+const ANTIBIOTIC_CATS = (() => {
+  const ids = new Set(categories.filter((c) => /^Antibiotics\b/i.test(c.name)).map((c) => c.id));
   let grew = true;
   while (grew) {
     grew = false;
@@ -145,18 +145,18 @@ const RX_CATS = (() => {
 /** Psychotropics/opioids controlled under Mexican law: original special prescription required. */
 const CONTROLLED = /\b(codein[ea]?|code[ií]na|tramadol|clonazepam|alprazolam|diazepam|lorazepam|bromazepam|zolpidem|oxycodon[ea]?|morphin[ea]?|morfina|fentanyl|buprenorphin[ea]?|tapentadol|methylphenidate|metilfenidato|modafinil|phentermin[ea]?|fentermina)\b/i;
 
-/** Active ingredients that need a prescription in Mexico even when the product sits in a non-Rx category. */
-const RX_NAMES = /\b(semaglut\w*|ozempic|wegovy|rybelsus|tirzepat\w*|mounjaro|zepbound|liraglut\w*|saxenda|victoza|amoxicil\w*|azithromycin|azitromicina|ciprofloxac\w*|levofloxac\w*|clarithromycin|claritromicina|doxycycline|doxiciclina|cephalexin|cefalexina|ceftriaxon\w*|cefuroxim\w*|metronidazol\w*|nitrofuranto\w*|clindamic\w*|sulfamethoxazole|sulfametoxazol|trimethoprim|trimetoprima|penicil\w*|sildenafil|tadalafil|viagra|cialis|prednison\w*|prednisolon\w*|betametason\w*|betamethason\w*|dexametason\w*|dexamethason\w*|metformin\w*|insulin\w*|sertralin\w*|fluoxetin\w*|escitalopram|paroxetin\w*|isotretino\w*|finasterid\w*)\b/i;
-/** Supplies that mention a drug but are sold freely (insulin syringes, pen needles, test strips) — unless a dose is given. */
+/** Antibiotics: Mexican law requires a prescription, which the pharmacy keeps a record of. */
+const ANTIBIOTIC_NAMES = /\b(amoxicil\w*|ampicil\w*|azithromycin|azitromicina|ciprofloxac\w*|levofloxac\w*|moxifloxac\w*|clarithromycin|claritromicina|erythromycin|eritromicina|doxycycline|doxiciclina|minocycl\w*|tetracycl\w*|cephalexin|cefalexina|cefadroxil\w*|ceftriaxon\w*|cefuroxim\w*|cefixim\w*|metronidazol\w*|nitrofuranto\w*|clindamic\w*|sulfamethoxazole|sulfametoxazol|trimethoprim|trimetoprima|penicil\w*|dicloxacil\w*|gentamic\w*|fosfomic\w*|rifaximin\w*|neomicin\w*|neomycin)\b/i;
+/** Supplies that mention a drug (syringes, needles, strips) are not medicines, unless a dose is given. */
 const SUPPLIES = /\b(syringes?|jeringas?|needles?|agujas?|lancets?|lancetas?|strips?|tiras?)\b/i;
 const isSupply = (name: string) => SUPPLIES.test(name) && !/\d\s*mg\b/i.test(name);
-/** Over-the-counter in Mexico even when the import filed them under an "... Rx" category. */
-const OTC_NAMES = /\b(loratadin\w*|desloratadin\w*|cetirizin\w*|levocetirizin\w*|fexofenadin\w*|meclizin\w*|meclizina|dimenhydrinat\w*|dimenhidrinato|diphenhydramin\w*|difenhidramina)\b/i;
-const OTC_BLOCKERS = /\b(betamet\w*|dexamet\w*|prednis\w*|ambroxol|codein\w*|pseudoephedrin\w*|pseudoefedrina)\b/i;
-const isOtc = (name: string) => OTC_NAMES.test(name) && !OTC_BLOCKERS.test(name) && !RX_NAMES.test(name);
 
 export const isControlled = (p: { name: string }) => CONTROLLED.test(p.name);
-export const isRx = (p: { name: string; cats: number[] }) =>
-  isControlled(p) ||
-  (RX_NAMES.test(p.name) && !isSupply(p.name)) ||
-  ((p.cats ?? []).some((c) => RX_CATS.has(c)) && !isOtc(p.name));
+export const isAntibiotic = (p: { name: string; cats: number[] }) =>
+  !isSupply(p.name) && (ANTIBIOTIC_NAMES.test(p.name) || (p.cats ?? []).some((c) => ANTIBIOTIC_CATS.has(c)));
+/**
+ * Owner decision 2026-12-07: a prescription is asked for only where Mexican law makes the pharmacy keep it —
+ * antibiotics and controlled medicines. Every other medicine can be requested without one; a pharmacist still
+ * confirms each request before delivery.
+ */
+export const isRx = (p: { name: string; cats: number[] }) => isControlled(p) || isAntibiotic(p);
