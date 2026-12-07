@@ -39,7 +39,7 @@ export default async function LocationPage({ params }: Props) {
     image: l.photos.map((p) => abs(p.src)), telephone: l.phone, priceRange: "$$",
     address: { "@type": "PostalAddress", streetAddress: l.addressLine, addressLocality: l.city, addressRegion: l.region, postalCode: l.postalCode, addressCountry: "MX" },
     geo: { "@type": "GeoCoordinates", latitude: l.geo.lat, longitude: l.geo.lng },
-    openingHoursSpecification: DAYS.filter((d) => l.hours[d]).map((d) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: DAY_LABEL[d], opens: l.hours[d]!.opens, closes: l.hours[d]!.closes })),
+    openingHoursSpecification: DAYS.filter((d) => l.hours[d]).map((d) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: DAY_LABEL[d], opens: l.hours[d]!.opens, closes: l.hours[d]!.closes === "24:00" ? "23:59" : l.hours[d]!.closes })),
     hasMap: l.mapsUrl, areaServed: ["Cabo San Lucas", "San José del Cabo"],
     parentOrganization: parentOrg(),
   };

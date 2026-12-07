@@ -9,7 +9,8 @@ export function OpenStatus({ hours }: { hours: Hours }) {
   useEffect(() => {
     const update = () => {
       const o = getOpenStatus(hours);
-      if (o.open) setS({ open: true, label: `Open now · closes ${formatTime(o.closesAt)}` });
+      if (o.open && o.closesAt === "24:00") setS({ open: true, label: "Open now · 24 hours" });
+      else if (o.open) setS({ open: true, label: `Open now · closes ${formatTime(o.closesAt)}` });
       else if (o.opensAt) setS({ open: false, label: `Closed now · opens ${"today" in o && !o.today ? `${DAY_LABEL[o.day]} ` : ""}${formatTime(o.opensAt)}` });
       else setS({ open: false, label: "Closed" });
     };
