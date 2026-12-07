@@ -67,6 +67,10 @@ const CLAIMS: [RegExp, string | ((m: string) => string)][] = [
   // Static "Open Now · ● Live" availability chips from the old landing pages
   [/Open Now\s*·?\s*/g, ""],
   [/<p>\s*●\s*Live\s*<\/p>/g, ""],
+  // Contact is WhatsApp only (owner, 2026-12-07): no email addresses or mailto links on any page
+  [/Email us\s*<p>[^<]*<\/p>/gi, "WhatsApp <p> +52 624 226 1023 </p>"],
+  [/<a\b[^>]*href=\\?"mailto:[^>]*>[\s\S]*?<\/a>/gi, ""],
+  [/[A-Za-z0-9._%+-]+@[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*\.(?!(?:png|jpe?g|webp|svg|gif|avif)\b)[A-Za-z]{2,}\b/g, ""],
   // WhatsApp: the bot-connected main line (master data §2)
   [/wa\.me\/521?6242673177/g, "wa.me/5216242261023"],
   // Delivery fees (owner V5, 26 Nov 2026): free on orders of $99+. Imported copy invents fees/minimums ($5–15, $20–25,

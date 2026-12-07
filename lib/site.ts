@@ -11,7 +11,6 @@ export const SITE = {
   /** Main WhatsApp, the only number connected to the bot (master data §2). */
   whatsapp: "https://wa.me/5216242261023",
   whatsappDisplay: "+52 624 226 1023",
-  email: "support@cmcpharmacy.com",
   street: "Francisco I. Madero S/N, between Vicente Guerrero and Miguel Hidalgo, Centro",
   locality: "Cabo San Lucas",
   region: "Baja California Sur",

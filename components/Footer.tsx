@@ -13,7 +13,6 @@ export function Footer() {
             <div className="flex gap-2"><dt className="text-white/50">Delivery</dt><dd>{SITE.deliveryHours.label}</dd></div>
             <div className="flex gap-2"><dt className="text-white/50">WhatsApp</dt><dd><a href={SITE.whatsapp} className="text-white">{SITE.whatsappDisplay}</a></dd></div>
             <div className="flex gap-2"><dt className="text-white/50">Phone</dt><dd><a href={SITE.tel} className="text-white">{SITE.phone}</a></dd></div>
-            <div className="flex gap-2"><dt className="text-white/50">Email</dt><dd><a href={`mailto:${SITE.email}`} className="text-white">{SITE.email}</a></dd></div>
           </dl>
           <address className="mt-4 text-sm not-italic leading-relaxed text-white/60">{SITE.street}, {SITE.postalCode} {SITE.locality}, B.C.S., Mexico</address>
         </div>
