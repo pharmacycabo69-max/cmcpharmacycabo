@@ -11,7 +11,7 @@ patient or insurance data, competitor research or business strategy. Those live 
   Never advertise 24/7, "any hour", overnight or immediate availability.
 - **Free delivery on orders of $59+** (`SITE.freeDeliveryFrom`); smaller orders: fee confirmed with the total.
 - **IV therapy (USD, taxes included):** at hotel/villa $159, Multivitamin $189, NAD+ $279; in clinic $129 /
-  Multivitamin $154 / NAD+ $279; groups of 3+ $139 per person. **50% deposit** via Stripe. High-dose vitamin C,
+  Multivitamin $154 / NAD+ $279; groups of 3+ $139 per person. **Direct pay (owner, 2026-12-07):** the online IV booking charges the full price by card at booking plus an optional tip (0/10/15/20 % or other, 15 % pre-selected); 100% refund if we cannot attend. The team gets the full request by email before payment (`/api/iv-therapy/checkout`); if that email fails nothing is charged. Stripe gets only folio, brand `cmc`, type and amounts. Webhook `/api/stripe-webhook` events: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, charge.refunded. Env: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY, NOTIFY_EMAIL, NOTIFY_FROM. High-dose vitamin C,
   iron and custom drips are not sold until medically validated (`lib/ivtherapy.ts`).
 - Clinic visits by appointment (clinic 9:00–17:00). Not an emergency service: always point emergencies to **911**.
 - **Main WhatsApp (bot): +52 624 226 1023** → `SITE.whatsapp`. Call line kept: +52 624 267 3177.

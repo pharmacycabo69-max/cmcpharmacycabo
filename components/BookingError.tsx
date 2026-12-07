@@ -7,6 +7,7 @@ const TEXT: Record<string, string> = {
   invalid: "Something in your booking didn’t validate. Please try again.",
   config: "Online payment is temporarily unavailable.",
   stripe: "We couldn’t start the payment. Please try again.",
+  notify: "We couldn’t register your booking, so nothing was charged.",
 };
 
 /** Shows the reason when /api/iv-therapy/checkout bounces back with ?error= (keeps the page static). */

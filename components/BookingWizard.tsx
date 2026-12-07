@@ -6,6 +6,7 @@ import { IV, IV_DRIPS, getDrip } from "@/lib/ivtherapy";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const WD = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
+const TIPS = [0, 10, 15, 20];
 const pad = (n: number) => String(n).padStart(2, "0");
 const iso = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
 const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
@@ -35,8 +36,12 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const [cm, setCm] = useState(now.m);
   const [f, setF] = useState<Form>({ name: "", phone: "", email: "", loc: "", notes: "" });
   const [err, setErr] = useState("");
+  const [tip, setTip] = useState(15); // owner 2026-12-06: 15% pre-selected
+  const [custom, setCustom] = useState(false);
+  const [customUsd, setCustomUsd] = useState("");
 
   const svc = getDrip(k);
+  const tipUsd = !svc ? 0 : custom ? Math.min(Math.max(Number(customUsd) || 0, 0), svc.priceUsd) : Math.round(svc.priceUsd * tip) / 100;
   const todayIso = iso(now.y, now.m, now.d);
   const lastD = new Date(now.y, now.m, now.d + IV.maxDays);
   const lastIso = iso(lastD.getFullYear(), lastD.getMonth(), lastD.getDate());
@@ -68,7 +73,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const primary = `${btn} bg-brand text-white hover:bg-brand-dark`;
   const ghost = `${btn} border border-slate-300 bg-white text-slate-700 hover:border-brand`;
   const field = "mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-brand";
-  const titles = ["Book online", "Choose date & time", "Your details", "Review & confirm"];
+  const titles = ["Book online", "Choose date & time", "Your details", "Review & pay"];
 
   return (
     <section aria-labelledby="wiz-h" className="bg-white">
@@ -149,18 +154,36 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
         )}
 
         {step === 4 && svc && (
-          <>
+          <form method="post" action="/api/iv-therapy/checkout">
+            {([["drip", k], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["loc", f.loc], ["notes", f.notes], ["tip", custom ? "" : tip], ["tip_usd", custom ? customUsd : ""]] as const).map(([n, v]) => <input key={n} type="hidden" name={n} value={v} />)}
             <dl className="rounded-xl bg-surface p-4 text-sm">
-              {([["Service", svc.name], ["Date", dlabel(date)], ["Time", tlabel(time)], ["Name", f.name], ["Phone", f.phone], ["Email", f.email], ["Location", f.loc], ["Price", `${svc.from ? "From " : ""}${money(svc.priceUsd)} USD`]] as const).map(([a, b]) => (
+              {([["Service", svc.name], ["Date", dlabel(date)], ["Time", tlabel(time)], ["Name", f.name], ["Phone", f.phone], ["Location", f.loc]] as const).map(([a, b]) => (
                 <div key={a} className="flex justify-between gap-4 py-1"><dt className="text-slate-500">{a}</dt><dd className="text-right font-semibold">{b}</dd></div>
               ))}
             </dl>
+            <fieldset className="mt-4">
+              <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tip for the care team (optional)</legend>
+              <div className="mt-2 grid grid-cols-5 gap-2">
+                {TIPS.map((p) => (
+                  <button key={p} type="button" data-tip={p} aria-pressed={!custom && tip === p} onClick={() => { setCustom(false); setTip(p); }}
+                    className={`rounded-lg border-2 py-2 text-sm font-semibold ${!custom && tip === p ? "border-brand bg-brand-soft" : "border-line"}`}>{p}%</button>
+                ))}
+                <button type="button" aria-pressed={custom} onClick={() => setCustom(true)} className={`rounded-lg border-2 py-2 text-sm font-semibold ${custom ? "border-brand bg-brand-soft" : "border-line"}`}>Other</button>
+              </div>
+              {custom && <label className="mt-2 block text-sm font-medium">Tip in USD<input className={field} inputMode="decimal" value={customUsd} onChange={(e) => setCustomUsd(e.target.value.replace(/[^\d.]/g, ""))} /></label>}
+            </fieldset>
+            <dl className="mt-4 rounded-xl border border-line p-4 text-sm">
+              <div className="flex justify-between py-0.5"><dt>Service</dt><dd className="font-semibold">{money(svc.priceUsd)}</dd></div>
+              <div className="flex justify-between py-0.5"><dt>Tip</dt><dd className="font-semibold">{money(tipUsd)}</dd></div>
+              <div className="flex justify-between border-t border-line pt-2 text-base"><dt className="font-bold">Total today</dt><dd className="font-bold text-brand">{money(svc.priceUsd + tipUsd)} USD</dd></div>
+            </dl>
             <div className="mt-5 flex flex-col gap-3">
-              <a href={waHref} target="_blank" rel="noopener" className={`${btn} bg-[#1fa855] text-center text-white hover:bg-[#188a45]`}>Send booking request on WhatsApp</a>
+              <button type="submit" className={primary}>Pay {money(svc.priceUsd + tipUsd)} and book</button>
+              <a href={waHref} target="_blank" rel="noopener" className={`${ghost} text-center`}>Questions first? Ask on WhatsApp</a>
             </div>
-            <p className="mt-4 text-xs leading-relaxed text-slate-500">Nothing is charged now. Our team confirms availability and the exact time by WhatsApp, then explains how to pay. Not for emergencies — call 911.</p>
+            <p className="mt-4 text-xs leading-relaxed text-slate-500">You pay the full price by card with Stripe when you book (USD, taxes included). Our team confirms the exact time by WhatsApp; if we cannot attend you, we refund 100%. Not for emergencies — call 911.</p>
             <div className="mt-4"><button type="button" className={ghost} onClick={back}>← Edit</button></div>
-          </>
+          </form>
         )}
       </div>
     </section>
