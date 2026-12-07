@@ -28,7 +28,6 @@ export const pharmacySchema = () => ({
   image: abs(SITE.logo),
   description: SITE.description,
   telephone: SITE.phone,
-  email: SITE.email,
   priceRange: "$$",
   address: {
     "@type": "PostalAddress",

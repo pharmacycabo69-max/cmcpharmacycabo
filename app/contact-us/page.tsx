@@ -42,9 +42,9 @@ export default function Contact() {
           <a href={`${SITE.whatsapp}?text=${encodeURIComponent("Hi! I have a question for CMC Pharmacy Cabo.")}`} target="_blank" rel="noopener" className="btn btn-primary mt-4">Message us</a>
         </div>
         <div className="rounded-2xl border border-line bg-white p-6">
-          <h2 className="font-semibold">Phone &amp; email</h2>
+          <h2 className="font-semibold">Phone</h2>
           <p className="mt-1 text-lg font-bold text-brand"><a href={SITE.tel}>{SITE.phone}</a></p>
-          <p className="mt-1 text-sm text-slate-600"><a href={`mailto:${SITE.email}`} className="hover:text-brand">{SITE.email}</a></p>
+          <p className="mt-1 text-sm text-slate-600">Same number as WhatsApp.</p>
           <a href={SITE.tel} className="btn btn-outline mt-4">Call us</a>
         </div>
         <div className="rounded-2xl border border-line bg-white p-6">
