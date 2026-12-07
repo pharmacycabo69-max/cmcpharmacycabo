@@ -12,13 +12,13 @@ import { SITE, abs } from "@/lib/site";
 export const metadata: Metadata = {
   title: { absolute: "Pharmacy Near Me in Cabo San Lucas: 5 Stores, Open Daily" },
   description:
-    "Looking for a pharmacy near you in Cabo San Lucas? 5 pharmacies open every day 8 am–6 pm in Centro and the Marina, plus hotel delivery 8 am–11:30 pm.",
+    "Looking for a pharmacy near you in Cabo San Lucas? 5 pharmacies open every day in Centro and the Marina (one open 24 hours), plus hotel delivery 8 am–11:30 pm.",
   alternates: { canonical: "/locations" },
   openGraph: { url: "/locations", images: ["/opengraph-image"] },
 };
 
 const FAQ = [
-  { q: "Is there a pharmacy near me in Cabo San Lucas?", a: `Yes. The ${SITE.parent} network has ${LOCATIONS.length} pharmacies in Cabo San Lucas, in Centro, downtown and the Marina area (${LOCATIONS.map((l) => l.gbpName).filter((n, i, a) => a.indexOf(n) === i).join(", ")}). They are open every day from 8 am to 6 pm.` },
+  { q: "Is there a pharmacy near me in Cabo San Lucas?", a: `Yes. The ${SITE.parent} network has ${LOCATIONS.length} pharmacies in Cabo San Lucas, in Centro, downtown and the Marina area (${LOCATIONS.map((l) => l.gbpName).filter((n, i, a) => a.indexOf(n) === i).join(", ")}). They are open every day; hours vary by store, and Mercado Marina is open 24 hours.` },
   { q: "What are the pharmacy opening hours?", a: "All our pharmacies are open every day, 8:00 am to 6:00 pm. If you need something outside those hours, our delivery service brings it to your hotel or villa every day from 8 am to 11:30 pm." },
   { q: "Do the pharmacists speak English?", a: "Yes. Our stores and our delivery team attend in English and Spanish." },
   { q: "Can I get prescription medicine?", a: "Prescription-only medicines are dispensed with a valid prescription. If you don't have one, our English-speaking doctors can see you by video or at our clinic." },
@@ -46,13 +46,13 @@ export default function Locations() {
         <Breadcrumbs items={[{ name: "Locations", href: "/locations" }]} />
         <h1 className="mt-5 text-3xl font-bold tracking-tight md:text-5xl">Pharmacy near me in Cabo San Lucas</h1>
         <p className="mt-4 max-w-3xl text-lg text-slate-600">
-          Find the nearest of our <strong>{LOCATIONS.length} pharmacies</strong> (the {SITE.parent} network) in Centro and the Marina area, open every day from 8 am to 6 pm with English and Spanish service. Staying outside the center? {SITE.name}, our delivery service, brings your medicine to your hotel or villa every day from 8 am to 11:30 pm.
+          Find the nearest of our <strong>{LOCATIONS.length} pharmacies</strong> (the {SITE.parent} network) in Centro and the Marina area, open every day (hours by store, Mercado Marina 24 hours) with English and Spanish service. Staying outside the center? {SITE.name}, our delivery service, brings your medicine to your hotel or villa every day from 8 am to 11:30 pm.
         </p>
 
         <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
             [IconShield, `${LOCATIONS.length} stores`, "Centro & Marina"],
-            [IconClock, "8 am – 6 pm", "Every day"],
+            [IconClock, "Every day", "Hours by store"],
             [IconGlobe, "English", "& Spanish"],
             [IconBox, "Delivery", "8 am – 11:30 pm"],
           ].map(([Icon, big, small]) => {

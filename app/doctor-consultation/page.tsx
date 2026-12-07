@@ -34,7 +34,7 @@ const SERVICES = [
   {
     name: "Clinic visit",
     price: 99,
-    where: `At our clinic in Centro, Cabo San Lucas (${SITE.street.split(",")[0]}). Every day 9:00 am – 5:00 pm.`,
+    where: `At our clinic in Centro, Cabo San Lucas (${SITE.street.split(",")[0]}). Every day 9:00 am – 11:00 pm.`,
     detail: "In-person consultation and physical examination.",
     cta: "Book a clinic visit",
     msg: "Hi! I'd like to book a clinic visit with a doctor.",
@@ -58,7 +58,7 @@ const STEPS = [
 
 const FAQ = [
   { q: "How much does a doctor visit cost in Cabo?", a: "Video consultation $59, clinic visit $99 and a doctor at your hotel or villa $189. Prices are in US dollars and include taxes." },
-  { q: "Are you available after hours?", a: "The clinic is open every day from 9:00 am to 5:00 pm. Appointments outside those hours may be possible, subject to the doctor's confirmation." },
+  { q: "Are you available after hours?", a: "The clinic is open every day from 9:00 am to 11:00 pm." },
   { q: "Is this an emergency service?", a: "No. We provide general medical consultations by appointment. In an emergency, call 911 or go to the nearest hospital." },
   { q: "Can the doctor give me a prescription?", a: "Yes, when it is medically appropriate after the consultation. Prescription medicines can then be dispensed by our pharmacy and delivered to you." },
   { q: "Do you accept travel insurance?", a: "We accept international health and travel insurance from the United States and Canada, subject to policy verification and coverage confirmation. Contact our team before the visit to verify your eligibility and payment arrangements." },

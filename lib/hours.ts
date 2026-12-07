@@ -13,11 +13,14 @@ export function formatTime(time: string) {
   const h12 = hh % 12 === 0 ? 12 : hh % 12;
   return `${h12}${mm ? `:${String(mm).padStart(2, "0")}` : ""} ${hh >= 12 ? "pm" : "am"}`;
 }
-export const formatRange = (d: DayHours) => (d ? `${formatTime(d.opens)} – ${formatTime(d.closes)}` : "Closed");
+/** "00:00"–"24:00" = open around the clock, as on the store's Google profile. */
+export const isAllDay = (d: DayHours) => !!d && d.opens === "00:00" && d.closes === "24:00";
+export const formatRange = (d: DayHours) => (d ? (isAllDay(d) ? "Open 24 hours" : `${formatTime(d.opens)} – ${formatTime(d.closes)}`) : "Closed");
 
 export function hoursSummary(hours: Hours) {
   const first = hours.monday;
   const same = DAYS.every((d) => JSON.stringify(hours[d]) === JSON.stringify(first));
+  if (same && first && isAllDay(first)) return "Every day, open 24 hours";
   return same && first ? `Every day, ${formatTime(first.opens)} to ${formatTime(first.closes)}` : "See opening hours";
 }
 
