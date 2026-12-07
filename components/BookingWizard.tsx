@@ -112,7 +112,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
               {IV_DRIPS.map((o) => (
                 <button key={o.id} type="button" aria-pressed={k === o.id} onClick={() => setK(o.id)}
                   className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 p-4 text-left transition ${k === o.id ? "border-brand bg-brand-soft" : "border-line hover:border-slate-300"}`}>
-                  <span><b className="block text-[0.95rem]">{o.name}</b><span className="mt-0.5 block text-xs text-slate-500">{o.duration}</span></span>
+                  <span><b className="block text-[0.95rem]">{o.name}</b><span className="mt-0.5 block text-xs text-slate-500">{o.category}</span></span>
                   <span className="whitespace-nowrap font-bold text-brand">{o.from ? "From " : ""}{money(o.priceUsd)}</span>
                 </button>
               ))}

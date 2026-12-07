@@ -226,7 +226,7 @@ export const IV_DRIPS: IvDrip[] = IV_MENU.filter((d) => !PENDING_VALIDATION.has(
   tagline: TAGLINES[d.id] ?? d.tagline,
   benefits: [
     "Medical assessment before the session",
-    `Session length about ${d.duration}`,
+    "Session length confirmed by the nurse",
     "Administered and monitored by a licensed nurse",
     "At your hotel, villa or our pharmacy, by appointment",
   ],
