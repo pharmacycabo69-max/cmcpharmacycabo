@@ -10,7 +10,7 @@ import { IV, IV_DRIPS, IV_FAQ, IV_PRICE_NOTES } from "@/lib/ivtherapy";
 import { abs } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "IV Therapy Delivered to Your Hotel in Cabo | From $159" },
+  title: { absolute: "IV Therapy Cabo San Lucas at Your Hotel | From $159" },
   description: "IV therapy at your hotel or villa in Cabo San Lucas: IV $159, Multivitamin $189, NAD+ $279 (USD, taxes included). Pay in full when you book; 100% refund if we cannot attend you.",
   alternates: { canonical: "/iv-therapy" },
   openGraph: { url: "/iv-therapy", images: [IV_DRIPS[0].image] },
