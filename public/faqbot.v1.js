@@ -24,12 +24,12 @@ function FaqBot(C) {
   var side = C.position === 'left' ? 'left' : 'right';
 
   var css = '' +
-    '.P-btn{position:fixed;' + side + ':16px;bottom:calc(16px + var(--P-lift,0px));z-index:70;display:flex;align-items:center;gap:8px;' +
+    '.P-btn{position:fixed;' + side + ':16px;bottom:calc(16px + var(--P-lift,0px));z-index:' + (C.zIndex || 70) + ';display:flex;align-items:center;gap:8px;' +
     'border:0;border-radius:999px;padding:12px 16px;min-height:48px;background:' + color + ';color:' + colorText + ';' +
     'font:600 15px/1.2 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.22);cursor:pointer}' +
     '.P-btn svg{width:20px;height:20px;fill:currentColor;flex:none}' +
     '.P-btn:focus-visible,.P-panel button:focus-visible,.P-panel a:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}' +
-    '.P-panel{position:fixed;' + side + ':16px;bottom:calc(76px + var(--P-lift,0px));z-index:71;width:min(380px,calc(100vw - 32px));' +
+    '.P-panel{position:fixed;' + side + ':16px;bottom:calc(76px + var(--P-lift,0px));z-index:' + ((C.zIndex || 70) + 1) + ';width:min(380px,calc(100vw - 32px));' +
     'max-height:min(560px,calc(100vh - 110px - var(--P-lift,0px)));display:flex;flex-direction:column;background:#fff;color:#1c2a39;' +
     'border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}' +
     '.P-panel[hidden],.P-btn[hidden]{display:none}' +
@@ -52,7 +52,17 @@ function FaqBot(C) {
     '.P-foot{padding:10px 14px;border-top:1px solid #e6e9ee;font-size:12.5px;color:#5a6b7d}' +
     '.P-foot a{color:#0b6b33;font-weight:700}' +
     '@media (prefers-reduced-motion:no-preference){.P-panel{animation:P-in .16s ease-out}@keyframes P-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}' +
-    '@media print{.P-btn,.P-panel{display:none!important}}';
+    '@media print{.P-btn,.P-panel{display:none!important}}' +
+    /* host themes often style every button/link (hover colours, uppercase, shadows): pin ours */
+    '.P-btn,.P-btn:hover,.P-btn:focus{background:' + color + '!important;color:' + colorText + '!important;text-transform:none!important;letter-spacing:normal!important;border:0!important;margin:0!important;width:auto!important;line-height:1.2!important}' +
+    '.P-q,.P-q:hover,.P-q:focus,.P-q:active{color:#1c2a39!important;border:1px solid #dde3ea!important;text-transform:none!important;letter-spacing:normal!important;box-shadow:none!important;margin:0!important;font-weight:400!important;line-height:1.35!important}' +
+    '.P-q,.P-q:focus,.P-q:active{background:#f4f6f8!important}.P-q:hover{background:#eaeef2!important}' +
+    '.P-x,.P-x:hover,.P-x:focus{background:transparent!important;color:' + colorText + '!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 0 auto!important}' +
+    '.P-back,.P-back:hover,.P-back:focus{background:none!important;color:' + color + '!important;border:0!important;box-shadow:none!important;text-transform:none!important;margin:0!important}' +
+    '.P-main,.P-main:hover,.P-main:focus,.P-main:visited{background:' + accent + '!important;color:' + accentText + '!important;text-decoration:none!important}' +
+    '.P-wa,.P-wa:hover,.P-wa:focus,.P-wa:visited{background:#fff!important;color:#0b6b33!important;text-decoration:none!important}' +
+    '.P-panel h2,.P-panel p{text-transform:none!important;letter-spacing:normal!important}' +
+    '.P-head h2{color:' + colorText + '!important;font-size:16px!important;margin:0!important}';
   var st = d.createElement('style');
   st.textContent = css.replace(/\.P-|--P-|P-in/g, function (m) { return m.replace('P', P); });
   d.head.appendChild(st);
@@ -155,7 +165,7 @@ function FaqBot(C) {
     var px = 0;
     (C.avoid || []).forEach(function (s) {
       var e = d.querySelector(s);
-      if (e && getComputedStyle(e).display !== 'none' && getComputedStyle(e).position === 'fixed') px = Math.max(px, e.getBoundingClientRect().height);
+      if (e && getComputedStyle(e).display !== 'none' && getComputedStyle(e).position === 'fixed') { var r = e.getBoundingClientRect(); if (r.height) px = Math.max(px, Math.round(window.innerHeight - r.top)); }
     });
     d.documentElement.style.setProperty('--' + P + '-lift', px + 'px');
   }
