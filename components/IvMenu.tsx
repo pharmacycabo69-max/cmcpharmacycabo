@@ -93,11 +93,12 @@ export function IvMenu({ drips }: { drips: IvDrip[] }) {
           {shown.map((d, i) => (
             <li key={d.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white">
               <Image src={d.image} alt={d.alt} width={768} height={768} loading={i < 2 ? "eager" : "lazy"} sizes="(min-width: 768px) 480px, 100vw" className="aspect-[16/10] w-full object-cover" />
+              <p className="px-6 pt-2 text-[11px] uppercase tracking-wide text-slate-400">Illustration</p>
               <div className="flex flex-1 flex-col p-6">
                 <p className="text-xs font-semibold uppercase tracking-wide text-brand">{d.category}</p>
                 <div className="mt-1 flex items-baseline justify-between gap-3">
                   <h3 className="text-xl font-bold">{d.name}</h3>
-                  <p className="whitespace-nowrap font-semibold">{d.from && <span className="mr-1 text-xs font-normal text-slate-500">From</span>}${d.priceUsd}<span className="ml-1.5 text-xs font-normal text-slate-500">· {d.duration}</span></p>
+                  <p className="whitespace-nowrap font-semibold">{d.from && <span className="mr-1 text-xs font-normal text-slate-500">From</span>}${d.priceUsd}</p>
                 </div>
                 <p className="mt-1 text-sm text-slate-600">{d.tagline}</p>
                 <p className="mt-3 text-sm"><strong>Includes:</strong> {d.includes}</p>
