@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { MAX_QTY, clearRequest, newRequestId, setQty, useRequest, type RequestItem } from "@/lib/request";
 import { trackOnce } from "@/lib/track";
+import { readStay } from "@/lib/stay";
+import { zoneLabel } from "@/lib/booking";
 
 const WA_NUMBER = "5216242261023"; // bot line (V4 §4)
 const AREAS = ["Cabo San Lucas", "Tourist Corridor", "San José del Cabo", "Other / not sure"];
@@ -54,6 +56,9 @@ export function RequestView() {
 
   useEffect(() => {
     try { const v = localStorage.getItem(LAST); if (v) setSent(JSON.parse(v)); } catch { /* nothing saved */ }
+    // Hotel chosen on a hotel page or /delivery-areas: the guest does not type it again
+    const stay = readStay();
+    if (stay) setC((p) => (p.place ? p : { ...p, place: stay.name, area: AREAS.includes(zoneLabel(stay.zone)) ? zoneLabel(stay.zone) : p.area }));
     setReady(true);
   }, []);
   const save = (s: Sent | null) => {
@@ -179,7 +184,7 @@ export function RequestView() {
         <div><label htmlFor="r-name" className="text-sm font-medium text-navy">Name</label><input id="r-name" autoComplete="name" className="field mt-1" value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} /></div>
         <div><label htmlFor="r-phone" className="text-sm font-medium text-navy">WhatsApp or phone</label><input id="r-phone" type="tel" autoComplete="tel" placeholder="+1 555 123 4567" className="field mt-1" value={c.phone} onChange={(e) => setC({ ...c, phone: e.target.value })} /></div>
         <div><label htmlFor="r-area" className="text-sm font-medium text-navy">Area</label><select id="r-area" className="field mt-1" value={c.area} onChange={(e) => setC({ ...c, area: e.target.value })}>{AREAS.map((a) => <option key={a}>{a}</option>)}</select></div>
-        <div><label htmlFor="r-place" className="text-sm font-medium text-navy">Hotel and room, villa or address</label><input id="r-place" className="field mt-1" value={c.place} onChange={(e) => setC({ ...c, place: e.target.value })} /><p className="mt-1 text-xs text-slate-500">Some hotels only accept deliveries at the front desk; we coordinate the hand-over with you.</p></div>
+        <div><label htmlFor="r-place" className="text-sm font-medium text-navy">Hotel and room, villa or address</label><input id="r-place" className="field mt-1" value={c.place} onChange={(e) => setC({ ...c, place: e.target.value })} /><p className="mt-1 text-xs text-slate-500">Add your room or villa number if you wish. We confirm the hand-over point with you according to the property&apos;s rules.</p></div>
         <div><label htmlFor="r-win" className="text-sm font-medium text-navy">Preferred time</label><select id="r-win" className="field mt-1" value={c.window} onChange={(e) => setC({ ...c, window: e.target.value })}>{WINDOWS.map((w) => <option key={w}>{w}</option>)}</select></div>
         {hasRx && (
           <fieldset className="rounded-xl border border-amber-200 bg-amber-50 p-4">

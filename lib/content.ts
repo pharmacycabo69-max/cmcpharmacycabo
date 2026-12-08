@@ -79,6 +79,41 @@ const CLAIMS: [RegExp, string | ((m: string) => string)][] = [
   [/\bour medical director\b/gi, "our medical team"],
   // WhatsApp: the bot-connected main line (master data §2)
   [/wa\.me\/521?6242673177/g, "wa.me/5216242261023"],
+  // Hotel pages (owner, 8 Dec 2026): only verifiable facts. No 2 am, no promised minutes, no "straight to your
+  // room" (the hand-over point depends on each property's rules), no concierge endorsements or "partner" claims,
+  // no keyword lists, no "most ordered" data we do not publish, no IV in the pharmacy (it is a separate service).
+  [/Whether it[’']s \d{1,2}\s?[AP]M or \d{1,2}\s?[AP]M,\s*/gi, "Every day from 8 am to 11:30 pm, "],
+  [/Late-Night Pharmacy Delivery/g, "Evening Pharmacy Delivery"],
+  [/Need something after midnight\?[^<]*/g, "Need something in the evening? We deliver every day until 11:30 pm; requests sent later are answered and delivered from 8 am."],
+  [/\bvia WhatsApp anytime\b/g, "via WhatsApp (deliveries 8 am–11:30 pm)"],
+  [/Premium supplements and pharmacy-grade IV therapy\.?/g, "Supplements and vitamins."],
+  [/Sandos Playacar,\s*/g, ""],
+  [/We stock everything ([^<:]{2,60}?) guests need:/g, "Items $1 guests often ask about (we confirm availability with your request):"],
+  [/\b(?:Top|Most Popular|Most Ordered|Most Requested|Top Requested) Items(?: (?:for|by|at|Requested by|Ordered by) [^<]*)?/g, "Items guests often ask about"],
+  [/What [^<]{2,40}? Guests (?:Order|Need) Most/g, "Items guests often ask about"],
+  [/Best-Sellers for [^<]{2,40}? Guests/g, "Items guests often ask about"],
+  [/Common Reasons [^<]{2,40}? Guests Call Us/g, "Common reasons travelers contact us"],
+  [/Concierge-Approved\s*/g, ""],
+  [/(?:<strong>)?Keywords:(?:<\/strong>)?[^<]*/g, ""],
+  [/[^.!?<>]*(?:<(?:strong|b)>)?\s*(?:under\s+|within\s+)?\d+\s*(?:[–-]\s*\d+\s*)?minutes\s*(?:<\/(?:strong|b)>)?[^.!?<>]*[.!]?/gi, " We confirm the estimated delivery time when you order."],
+  [/\s*—\s*our fastest delivery area\.?/g, "."],
+  [/\s*No travel time, no hassle\.?/g, ""],
+  [/\bFastest Pharmacy Delivery\b/g, "Pharmacy Delivery"],
+  [
+    /[^.!?<>]+[.!?]?/g,
+    (s) => {
+      if (/concierges?\b[^.]*\brecommend|recommend[^.]*concierge|Trusted by [^.<]*Concierges|pharmacy partner|keeps thousands|priority service for|fastest pharmacy option|always send an English-speaking driver|drivers (?:know|are uniformed)|We know the property|familiar with the community entrance|no logo, no questions|Keywords:/i.test(s)) return "";
+      if (/\b\d+\s*[–-]\s*\d+\s*minutes\b|\b(?:under|within)\s+\d+\s*minutes\b|in record time/i.test(s)) return " We confirm the estimated delivery time when you order.";
+      if (/\b(?:room|suite|villa|casita|door)\b/i.test(s) && /\b(?:front desk|main desk|lobby)\b/i.test(s) && /deliver/i.test(s))
+        return " We confirm the hand-over point with you according to the property's rules (front desk, lobby or your room when the hotel allows it).";
+      return s
+        .replace(/\b(?:straight|directly|right)\s+to\s+(?:your\s+)?(?:hotel\s+)?(?:room|suite|villa|casita(?:\s+door)?|door)\b/gi, "to your hotel")
+        .replace(/\bstraight to the ([A-Z][^.<]*?)\s+(?:front desk|lobby)\b/g, "to $1")
+        .replace(/\bto your (?:room|suite)\b/gi, "to your hotel");
+    },
+  ],
+  [/(?: We confirm the estimated delivery time when you order\.){2,}/g, " We confirm the estimated delivery time when you order."],
+  [/<(h[1-6]|p|strong|li)>\s*<\/\1>/g, ""],
   // Delivery fees (owner V5, 26 Nov 2026): free on orders of $99+. Imported copy invents fees/minimums ($5–15, $20–25,
   // free from $25/$50/$99): any sentence that states a fee, minimum or threshold with an amount becomes the policy.
   [

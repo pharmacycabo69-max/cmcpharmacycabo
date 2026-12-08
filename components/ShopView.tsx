@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductCard } from "@/components/ProductCard";
+import { StayBar } from "@/components/StayBar";
 import { categories, isIndexableCategory, search, topCategories, type Category } from "@/lib/products";
 import { categoryContent, relatedGuides } from "@/lib/category-content";
 import { JsonLd, faqSchema } from "@/lib/seo";
@@ -37,6 +38,7 @@ export function ShopView({ base, params, category }: { base: string; params: Par
         {category ? `Shop ${category.name.toLowerCase()} with delivery to your hotel or villa in Los Cabos, 8 am – 11:30 pm daily.` : "Medications, vitamins, personal care and health essentials, delivered daily in Cabo San Lucas and San José del Cabo."}{" "}
         <span className="text-slate-500">{res.total.toLocaleString()} items in the catalog · availability confirmed by a pharmacist</span>
       </p>
+      <StayBar />
       {content && (
         <div className="mt-4 max-w-3xl space-y-3 text-[15px] leading-relaxed text-slate-700">
           {content.intro.map((t) => <p key={t.slice(0, 24)}>{t}</p>)}

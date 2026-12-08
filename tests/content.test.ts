@@ -24,3 +24,22 @@ test("no delivery fee or threshold other than $99", () => {
     for (const m of p.html.matchAll(/free (?:delivery )?(?:on orders )?(?:of|over|from) \$(\d+)/gi)) assert.equal(m[1], "99", p.slug);
   }
 });
+
+test("hotel pages: no 2 am, promised minutes, room-delivery promise, endorsements or keyword lists", async () => {
+  const { deliveryAreas } = await import("@/lib/content");
+  const hotels = deliveryAreas();
+  assert.equal(hotels.length, 28);
+  for (const p of hotels) {
+    const t = p.html.replace(/<[^>]+>/g, " ") + " " + p.description;
+    assert.doesNotMatch(t, /\b2\s?AM\b|after midnight/i, p.slug);
+    assert.doesNotMatch(t, /\b\d+\s*(?:[–-]\s*\d+\s*)?minutes\b|record time/i, p.slug);
+    assert.doesNotMatch(t, /(?:straight|directly|right) to (?:your )?(?:hotel )?(?:room|suite|casita)|to your (?:room|suite)\b/i, p.slug);
+    assert.doesNotMatch(t, /concierges?\b[^.]*\brecommend|pharmacy partner|Keywords:|Playacar|pharmacy-grade IV/i, p.slug);
+  }
+});
+
+test("every hotel page has an area for city filters and bookings", async () => {
+  const { deliveryAreas } = await import("@/lib/content");
+  const { hotelZone } = await import("@/lib/hotels");
+  for (const p of deliveryAreas()) assert.ok(hotelZone(p.slug), p.slug);
+});

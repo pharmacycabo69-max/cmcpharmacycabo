@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { DOCTOR_SERVICES, PLACES, PREFERRED_HOURS, MAX_DAYS, ZONES, placeLabel, zoneLabel, type DoctorServiceId } from "@/lib/booking";
 import { dlabel, money, newNonce, tlabel } from "@/lib/cabotime";
 import { loadDraft, returnNotice, saveDraft } from "@/lib/draft";
+import { readStay } from "@/lib/stay";
 import { SITE } from "@/lib/site";
 import { DateTimePicker } from "@/components/DateTimePicker";
 import { Choice, ERRORS, Rows, Section, StickyActions, WizardHeader, field, ghost, primary } from "@/components/WizardParts";
@@ -29,11 +30,12 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
   const d = init.d;
   const [svc, setSvc] = useState<DoctorServiceId>(d?.svc ?? service);
   const [step, setStep] = useState(init.back ? 4 : Math.min(d?.step ?? 1, 4));
-  const [zone, setZone] = useState(d?.zone ?? "");
-  const [place, setPlace] = useState(d?.place ?? "");
+  const [stay] = useState(readStay); // hotel chosen on a hotel page: area, place and address come pre-filled
+  const [zone, setZone] = useState(d?.zone || stay?.zone || "");
+  const [place, setPlace] = useState(d?.place || (stay?.slug ? "hotel" : ""));
   const [date, setDate] = useState(d?.date ?? "");
   const [time, setTime] = useState(d?.time ?? "");
-  const [f, setF] = useState<Form>(d?.f ?? EMPTY);
+  const [f, setF] = useState<Form>(() => { const f0 = d?.f ?? EMPTY; return f0.loc || !stay ? f0 : { ...f0, loc: stay.name }; });
   const [nonce] = useState(() => d?.nonce || newNonce());
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);

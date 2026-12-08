@@ -58,7 +58,7 @@ export default function IvTherapy() {
       <section className="bg-surface">
         <div className="mx-auto max-w-4xl px-4 py-12 md:py-16">
           <Breadcrumbs items={[{ name: "IV therapy", href: "/iv-therapy" }]} />
-          <h1 className="mt-5 text-4xl font-bold leading-[1.1] tracking-tight md:text-5xl">IV therapy in Cabo San Lucas, delivered to your hotel or villa</h1>
+          <h1 className="mt-5 text-4xl font-bold leading-[1.1] tracking-tight md:text-5xl">Mobile IV therapy at your hotel in Cabo San Lucas &amp; San José del Cabo</h1>
           <p className="mt-4 max-w-2xl text-lg text-slate-600">IV therapy administered by licensed Mexican medical professionals at your hotel, villa or home, or in clinic.</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <a href="#drips" className="btn btn-primary">Choose your drip &amp; book</a>

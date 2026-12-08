@@ -5,6 +5,7 @@ import { IV, IV_DRIPS, getDrip, ivPrice, type IvModality } from "@/lib/ivtherapy
 import { PLACES, ZONES, placeLabel, zoneLabel } from "@/lib/booking";
 import { dlabel, money, newNonce, tlabel } from "@/lib/cabotime";
 import { loadDraft, returnNotice, saveDraft } from "@/lib/draft";
+import { readStay } from "@/lib/stay";
 import { track } from "@/lib/track";
 import { DateTimePicker } from "@/components/DateTimePicker";
 import { Choice, ERRORS, Rows, Section, StickyActions, WizardHeader, field, ghost, primary } from "@/components/WizardParts";
@@ -31,11 +32,12 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const [k, setK] = useState(d?.k ?? (getDrip(drip) ? drip : ""));
   const [step, setStep] = useState(!getDrip(k) ? 0 : init.back ? 4 : Math.min(d?.step ?? 1, 4));
   const [mod, setMod] = useState<IvModality | "">(d?.mod ?? "");
-  const [zone, setZone] = useState(d?.zone ?? "");
-  const [place, setPlace] = useState(d?.place ?? "");
+  const [stay] = useState(readStay); // hotel chosen on a hotel page: area, place and address come pre-filled
+  const [zone, setZone] = useState(d?.zone || stay?.zone || "");
+  const [place, setPlace] = useState(d?.place || (stay?.slug ? "hotel" : ""));
   const [date, setDate] = useState(d?.date ?? "");
   const [time, setTime] = useState(d?.time ?? "");
-  const [f, setF] = useState<Form>(d?.f ?? EMPTY);
+  const [f, setF] = useState<Form>(() => { const f0 = d?.f ?? EMPTY; return f0.loc || !stay ? f0 : { ...f0, loc: stay.name }; });
   const [tip, setTip] = useState(d?.tip ?? 15); // owner 2026-12-06: 15% pre-selected
   const [custom, setCustom] = useState(d?.custom ?? false);
   const [customUsd, setCustomUsd] = useState(d?.customUsd ?? "");
