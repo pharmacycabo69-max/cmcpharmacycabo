@@ -67,7 +67,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const back = () => { if (step <= 1) return onClose?.(); go(step - 1); };
 
   const waText = svc
-    ? `Hi! I would like to book IV therapy: ${svc.name}${mod ? ` (${mod === "clinic" ? "in clinic" : `at my ${placeLabel(place).toLowerCase() || "location"}, ${zoneLabel(zone)}`}, ${money(price)})` : ""}${date ? ` on ${dlabel(date)}${time ? `, ${tlabel(time)}` : ""} (Cabo time)` : ""}.`
+    ? `Hi! I would like to book IV therapy: ${svc.name}${mod ? ` (${mod === "clinic" ? "in clinic" : `at my ${placeLabel(place).toLowerCase() || "location"}${zone ? `, ${zoneLabel(zone)}` : ""}`}, ${money(price)})` : ""}${date ? ` on ${dlabel(date)}${time ? `, ${tlabel(time)}` : ""} (Cabo time)` : ""}.`
     : "Hi! I have a question about IV therapy.";
   const waHref = `https://wa.me/${IV.whatsapp}?text=${encodeURIComponent(waText)}`;
   const titles = ["Choose your drip", "Where & price", "Date & time", "Your details", mod === "clinic" ? "Review & send" : "Review & pay"];
