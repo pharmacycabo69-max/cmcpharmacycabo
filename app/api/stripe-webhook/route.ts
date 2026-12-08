@@ -4,10 +4,14 @@
 // checkout.session.async_payment_failed, charge.refunded. Payments of other brands (metadata.brand != "cmc") are ignored.
 // The email carries only folio, amounts and the Stripe link: the booking details went to the team before payment.
 // Repeated deliveries of the same event (Stripe retries) send one email: Resend Idempotency-Key per session/charge.
+// Paid bookings then go to the QuickTurno agenda (lib/turno.ts) — only after the team email succeeded, so a Stripe retry
+// (which happens only when the email failed) never files the booking twice. If QuickTurno refuses it, the team gets a
+// separate email to add it by hand and Stripe gets 200 (no retry, no duplicate entry).
 import { getStripe } from "@/lib/stripe";
 import { notifyConfigured, notifyTeam } from "@/lib/notify";
 
-import { compose, verify, type StripeObj } from "@/lib/stripe-events";
+import { compose, isPaid, verify, type StripeObj } from "@/lib/stripe-events";
+import { forwardToTurno, turnoAccepts, turnoConfigured } from "@/lib/turno";
 
 export async function POST(req: Request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
@@ -30,5 +34,11 @@ export async function POST(req: Request) {
 
   const ok = await notifyTeam(msg.subject, msg.text, `cmc-webhook-${msg.key}`);
   if (!ok) { console.error("notify failed"); return new Response("notify failed", { status: 500 }); } // Stripe retries
+
+  if (obj && isPaid(event.type, obj) && turnoConfigured() && turnoAccepts(obj) && !(await forwardToTurno(obj))) {
+    const folio = obj.metadata?.folio || "no folio";
+    await notifyTeam(`CMC agenda: add ${folio} by hand`, `Folio: ${folio}
+The payment is confirmed, but QuickTurno did not accept the entry. Add it to the agenda by hand.`, `cmc-turno-failed-${obj.id}`);
+  }
   return new Response("ok", { status: 200 });
 }

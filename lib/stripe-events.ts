@@ -15,8 +15,13 @@ export function verify(raw: string, header: string | null, secret: string, now =
 
 export type StripeObj = {
   metadata?: Record<string, string>; amount_total?: number; amount_refunded?: number; currency?: string;
-  payment_intent?: string | null; payment_status?: string; id?: string;
+  payment_intent?: string | null; payment_status?: string; id?: string; livemode?: boolean;
+  customer_email?: string | null; customer_details?: { name?: string | null; phone?: string | null; email?: string | null } | null;
 };
+
+/** A Checkout Session whose money is in: card payments on completed, delayed methods on async success. */
+export const isPaid = (type: string, o: StripeObj) =>
+  type === "checkout.session.async_payment_succeeded" || (type === "checkout.session.completed" && o.payment_status === "paid");
 
 const usd = (c?: number) => `$${((c ?? 0) / 100).toFixed(2)}`;
 const link = (pi?: string | null) => (pi ? `Stripe: https://dashboard.stripe.com/payments/${pi}` : "");
@@ -32,8 +37,7 @@ export function compose(type: string, o: StripeObj): { subject: string; text: st
   if (type === "checkout.session.async_payment_failed") {
     return { key: `failed-${o.id}`, subject: `CMC payment FAILED ${folio}`, text: [`Folio: ${folio}`, "The bank declined or did not complete the payment. Contact the client on WhatsApp.", link(o.payment_intent)].filter(Boolean).join("\n") };
   }
-  const paid = type === "checkout.session.async_payment_succeeded" || (type === "checkout.session.completed" && o.payment_status === "paid");
-  if (!paid) return null;
+  if (!isPaid(type, o)) return null;
   return {
     key: `paid-${o.id}`, // one Checkout Session = one paid booking = one email, whichever event reports it
     subject: `CMC paid ${folio}: ${usd(o.amount_total)} ${cur}`,
