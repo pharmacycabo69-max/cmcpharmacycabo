@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ConciergeForm } from "@/components/ConciergeForm";
 import { AreaStrip } from "@/components/AreaStrip";
+import { ServiceLinks } from "@/components/ServiceLinks";
 import { PostCover } from "@/components/PostCover";
 import { InsuranceNotice } from "@/components/InsuranceNotice";
 import { Prose } from "@/components/Prose";
@@ -165,6 +166,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </p>
         </section>
       )}
+
+      {(isArea(slug) || /san-jose-del-cabo|cabo-san-lucas/.test(slug)) && <ServiceLinks slug={slug} place={isArea(slug) ? hotelName(page.title) : undefined} />}
 
       {INSURANCE_PAGES.has(slug) && <div className="mt-12"><InsuranceNotice compact /></div>}
       {slug === "for-concierges" && <section id="partner" className="mt-12 scroll-mt-24" aria-label="Partnership form"><ConciergeForm /></section>}

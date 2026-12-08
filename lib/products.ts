@@ -2,6 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import indexJson from "@/data/products/index.json";
 import catsJson from "@/data/products/categories.slim.json";
+import { fold, matches, queryTerms } from "@/lib/search-terms";
+
+const folded = new Map<number, string>();
+/** Name folded once for search (accents, "400 mg" → "400mg"). */
+const foldedName = (p: { id: number; name: string }) => { let f = folded.get(p.id); if (f === undefined) { f = fold(p.name); folded.set(p.id, f); } return f; };
 
 export type ProductSummary = {
   id: number; slug: string; name: string; sku: string | null; price: number; regular: number;
@@ -118,7 +123,7 @@ const travelRank = (p: ProductSummary) => {
 export function search({ q, cat, page = 1, sort }: { q?: string; cat?: number; page?: number; sort?: string }) {
   let list = products;
   if (cat) { const ids = categoryIds(cat); list = list.filter((p) => p.cats.some((c) => ids.has(c))); }
-  if (q) { const t = q.toLowerCase().split(/\s+/).filter(Boolean); list = list.filter((p) => t.every((w) => p.name.toLowerCase().includes(w) || p.sku?.toLowerCase() === w)); }
+  if (q) { const t = queryTerms(q); list = list.filter((p) => matches(t, foldedName(p), p.sku)); }
   if (sort === "price-asc") list = [...list].sort((a, b) => (hasPrice(a) ? a.price : Infinity) - (hasPrice(b) ? b.price : Infinity));
   else if (sort === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
   // Default order: complete listings first (photo + price), then photo only, then price only (stable within each group).

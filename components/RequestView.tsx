@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MAX_QTY, clearRequest, newRequestId, setQty, useRequest, type RequestItem } from "@/lib/request";
+import { trackOnce } from "@/lib/track";
 
 const WA_NUMBER = "5216242261023"; // bot line (V4 §4)
 const AREAS = ["Cabo San Lucas", "Tourist Corridor", "San José del Cabo", "Other / not sure"];
@@ -10,7 +11,18 @@ const WINDOWS = ["As soon as possible", "Morning (8 am – 12 pm)", "Afternoon (
 const LAST = "cmc-request-last";
 
 type Contact = { name: string; phone: string; area: string; place: string; window: string; rx: "" | "have" | "need" | "none"; instructions: string };
-type Sent = { id: string; createdAt: string; items: RequestItem[]; contact: Contact; opened: boolean };
+type Sent = { id: string; createdAt: string; items: RequestItem[]; contact: Contact; opened: boolean; registered?: boolean };
+
+/** Registers the request with the team (email with the reference). Names and prices are re-read on the server. */
+async function register(s: Sent): Promise<boolean> {
+  try {
+    const r = await fetch("/api/pharmacy/request", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: s.id, items: s.items.map((i) => ({ id: i.id, qty: i.qty, rx: i.rx })), contact: s.contact }),
+    });
+    return r.ok && (await r.json()).ok === true;
+  } catch { return false; }
+}
 
 const money = (n: number) => `$${n.toFixed(2)}`;
 
@@ -37,6 +49,8 @@ export function RequestView() {
   const [err, setErr] = useState("");
   const [sent, setSent] = useState<Sent | null>(null);
   const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const sending = useRef(false); // synchronous guard: a double tap fires twice before React re-renders
 
   useEffect(() => {
     try { const v = localStorage.getItem(LAST); if (v) setSent(JSON.parse(v)); } catch { /* nothing saved */ }
@@ -52,14 +66,18 @@ export function RequestView() {
   const subtotal = priced.reduce((s, i) => s + i.price * i.qty, 0);
   const count = items.reduce((s, i) => s + i.qty, 0);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sending.current) return; // one tap = one request
     if (!c.name.trim()) return setErr("Please enter your name.");
     if (c.phone.replace(/\D/g, "").length < 8) return setErr("Please enter a WhatsApp or phone number we can reach.");
     if (!c.place.trim()) return setErr("Please tell us your hotel and room, villa or address.");
     if (hasRx && !c.rx) return setErr("Some items need a prescription: tell us whether you have one or need a doctor.");
-    setErr("");
-    save({ id: newRequestId(), createdAt: new Date().toISOString(), items, contact: { ...c, name: c.name.trim(), place: c.place.trim() }, opened: false });
+    setErr(""); setBusy(true); sending.current = true;
+    const s: Sent = { id: newRequestId(), createdAt: new Date().toISOString(), items, contact: { ...c, name: c.name.trim(), place: c.place.trim() }, opened: false };
+    s.registered = await register(s);
+    if (s.registered) trackOnce(`pharm-${s.id}`, "pharmacy_request_sent", { service: "pharmacy", transaction_id: s.id }); // no products, no personal data
+    save(s); setBusy(false); sending.current = false;
     window.scrollTo({ top: 0 });
   };
 
@@ -69,7 +87,8 @@ export function RequestView() {
     const href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message(sent))}`;
     const steps: [string, string, boolean][] = [
       ["Request created", `Reference ${sent.id}`, true],
-      ["Sent to our team on WhatsApp", sent.opened ? "Opened WhatsApp: make sure you pressed Send." : "Tap the button to send it.", sent.opened],
+      ["Received by our pharmacy team", sent.registered ? "Our team has your request under this reference." : "We couldn’t register it online: please send it on WhatsApp.", !!sent.registered],
+      ["Sent on WhatsApp", sent.opened ? "Opened WhatsApp: make sure you pressed Send, so we can reply in the chat." : "Tap the button so we can reply in the chat.", sent.opened],
       ["Pharmacist review", "Availability, prescription check and total price.", false],
       ["Confirmation & payment", "We confirm the total and how to pay before we go.", false],
       ["Delivery", "To your hotel, villa or home.", false],
@@ -173,8 +192,8 @@ export function RequestView() {
         )}
         <div><label htmlFor="r-ins" className="text-sm font-medium text-navy">Delivery instructions <span className="font-normal text-slate-500">(optional)</span></label><input id="r-ins" className="field mt-1" placeholder="e.g. call on arrival, gate code" value={c.instructions} onChange={(e) => setC({ ...c, instructions: e.target.value })} /><p className="mt-1 text-xs text-slate-500">Please don&apos;t include symptoms or health details here.</p></div>
         {err && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{err}</p>}
-        <button type="submit" className="btn btn-primary w-full !py-3.5">Submit order request</button>
-        <p className="text-xs leading-relaxed text-slate-500">No payment now. Your details stay on this device until you send the request on WhatsApp.</p>
+        <button type="submit" disabled={busy} aria-busy={busy} className="btn btn-primary w-full !py-3.5">{busy ? "Sending…" : "Submit order request"}</button>
+        <p className="text-xs leading-relaxed text-slate-500">No payment now. Your request goes to our pharmacy team with a reference; a pharmacist confirms stock, prescription, total and delivery time before anything is charged.</p>
       </form>
     </div>
   );
