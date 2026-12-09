@@ -13,7 +13,7 @@ export const turnoConfigured = () => !!(process.env.TURNO_WEBHOOK_URL && process
 export const turnoAccepts = (o: StripeObj) => o.livemode === true || process.env.TURNO_ALLOW_TEST === "1";
 
 const serviceName = (m: Record<string, string>) =>
-  m.kind === "iv" && m.service === "iv" ? "Mobile IV therapy (at the client's location)" : isPayable(m.service ?? "") ? PAYABLE[m.service as keyof typeof PAYABLE].name : "Health service";
+  m.kind === "iv" && m.service === "iv" ? "Mobile IV therapy (at the client's location)" : m.service === "iv-clinic" ? "IV therapy in clinic" : isPayable(m.service ?? "") ? PAYABLE[m.service as keyof typeof PAYABLE].name : "Health service";
 
 export function turnoPayload(o: StripeObj, org: string) {
   const m = o.metadata ?? {};

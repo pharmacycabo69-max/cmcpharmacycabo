@@ -44,7 +44,7 @@ const FACTS: [string, string][] = [
   ["Price", `From $${ivPrice(ref, "mobile")} at your hotel · $${ivPrice(ref, "clinic")} in clinic (USD, taxes incl.)`],
   ["Where", "Cabo San Lucas · San José del Cabo · Tourist Corridor"],
   ["When", `Start times ${hlabel(IV.hours[0])} – ${hlabel(IV.hours[IV.hours.length - 1])}, Los Cabos time, by appointment`],
-  ["Book", "Pick a drip → where → time → pay by card (or request in clinic)"],
+  ["Book", "Pick a drip → where → time → pay by card"],
 ];
 
 export default function IvTherapy() {

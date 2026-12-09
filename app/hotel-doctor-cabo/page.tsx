@@ -45,9 +45,8 @@ const INCLUDED = [
 const REASONS = ["Stomach upset and traveler's diarrhea", "Sunburn and heat-related discomfort", "Cold, flu, sore throat or ear pain", "Allergies and skin irritation", "Prescription refills while you travel", "Questions about a medicine you take"];
 
 const STEPS = [
-  ["Send your request", "Choose your area, hotel, villa or home and a preferred time. Nothing is charged yet; you get a folio."],
-  ["We confirm", "We confirm the doctor's availability, the exact time and access to your room or property on WhatsApp."],
-  ["Pay securely", `You pay $${MEDICAL_PRICES.hotel} USD with a secure card link (Stripe). Your appointment is confirmed when it is paid.`],
+  ["Book and pay", `Choose your area, hotel, villa or home and a preferred time, then pay $${MEDICAL_PRICES.hotel} USD by card (Stripe). You get a folio and Stripe emails your receipt.`],
+  ["We confirm", "We confirm the doctor, the exact time and access to your room or property on WhatsApp. If we cannot attend you, we refund 100%."],
   ["The doctor visits", "Your doctor comes to you. If you need medicine, our pharmacy delivers it."],
 ];
 
@@ -87,7 +86,7 @@ export default function HotelDoctor() {
               <BookDoctorButton service="home-visit" label="Book a hotel or home visit" className="btn btn-primary !px-6 !py-3.5" from="/hotel-doctor-cabo" videoPay={videoPaymentsEnabled()} />
               <a href={book} target="_blank" rel="noopener" className="btn btn-outline !px-5 !py-3.5">Help on WhatsApp</a>
             </div>
-            <p className="mt-3 text-sm text-slate-500">Request now, pay once we confirm the time. Or see <Link href="/doctor-consultation" className="font-medium text-brand">video ${MEDICAL_PRICES.video} · clinic ${MEDICAL_PRICES.clinic}</Link>.</p>
+            <p className="mt-3 text-sm text-slate-500">Pay by card when you book; 100% refund if we cannot attend you. Or see <Link href="/doctor-consultation" className="font-medium text-brand">video ${MEDICAL_PRICES.video} · clinic ${MEDICAL_PRICES.clinic}</Link>.</p>
           </div>
           <figure className="relative mx-auto w-full max-w-sm">
             <Image src={DOCTOR.photo} alt={`${DOCTOR.name}, physician at ${DOCTOR.clinic}`} width={720} height={900} priority sizes="(min-width: 768px) 384px, 90vw" className="aspect-[4/5] w-full rounded-3xl object-cover shadow-xl shadow-navy/15" />

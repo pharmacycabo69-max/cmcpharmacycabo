@@ -19,7 +19,7 @@ const EMPTY: Form = { name: "", phone: "", email: "", loc: "", notes: "" };
 /**
  * IV booking: 0 choose drip · 1 where & price (hotel/villa/home in CSL, SJD or the Corridor, or in clinic) ·
  * 2 date & time (Los Cabos) · 3 details · 4 review. At the client's location: pay 100% now (Stripe).
- * In clinic: request (the team confirms the time and sends a payment link). Everything chosen survives back/forward.
+ * In clinic: pay 100% now too (/api/book/request, no tip). Everything chosen survives back/forward.
  */
 export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () => void }) {
   const [init] = useState(() => {
@@ -72,7 +72,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
     ? `Hi! I would like to book IV therapy: ${svc.name}${mod ? ` (${mod === "clinic" ? "in clinic" : `at my ${placeLabel(place).toLowerCase() || "location"}${zone ? `, ${zoneLabel(zone)}` : ""}`}, ${money(price)})` : ""}${date ? ` on ${dlabel(date)}${time ? `, ${tlabel(time)}` : ""} (Cabo time)` : ""}.`
     : "Hi! I have a question about IV therapy.";
   const waHref = `https://wa.me/${IV.whatsapp}?text=${encodeURIComponent(waText)}`;
-  const titles = ["Choose your drip", "Where & price", "Date & time", "Your details", mod === "clinic" ? "Review & send" : "Review & pay"];
+  const titles = ["Choose your drip", "Where & price", "Date & time", "Your details", "Review & pay"];
 
   return (
     <section aria-labelledby="wiz-h" className="bg-white">
@@ -185,7 +185,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
             <dl className="mt-4 rounded-xl border border-line p-4 text-sm">
               <div className="flex justify-between py-0.5"><dt>Service</dt><dd className="font-semibold">{money(price)}</dd></div>
               {mod === "mobile" && <div className="flex justify-between py-0.5"><dt>Tip</dt><dd className="font-semibold">{money(tipUsd)}</dd></div>}
-              <div className="flex justify-between border-t border-line pt-2 text-base"><dt className="font-bold">{mod === "mobile" ? "Total today" : "Total (paid after we confirm)"}</dt><dd className="font-bold text-brand">{money(price + tipUsd)} USD</dd></div>
+              <div className="flex justify-between border-t border-line pt-2 text-base"><dt className="font-bold">"Total today"</dt><dd className="font-bold text-brand">{money(price + tipUsd)} USD</dd></div>
             </dl>
             <h3 className="mt-5 text-sm font-semibold text-navy">What happens next</h3>
             <ol className="mt-1 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-slate-600">
@@ -194,16 +194,16 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
                 <li>Our medical team reviews your booking and confirms the nurse and exact time on WhatsApp.</li>
                 <li>Your appointment is confirmed. If we cannot attend you, we refund 100%.</li>
               </>) : (<>
-                <li>Nothing is charged now: your request goes to our team with a folio.</li>
-                <li>We confirm the time and the clinic address on WhatsApp.</li>
-                <li>We send you a secure card link to pay 100%; your appointment is confirmed when it is paid.</li>
+                <li>You pay 100% now by card with Stripe (USD, taxes included). Stripe emails you the receipt.</li>
+                <li>We confirm the exact time and the clinic address with you on WhatsApp.</li>
+                <li>Your appointment is confirmed at that moment. If we cannot attend you, we refund 100%.</li>
               </>)}
             </ol>
             <p className="mt-3 text-xs text-slate-500">Not for emergencies — call 911. <a href={waHref} target="_blank" rel="noopener" className="font-semibold text-brand underline">Questions first? Ask on WhatsApp</a></p>
             <StickyActions>
               <button type="button" className={ghost} onClick={back}>← Edit</button>
               <button type="submit" className={`${primary} flex-1`} disabled={busy} aria-busy={busy}>
-                {busy ? (mod === "mobile" ? "Opening secure payment…" : "Sending…") : mod === "mobile" ? `Pay ${money(price + tipUsd)} and book` : "Send request · nothing charged now"}
+                {busy ? "Opening secure payment…" : `Pay ${money(price + tipUsd)} and book`}
               </button>
             </StickyActions>
           </form>

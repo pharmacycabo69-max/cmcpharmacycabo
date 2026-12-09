@@ -55,8 +55,8 @@ const SERVICES: { id: DoctorServiceId; name: string; price: number; where: strin
 ];
 
 const STEPS = [
-  ["Book online", "Choose the service and a preferred time (Los Cabos time). Nothing is charged yet; you get a folio."],
-  ["We confirm, you pay", "We confirm the doctor's availability and the time on WhatsApp, then send you how to pay (secure card link). Paid = appointment confirmed."],
+  ["Book online", "Choose the service and a preferred time (Los Cabos time). Hotel and clinic visits are paid by card when you book; video consultations are a request, nothing charged online."],
+  ["We confirm", "We confirm the doctor and the exact time on WhatsApp. If we cannot attend you, we refund 100%."],
   ["Consultation", "The doctor assesses you and, when appropriate, gives you a prescription valid in Mexico."],
   ["Medicine delivered", "If you need medicine, our pharmacy delivers it to you, every day 8:00 am – 11:30 pm."],
 ];

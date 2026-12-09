@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DOCTOR_SERVICES, PLACES, PREFERRED_HOURS, MAX_DAYS, ZONES, placeLabel, zoneLabel, type DoctorServiceId } from "@/lib/booking";
+import { DOCTOR_SERVICES, isDirectPay, PLACES, PREFERRED_HOURS, MAX_DAYS, ZONES, placeLabel, zoneLabel, type DoctorServiceId } from "@/lib/booking";
 import { dlabel, money, newNonce, tlabel } from "@/lib/cabotime";
 import { loadDraft, returnNotice, saveDraft } from "@/lib/draft";
 import { readStay } from "@/lib/stay";
@@ -16,9 +16,9 @@ const EMPTY: Form = { name: "", phone: "", email: "", loc: "", notes: "" };
 const PAGE: Record<DoctorServiceId, string> = { "home-visit": "/hotel-doctor-cabo", video: "/doctor-consultation", "clinic-visit": "/doctor-consultation" };
 
 /**
- * Doctor booking request: 1 service & place · 2 preferred date/time (Los Cabos) · 3 details · 4 review & send.
- * Nothing is charged here: the team confirms the doctor and the time, then sends a secure link to pay 100%.
- * Statuses the client sees: request received (/book/received) → payment received → appointment confirmed (/pay/success).
+ * Doctor booking: 1 service & place · 2 preferred date/time (Los Cabos) · 3 details · 4 review & pay.
+ * Hotel/home and clinic visits: pay 100% now (Stripe, /book/paid); the team then confirms the doctor and the exact time,
+ * 100% refund if we cannot attend. Video: a request, nothing charged (/book/received).
  */
 export function DoctorWizard({ service, from, videoPay, onClose }: { service: DoctorServiceId; from?: string; videoPay: boolean; onClose?: () => void }) {
   const [init] = useState(() => {
@@ -60,10 +60,11 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
   const back = () => { if (step <= 1) return onClose?.(); go(step - 1); };
 
   const wa = `${SITE.whatsapp}?text=${encodeURIComponent(`Hi! I'd like to book: ${s.short}${zone ? ` (${zoneLabel(zone)})` : ""}${date ? ` on ${dlabel(date)}${time ? `, ${tlabel(time)}` : ""} (Cabo time)` : ""}.`)}`;
-  const titles = ["", home ? "Where is the visit?" : "Your consultation", "Preferred date & time", "Your details", "Review & send"];
-  const payLine = svc === "video" && !videoPay
-    ? "We tell you how to pay for the confirmed consultation."
-    : "We send you a secure Stripe link to pay 100% (USD, taxes included).";
+  const pay = isDirectPay(svc);
+  const titles = ["", home ? "Where is the visit?" : "Your consultation", "Preferred date & time", "Your details", pay ? "Review & pay" : "Review & send"];
+  const payLine = videoPay
+    ? "We send you a secure Stripe link to pay 100% (USD, taxes included)."
+    : "We tell you how to pay for the confirmed consultation.";
 
   return (
     <section aria-labelledby="wiz-h" className="bg-white">
@@ -116,7 +117,7 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
         {step === 2 && (
           <>
             <DateTimePicker date={date} time={time} onDate={setDate} onTime={setTime} hours={PREFERRED_HOURS} maxDays={MAX_DAYS} />
-            <p className="mt-4 text-xs text-slate-500">This is your preferred time in Los Cabos time. We confirm the doctor&apos;s availability before you pay.</p>
+            <p className="mt-4 text-xs text-slate-500">This is your preferred time in Los Cabos time. We confirm the doctor and the exact time with you on WhatsApp{pay ? " after you book; if we cannot attend you, we refund 100%" : ""}.</p>
             <StickyActions>
               <button type="button" className={ghost} onClick={back}>← Back</button>
               <button type="button" className={`${primary} flex-1`} disabled={!date || !time} onClick={next}>{date && time ? "Continue" : date ? "Choose a time" : "Choose a date"}</button>
@@ -152,19 +153,25 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
             ]} />
             <dl className="mt-4 rounded-xl border border-line p-4 text-sm">
               <div className="flex justify-between text-base"><dt className="font-bold">Total (USD, taxes included)</dt><dd className="font-bold text-brand">{money(s.priceUsd)}</dd></div>
-              <p className="mt-1 text-xs text-slate-500">Nothing is charged now.</p>
+              <p className="mt-1 text-xs text-slate-500">{pay ? "Paid now by card with Stripe. 100% refund if we cannot attend you." : "Nothing is charged now."}</p>
             </dl>
             <h3 className="mt-5 text-sm font-semibold text-navy">What happens next</h3>
             <ol className="mt-1 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-slate-600">
+              {pay ? (<>
+                <li>You pay 100% now by card with Stripe (USD, taxes included). Stripe emails you the receipt.</li>
+                <li>We confirm the doctor and the exact time with you on WhatsApp{home ? ", plus access to your room or property" : ""}.</li>
+                <li>Your appointment is confirmed at that moment. If we cannot attend you, we refund 100%.</li>
+              </>) : (<>
               <li>Request received: you get a folio on the next screen.</li>
               <li>We confirm the doctor and the exact time with you on WhatsApp{home ? ", plus access to your room or property" : ""}.</li>
               <li>{payLine}</li>
               <li>Your appointment is confirmed as soon as the payment is received.</li>
+              </>)}
             </ol>
             <p className="mt-3 text-xs text-slate-500">Not for emergencies — call 911. <a href={wa} target="_blank" rel="noopener" className="font-semibold text-brand underline">Questions? Ask on WhatsApp</a></p>
             <StickyActions>
               <button type="button" className={ghost} onClick={back}>← Edit</button>
-              <button type="submit" className={`${primary} flex-1`} disabled={busy} aria-busy={busy}>{busy ? "Sending…" : "Send booking request"}</button>
+              <button type="submit" className={`${primary} flex-1`} disabled={busy} aria-busy={busy}>{busy ? (pay ? "Opening secure payment…" : "Sending…") : pay ? `Pay ${money(s.priceUsd)} and book` : "Send booking request"}</button>
             </StickyActions>
           </form>
         )}

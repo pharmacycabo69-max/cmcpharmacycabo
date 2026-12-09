@@ -44,7 +44,9 @@ export function compose(type: string, o: StripeObj): { subject: string; text: st
     text: [
       `Folio: ${folio}`, `Type: ${m.kind || "-"}`, m.service ? `Service id: ${m.service}` : "", `Service: $${m.service_usd || "-"}`, `Tip: $${m.tip_usd || "0.00"}`,
       `Total paid: ${usd(o.amount_total)} ${cur}`, "Status: payment received.",
-      m.kind === "iv" ? "Next: confirm nurse and exact time with the client on WhatsApp (appointment confirmed once agreed)." : "The time was confirmed before the link was sent: the appointment is now confirmed.",
+      m.kind === "iv" || m.direct === "1"
+        ? `Next: confirm ${m.kind === "iv" ? "nurse" : "doctor"} and exact time with the client on WhatsApp (appointment confirmed once agreed). If we cannot attend, refund 100%.`
+        : "The time was confirmed before the link was sent: the appointment is now confirmed.",
       link(o.payment_intent),
     ].filter(Boolean).join("\n"),
   };

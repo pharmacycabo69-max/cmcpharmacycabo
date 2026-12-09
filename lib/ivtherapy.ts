@@ -270,7 +270,7 @@ export const IV_FAQ: { q: string; a: string }[] = [
   },
   {
     "q": "How do I pay?",
-    "a": "At your hotel, villa or home: you pay the full price by card (Stripe) when you book online, plus an optional tip. Our team then confirms the exact time on WhatsApp; if we cannot attend you, we refund 100%. In clinic: you send a request, we confirm the time and send you a secure card link. Receipts are available for travel insurance claims (reimbursement depends on your insurer)."
+    "a": "At your hotel, villa or home: you pay the full price by card (Stripe) when you book online, plus an optional tip. Our team then confirms the exact time on WhatsApp; if we cannot attend you, we refund 100%. In clinic: you also pay the full price by card when you book (no tip), and we confirm the time and the clinic address on WhatsApp. Receipts are available for travel insurance claims (reimbursement depends on your insurer)."
   },
   {
     "q": "What if I have a reaction during the drip?",

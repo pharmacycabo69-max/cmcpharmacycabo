@@ -22,11 +22,15 @@ patient or insurance data, competitor research or business strategy. Those live 
 ## Bookings and payments (branch feat/bookings-local-seo, 2026-12-08 — pending owner approval to publish)
 - Catalog of bookable services: `lib/booking.ts` (zones CSL/SJD/Corridor, places, doctor services, `PAYABLE`).
   Prices only from `lib/team.ts` (`MEDICAL_PRICES`) and `lib/ivtherapy.ts` (`ivPrice(drip, "mobile" | "clinic")`).
-- **IV at the client's location:** direct pay (`/api/iv-therapy/checkout`). **IV in clinic and every doctor service:**
-  request first (`/api/book/request` → team email with folio → `/book/received`), the team confirms the time, creates a
-  signed link at `/staff/pay-link` (env `STAFF_KEY`, `PAY_LINK_SECRET`) → `/pay` → Stripe 100 % → `/pay/success`.
-  Lab/imaging quotes use the same links with the approved amount. Statuses shown to clients: request received →
-  payment received → appointment confirmed. Never call a request "attended" because a message was generated.
+- **Direct pay (owner, 2026-12-08, same as Cabo Walk-In Clinic):** IV at the client's location (`/api/iv-therapy/checkout`,
+  optional tip), doctor at the hotel/villa/home, clinic visit and IV in clinic (`/api/book/request`, no tip) are paid 100 %
+  by card when booking → `/book/paid`. Team email first (folio, details), then Stripe Checkout; the Stripe webhook already
+  connected to the account records the payment. 100 % refund if we cannot attend. No new env vars: production already has
+  `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Preview has no Stripe key: `npm test` simulates booking → Checkout →
+  webhook against the real handlers (`tests/direct-pay.test.ts`, mocked Stripe and fetch).
+- Video stays a request (`/book/received`, nothing charged). `/staff/pay-link` + `/pay` (env `STAFF_KEY`,
+  `PAY_LINK_SECRET`) remain only for lab/imaging quotes and are off until those vars exist. Never call a request
+  "attended" because a message was generated.
 - **Video consultations cannot be paid online** until Stripe confirms telemedicine is allowed: env `CMC_PAY_VIDEO=1`.
 - Idempotency: folio derived from a per-form nonce; Resend `Idempotency-Key` on every team email; Stripe
   `idempotencyKey` per folio; webhook emails once per Checkout Session. One paid booking = one email record.
