@@ -54,6 +54,7 @@ const STEPS = [
 const FAQ = [
   { q: "How much is a doctor visit at my hotel in Cabo?", a: `A doctor visit at your hotel, villa or home costs $${MEDICAL_PRICES.hotel} USD, taxes included. A video consultation is $${MEDICAL_PRICES.video} and a clinic visit is $${MEDICAL_PRICES.clinic}.` },
   { q: "Where do you make house calls?", a: "In Cabo San Lucas, San José del Cabo and the Tourist Corridor: hotels, resorts, villas, vacation rentals and homes. Some properties ask visitors to register at the gate or front desk; we coordinate it with you." },
+  { q: "What if my hotel or villa won't let the doctor in?", a: `Tell us when you book. If reception needs the doctor's name for access, we give it to you when we confirm the visit. If the property does not allow medical visitors, we can see you by video ($${MEDICAL_PRICES.video}) or at the clinic ($${MEDICAL_PRICES.clinic}).` },
   { q: "Can the doctor come right now?", a: "Visits are by appointment. We confirm the doctor's availability and the time when you contact us. If it's an emergency, call 911." },
   { q: "Is this an emergency service?", a: "No. For chest pain, trouble breathing, severe bleeding, loss of consciousness or any emergency, call 911 or go to the nearest hospital." },
   { q: "Can I get a prescription?", a: "Yes, when it is medically appropriate after the consultation. Our pharmacy can then deliver the medicine to your hotel." },
@@ -135,10 +136,13 @@ export default function HotelDoctor() {
 
         <HotelConcierge topic="hotel-doctor" inset />
 
-        <section className="py-4" aria-labelledby="where">
-          <h2 id="where" className="text-2xl font-bold tracking-tight">Where we make house calls</h2>
+        <section id="coverage" className="scroll-mt-20 py-4" aria-labelledby="where">
+          <h2 id="where" className="text-2xl font-bold tracking-tight">Doctor house calls in Cabo San Lucas and San José del Cabo</h2>
           <p className="mt-2 max-w-3xl text-slate-600">
-            Hotels, all-inclusive resorts, villas, vacation rentals and homes. The doctor travels to you. See where we deliver medicine on our <Link href="/delivery-areas" className="font-medium text-brand">delivery areas</Link> page. We are an independent service, not affiliated with any hotel.
+            Staying in the San José hotel zone, downtown Cabo San Lucas or along the Tourist Corridor? Send us your hotel name or location pin and your preferred time. If reception needs the doctor&apos;s name for access, let us know. We&apos;ll confirm the visit time and total with you.
+          </p>
+          <p className="mt-2 max-w-3xl text-sm text-slate-600">
+            Step by step: <Link href="/how-to-book-a-doctor-at-your-hotel-san-jose-del-cabo" className="font-medium text-brand">how to book a doctor at your hotel or villa in San José del Cabo</Link>. Need medicine afterwards? See our <Link href="/delivery-areas" className="font-medium text-brand">delivery areas</Link>. We are an independent service, not affiliated with any hotel.
           </p>
           <ul className="mt-5 grid gap-4 md:grid-cols-3">
             {AREAS.map((a) => (

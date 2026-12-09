@@ -180,7 +180,8 @@ function withUniqueImages(list: Page[]): Page[] {
 const all: Page[] = withUniqueImages(merged);
 // "shop" is rebuilt natively and the empty duplicate is skipped
 // Rebuilt natively in app/: shop, iv-therapy, doctor-consultation, contact-us, faq
-const HIDDEN = new Set(["", "shop", "iv-therapy", "doctor-consultation", "contact-us", "faq"]);
+// Slugs served by their own route (app/<slug>/page.tsx) instead of the imported HTML
+const HIDDEN = new Set(["", "shop", "iv-therapy", "doctor-consultation", "contact-us", "faq", "pharmacy-delivery-san-jose-del-cabo-2"]);
 
 export const getPage = (slug: string) => all.find((p) => p.slug === slug && p.html.length > 0);
 export const home = () => all.find((p) => p.slug === "")!;

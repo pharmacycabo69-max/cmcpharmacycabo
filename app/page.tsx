@@ -19,11 +19,11 @@ import { DOCTOR, MEDICAL_PRICES } from "@/lib/team";
 export const metadata: Metadata = {
   title: { absolute: "Cabo San Lucas Pharmacy: Hotel Delivery | CMC Pharmacy Cabo" },
   description:
-    "Pharmacy delivery to every hotel in Cabo San Lucas & San José del Cabo, 8 am–11:30 pm. English-speaking doctors, IV therapy, lab tests. Free delivery from $99.",
+    "Pharmacy delivery to hotels and villas in Cabo San Lucas & San José del Cabo, 8 am–11:30 pm. English-speaking doctors, IV therapy, lab tests. Free delivery from $99.",
   alternates: { canonical: "/", languages: { en: "/", es: "/es", "x-default": "/" } },
   openGraph: {
     title: "Cabo San Lucas Pharmacy: Hotel Delivery | CMC Pharmacy Cabo",
-    description: "Pharmacy delivery to every hotel in Los Cabos, English-speaking doctors, IV therapy and lab tests.",
+    description: "Pharmacy delivery to hotels and villas in Los Cabos, English-speaking doctors, IV therapy and lab tests.",
     url: "/",
   },
 };
@@ -187,7 +187,7 @@ export default function Home() {
           </div>
           <div className="card p-6 md:p-8">
             <h3 className="font-display text-xl font-bold text-navy">Staying at a hotel or villa?</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">We deliver across Cabo San Lucas, San José del Cabo and the Corridor. Some resorts only accept deliveries at the front desk or the entrance: we coordinate the hand-over with you. We are not affiliated with the hotels listed.</p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">We deliver across Cabo San Lucas, <Link href="/pharmacy-delivery-san-jose-del-cabo-2" className="font-medium text-brand">San José del Cabo</Link> and the Corridor. Some resorts only accept deliveries at the front desk or the entrance: we coordinate the hand-over with you (<Link href="/pharmacy-delivery-to-your-resort-cabo" className="font-medium text-brand">how resort delivery works</Link>). We are not affiliated with the hotels listed.</p>
             <ul className="mt-5 flex flex-wrap gap-2">
               {hotels.slice(0, 12).map((p) => (
                 <li key={p.slug}><Link href={`/${p.slug}`} className="inline-block rounded-full border border-line bg-white px-3 py-1.5 text-sm text-navy transition hover:border-brand hover:text-brand">{hotelName(p.title)}</Link></li>

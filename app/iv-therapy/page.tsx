@@ -25,7 +25,7 @@ const BENEFITS = [
 ];
 const STEPS = [
   ["Consult", "Short assessment with our medical team by phone or in person. We review your health history and rule out contraindications."],
-  ["Drip", "A licensed nurse administers your IV at your hotel, villa or home, or in clinic. 30–90 minutes depending on the formula."],
+  ["Drip", "A licensed nurse administers your IV at your hotel, villa or home, or in clinic. We confirm the time with you."],
   ["Recover", "Your nurse monitors you during the drip and gives you aftercare guidance. Effects vary from person to person."],
 ];
 /** Coverage at the client's location (owner data). Anchors are linked from the hotel-doctor and area pages. */
@@ -33,6 +33,11 @@ const ZONES = [
   { id: "cabo-san-lucas", name: "Cabo San Lucas", d: "Marina, Pedregal, Médano Beach and the hotels and villas around town." },
   { id: "san-jose-del-cabo", name: "San José del Cabo", d: "The Hotel Zone, the Historic District and homes and villas in town." },
   { id: "tourist-corridor", name: "Tourist Corridor", d: "Resorts, villas and gated communities between both towns." },
+];
+const RESORT_STEPS = [
+  ["At a hotel or resort", "Send us the resort name and your preferred time. Your concierge can confirm how a visiting nurse should enter."],
+  ["At a villa or home", "Share the location pin and gate instructions, and who will meet the nurse at the gate."],
+  ["Assessment and access", "Before the drip, our medical team reviews your health history. We confirm availability, access and the exact time with you; if we cannot attend you, we refund 100%."],
 ];
 const ref = IV_DRIPS.find((d) => d.id === "hydration-boost") ?? IV_DRIPS[0];
 const FACTS: [string, string][] = [
@@ -102,9 +107,9 @@ export default function IvTherapy() {
 
       <HotelConcierge topic="iv" />
 
-      <section className="section" aria-labelledby="zones">
-        <h2 id="zones" className="h2">Mobile IV therapy across Los Cabos</h2>
-        <p className="mt-3 max-w-2xl text-slate-600">Our nursing team comes to your hotel, villa or home with pharmaceutical-grade fluids and sterile equipment. Rest in your room, by the pool or on your terrace. We confirm the appointment time with you. Same prices in every area.</p>
+      <section id="coverage" className="section scroll-mt-20" aria-labelledby="zones">
+        <h2 id="zones" className="h2">Mobile IV therapy in Cabo San Lucas and San José del Cabo</h2>
+        <p className="mt-3 max-w-2xl text-slate-600">For a hotel appointment, send us the resort name and your preferred time. Your concierge can confirm how a visiting nurse should enter. If you&apos;re staying in a villa, share the location pin and gate instructions. Our team will confirm availability and access with you. Same prices in every area.</p>
         <ul className="mt-6 grid gap-4 md:grid-cols-3">
           {ZONES.map((z) => (
             <li key={z.id} id={z.id} className="scroll-mt-24 rounded-xl border border-line p-5">
@@ -117,6 +122,12 @@ export default function IvTherapy() {
             </li>
           ))}
         </ul>
+        <h3 className="mt-10 text-xl font-semibold">How to book from a resort or villa</h3>
+        <ol className="mt-4 grid gap-4 md:grid-cols-3">
+          {RESORT_STEPS.map(([t, d], i) => (
+            <li key={t} className="rounded-xl border border-line p-5"><span className="text-sm font-bold text-brand">{i + 1}</span><p className="mt-1 font-semibold">{t}</p><p className="mt-1 text-sm leading-relaxed text-slate-600">{d}</p></li>
+          ))}
+        </ol>
         <p className="mt-4 text-sm text-slate-600">East Cape and other areas: by arrangement, <a href={wa} target="_blank" rel="noopener" className="font-semibold text-brand">ask on WhatsApp</a>.</p>
         <p lang="es" className="mt-4 rounded-xl bg-surface p-4 text-sm text-slate-700"><strong>¿Vives en Los Cabos?</strong> Sueroterapia a domicilio en Cabo San Lucas, San José del Cabo y el Corredor, o en clínica. Elige tu suero arriba o escríbenos por <a href={wa} target="_blank" rel="noopener" className="font-semibold text-brand">WhatsApp</a>.</p>
       </section>

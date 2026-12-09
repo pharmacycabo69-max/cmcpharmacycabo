@@ -11,9 +11,9 @@ import { JsonLd, faqSchema } from "@/lib/seo";
 import { SITE, abs } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Pharmacy Delivery to Every Hotel in Los Cabos" },
+  title: { absolute: "Pharmacy Delivery to Hotels in Cabo San Lucas & San José" },
   description:
-    "Choose your hotel and order medicine to your hotel, resort or villa in Cabo San Lucas, San José del Cabo and the Corridor, 8 am–11:30 pm. Free from $99.",
+    "Medicine delivered to hotels, resorts and villas in Cabo San Lucas, San José del Cabo and the Corridor, 8 am–11:30 pm. Free from $99. We confirm the hand-over point.",
   alternates: { canonical: "/delivery-areas" },
   openGraph: { url: "/delivery-areas", images: ["/opengraph-image"] },
 };
@@ -48,16 +48,17 @@ export default function DeliveryAreas() {
       <PageBanner />
       <div className="mx-auto max-w-5xl px-4 py-10">
         <Breadcrumbs items={[{ name: "Delivery areas", href: "/delivery-areas" }]} />
-        <h1 className="mt-5 text-3xl font-bold tracking-tight md:text-5xl">Pharmacy delivery to every hotel &amp; resort in Los Cabos</h1>
+        <h1 className="mt-5 text-3xl font-bold tracking-tight md:text-5xl">Pharmacy delivery to hotels in Cabo San Lucas and San José del Cabo</h1>
         <p className="mt-4 max-w-2xl text-lg text-slate-600">
-          <strong>Choose your hotel, add products and send your request</strong> — we deliver to hotels, resorts, villas, vacation rentals and homes in Cabo San Lucas, San José del Cabo and the Tourist Corridor, every day from 8 am to 11:30 pm. Our pharmacy confirms availability, total and delivery time before you pay.
+          Send us your hotel name and what you need. A pharmacist will confirm availability, the total and the estimated delivery time. Depending on the resort&apos;s access policy, we may meet you in the lobby, at the front desk or at the property entrance.
         </p>
+        <p className="mt-3 max-w-2xl text-slate-600">Hotels, resorts, villas and homes in Cabo San Lucas, <Link href="/pharmacy-delivery-san-jose-del-cabo-2" className="font-medium text-brand">San José del Cabo</Link> and the Tourist Corridor. Deliveries every day 8 am – 11:30 pm; free on orders of ${SITE.freeDeliveryFrom} or more. Resort with restricted access? <Link href="/pharmacy-delivery-to-your-resort-cabo" className="font-medium text-brand">How resort delivery works</Link>.</p>
 
         <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
           {[
             [IconClock, "8 am – 11:30 pm", "Every day"],
             [IconBox, `Free from $${SITE.freeDeliveryFrom}`, "Delivery on orders of $99+"],
-            [IconBuilding, "Every hotel", "Resorts, villas, rentals"],
+            [IconBuilding, "Hotels & villas", "Hand-over per property rules"],
             [IconGlobe, "English", "& Spanish support"],
           ].map(([Icon, big, small]) => {
             const I = Icon as typeof IconClock;
@@ -72,7 +73,7 @@ export default function DeliveryAreas() {
 
         <section className="mt-12" aria-labelledby="find">
           <h2 id="find" className="text-2xl font-bold tracking-tight">Find your hotel</h2>
-          <p className="mb-4 mt-1 text-slate-600">Choose your area or search your hotel, then order. <strong>Not listed? Type it: we deliver there too.</strong></p>
+          <p className="mb-4 mt-1 text-slate-600">Choose your area or search your hotel, then order. <strong>Not listed?</strong> Type it: we confirm whether we can deliver and where to meet you.</p>
           <HotelFinder hotels={hotels} whatsapp={SITE.whatsapp} />
         </section>
 

@@ -55,8 +55,8 @@ export function HotelFinder({ hotels, whatsapp }: { hotels: Hotel[]; whatsapp: s
       )}
 
       <div className="mt-5 rounded-2xl border border-teal-200 bg-brand-soft p-5">
-        <p className="font-semibold">{list.length ? "Not on the list?" : "We deliver there too."} Tell us where you are staying</p>
-        <p className="mt-1 text-sm text-slate-600">Any hotel, villa, vacation rental or home in Cabo San Lucas, San José del Cabo or the Tourist Corridor.</p>
+        <p className="font-semibold">Not on the list? Tell us where you are staying</p>
+        <p className="mt-1 text-sm text-slate-600">Hotels, villas, vacation rentals and homes in Cabo San Lucas, San José del Cabo or the Tourist Corridor. We confirm whether we can deliver and where to meet you.</p>
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Area of your place">
           {ZONES.map((z) => <button key={z.id} type="button" className={chip(otherZone === z.id)} aria-pressed={otherZone === z.id} onClick={() => setOtherZone(z.id)}>{z.label}</button>)}
         </div>
