@@ -37,3 +37,9 @@ test("hotel pages: no 2 am, promised minutes, room-delivery promise, endorsement
     assert.doesNotMatch(t, /concierges?\b[^.]*\brecommend|pharmacy partner|Keywords:|Playacar|pharmacy-grade IV/i, p.slug);
   }
 });
+
+test("every hotel page has an area for city filters and bookings", async () => {
+  const { deliveryAreas } = await import("@/lib/content");
+  const { hotelZone } = await import("@/lib/hotels");
+  for (const p of deliveryAreas()) assert.ok(hotelZone(p.slug), p.slug);
+});

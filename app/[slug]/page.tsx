@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ConciergeForm } from "@/components/ConciergeForm";
 import { AreaStrip } from "@/components/AreaStrip";
+import { ServiceLinks } from "@/components/ServiceLinks";
+import { StayLink } from "@/components/StayLink";
+import { hotelZone } from "@/lib/hotels";
 import { PostCover } from "@/components/PostCover";
 import { InsuranceNotice } from "@/components/InsuranceNotice";
 import { Prose } from "@/components/Prose";
@@ -120,7 +123,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const shop = isPost ? SHOP_LINKS.find(([re]) => re.test(slug)) : undefined;
   return (
     <>
-    {isArea(slug) && <AreaStrip name={hotelName(page.title)} />}
+    {isArea(slug) && <AreaStrip name={hotelName(page.title)} slug={slug} />}
     {isPost && (
       <div className="mx-auto max-w-3xl px-4 pt-8">
         <div className="aspect-[21/9] overflow-hidden rounded-3xl bg-slate-100">
@@ -151,12 +154,16 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
       {isArea(slug) && (
         <section className="mt-10 rounded-2xl border border-line bg-white p-6" aria-labelledby="every-hotel">
-          <h2 id="every-hotel" className="text-lg font-semibold">How hotel delivery works</h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            Send us your hotel name and what you need. A pharmacist confirms availability, prescription requirements, the total and the estimated delivery time before you pay. Deliveries run every day from 8 am to 11:30 pm (requests sent after hours are answered from 8 am), free on orders of ${SITE.freeDeliveryFrom} or more. Depending on the property&apos;s access policy, we meet you in the lobby, at the front desk or at the entrance.
-          </p>
+          <h2 id="every-hotel" className="text-lg font-semibold">How delivery to {hotelName(page.title)} works</h2>
+          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-600">
+            <li><strong>Hours:</strong> deliveries every day from 8 am to 11:30 pm. You can send a request online at any time; requests received after 11:30 pm are answered and delivered from 8 am.</li>
+            <li><strong>Before you pay:</strong> our pharmacy confirms availability, any prescription requirement, your total and the estimated delivery time.</li>
+            <li><strong>Hand-over:</strong> we confirm the delivery point with you according to the property&apos;s rules — front desk, lobby, security gate or your room when the hotel allows it.</li>
+            <li><strong>Delivery fee:</strong> free on orders of ${SITE.freeDeliveryFrom} or more; for smaller orders we tell you the fee with your total.</li>
+          </ul>
           <div className="mt-4 flex flex-wrap gap-3">
-            <a href={`${SITE.whatsapp}?text=${encodeURIComponent("Hi! I need a pharmacy delivery to my hotel in Cabo.")}`} target="_blank" rel="noopener" className="btn btn-primary">Order on WhatsApp</a>
+            <StayLink stay={{ name: hotelName(page.title), zone: hotelZone(slug), slug }} href="/shop" className="btn btn-primary">Order pharmacy for this hotel</StayLink>
+            <a href={`${SITE.whatsapp}?text=${encodeURIComponent(`Hi! I need a pharmacy delivery to ${hotelName(page.title)} in Cabo.`)}`} target="_blank" rel="noopener" className="btn btn-outline">Ask on WhatsApp</a>
             <Link href="/delivery-areas" className="btn btn-outline">All delivery areas</Link>
           </div>
           {/* Master data §13/§14: hotel names must not suggest an affiliation */}
@@ -165,6 +172,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </p>
         </section>
       )}
+
+      {(isArea(slug) || /san-jose-del-cabo|cabo-san-lucas/.test(slug)) && <ServiceLinks slug={slug} place={isArea(slug) ? hotelName(page.title) : undefined} />}
 
       {INSURANCE_PAGES.has(slug) && <div className="mt-12"><InsuranceNotice compact /></div>}
       {slug === "for-concierges" && <section id="partner" className="mt-12 scroll-mt-24" aria-label="Partnership form"><ConciergeForm /></section>}

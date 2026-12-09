@@ -1,11 +1,13 @@
 import { IconBuilding } from "@/components/Icons";
+import { StayLink } from "@/components/StayLink";
+import { hotelZone } from "@/lib/hotels";
 import { SITE } from "@/lib/site";
 
 /**
- * Header for the hotel delivery pages. Replaces the shared photo banner (the same photo was on 30 pages):
- * each page now gets its own strip with the hotel name and a one-tap order button.
+ * Header for the hotel delivery pages. The main button opens the catalog with this hotel remembered as the delivery
+ * place (the request form is pre-filled); WhatsApp stays as the secondary way to ask.
  */
-export function AreaStrip({ name }: { name: string }) {
+export function AreaStrip({ name, slug }: { name: string; slug: string }) {
   const href = `${SITE.whatsapp}?text=${encodeURIComponent(`Hi! I need a pharmacy delivery to ${name} in Cabo.`)}`;
   return (
     <section className="bg-gradient-to-r from-brand-dark via-brand to-teal-500 text-white" aria-label={`Pharmacy delivery to ${name}`}>
@@ -22,7 +24,10 @@ export function AreaStrip({ name }: { name: string }) {
             <li key={c} className="rounded-full bg-white/15 px-3 py-1.5 ring-1 ring-white/25">{c}</li>
           ))}
         </ul>
-        <a href={href} target="_blank" rel="noopener" className="btn !bg-[#25d366] !py-2.5 text-[#05301b] shadow-md shadow-black/20 hover:!bg-[#2ee170]">Order for {name}</a>
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          <StayLink stay={{ name, zone: hotelZone(slug), slug }} href="/shop" className="btn flex-1 !bg-white !py-2.5 text-brand-dark shadow-md shadow-black/20 hover:!bg-teal-50 sm:flex-none">Order pharmacy for this hotel</StayLink>
+          <a href={href} target="_blank" rel="noopener" className="btn !bg-[#25d366] !py-2.5 text-[#05301b] hover:!bg-[#2ee170]">WhatsApp</a>
+        </div>
       </div>
     </section>
   );

@@ -42,17 +42,21 @@ test("tip: 0/10/15/20 % of the catalog price, custom capped at the price, anythi
 });
 
 test("booking validation rejects unknown drips and malformed data", () => {
-  const ok = { drip: "hydration-boost", date: "2026-12-20", time: "10:00", name: "Test", phone: "+52 624 000 0000", email: "a@b.co", loc: "Hotel", notes: "", tip: "15", tipUsd: "" };
+  const ok = { drip: "hydration-boost", date: "2026-12-20", time: "10:00", name: "Test", phone: "+52 624 000 0000", email: "a@b.co", loc: "Hotel", notes: "", tip: "15", tipUsd: "", mod: "mobile" as const, zone: "csl", place: "hotel", nonce: "" };
   assert.equal(validBooking(ok), true);
   assert.equal(validBooking({ ...ok, drip: "immune-boost" }), false);
   assert.equal(validBooking({ ...ok, time: "10:30" }), false);
   assert.equal(validBooking({ ...ok, phone: "12" }), false);
+  assert.equal(validBooking({ ...ok, zone: "east-cape" }), false, "mobile needs a served area");
+  assert.equal(validBooking({ ...ok, place: "" }), false, "mobile needs hotel/villa/home");
+  assert.equal(validBooking({ ...ok, mod: "clinic", zone: "", place: "", loc: "" }), true, "clinic needs no address");
 });
 
 test("checkout: amounts from the catalog, Stripe gets no health data", () => {
   const r = src("app/api/iv-therapy/checkout/route.ts");
   assert.match(r, /getDrip\(/);
-  assert.match(r, /drip\.priceUsd \* 100/);
+  assert.match(r, /bookingPriceCents\(b, IV\.payShare\)/);
+  assert.match(r, /b\.mod !== "mobile"/, "in-clinic drips are never charged directly");
   const meta = r.match(/metadata: \{([^}]*)\}/g) ?? [];
   assert.ok(meta.length >= 1);
   for (const m of meta) assert.doesNotMatch(m, /name|phone|email|notes|drip|loc/i, m);

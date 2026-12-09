@@ -9,8 +9,13 @@ import { SITE } from "@/lib/site";
  * Contact shortcuts. Mobile: a slim action bar (Order, Book, WhatsApp) that sits below the content
  * (the footer reserves room for it), so it never covers text or navigation. Desktop: one WhatsApp pill.
  */
+/** Payment, booking-status and staff pages keep the screen for the payment itself. */
+export const QUIET_PATHS = /^\/(pay|book|staff)(\/|$)/;
+
 export function WhatsAppFab() {
-  const es = usePathname()?.startsWith("/es") ?? false;
+  const path = usePathname() ?? "";
+  const es = path.startsWith("/es");
+  if (QUIET_PATHS.test(path)) return null;
   const href = `${SITE.whatsapp}?text=${encodeURIComponent(es ? "¡Hola! Necesito ayuda de CMC Pharmacy Cabo." : "Hi! I need help from CMC Pharmacy Cabo.")}`;
   return (
     <>

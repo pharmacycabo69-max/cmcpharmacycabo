@@ -7,10 +7,12 @@ import { RelatedServices } from "@/components/RelatedServices";
 import { JsonLd, faqSchema, orgId } from "@/lib/seo";
 import { IV, IV_DRIPS, IV_FAQ, IV_PRICE_NOTES } from "@/lib/ivtherapy";
 import { abs } from "@/lib/site";
+import { ivPrice } from "@/lib/ivtherapy";
+import { hlabel } from "@/lib/cabotime";
 
 export const metadata: Metadata = {
   title: { absolute: "IV Therapy Cabo San Lucas at Your Hotel | From $159" },
-  description: "IV therapy at your hotel or villa in Cabo San Lucas: IV $159, Multivitamin $189, NAD+ $279 (USD, taxes included). Pay in full when you book; 100% refund if we cannot attend you.",
+  description: "Mobile IV therapy at your hotel, villa or home in Cabo San Lucas, San José del Cabo and the Corridor: IV $159, Multivitamin $189, NAD+ $279 (USD, taxes included). In clinic from $129.",
   alternates: { canonical: "/iv-therapy" },
   openGraph: { url: "/iv-therapy", images: [IV_DRIPS[0].image] },
 };
@@ -23,14 +25,26 @@ const BENEFITS = [
 ];
 const STEPS = [
   ["Consult", "Short assessment with our medical team by phone or in person. We review your health history and rule out contraindications."],
-  ["Drip", "A licensed nurse administers your IV at our pharmacy, your hotel or your villa. We confirm the time with you."],
+  ["Drip", "A licensed nurse administers your IV at your hotel, villa or home, or in clinic. We confirm the time with you."],
   ["Recover", "Your nurse monitors you during the drip and gives you aftercare guidance. Effects vary from person to person."],
 ];
-const ZONES = ["Cabo San Lucas — Marina, Pedregal, Médano Beach", "San José del Cabo — Hotel Zone, Historic District, Puerto Los Cabos", "Tourist Corridor — resorts and villas", "East Cape — by arrangement"];
+/** Coverage at the client's location (owner data). Anchors are linked from the hotel-doctor and area pages. */
+const ZONES = [
+  { id: "cabo-san-lucas", name: "Cabo San Lucas", d: "Marina, Pedregal, Médano Beach and the hotels and villas around town." },
+  { id: "san-jose-del-cabo", name: "San José del Cabo", d: "The Hotel Zone, the Historic District and homes and villas in town." },
+  { id: "tourist-corridor", name: "Tourist Corridor", d: "Resorts, villas and gated communities between both towns." },
+];
 const RESORT_STEPS = [
   ["At a hotel or resort", "Send us the resort name and your preferred time. Your concierge can confirm how a visiting nurse should enter."],
   ["At a villa or home", "Share the location pin and gate instructions, and who will meet the nurse at the gate."],
   ["Assessment and access", "Before the drip, our medical team reviews your health history. We confirm availability, access and the exact time with you; if we cannot attend you, we refund 100%."],
+];
+const ref = IV_DRIPS.find((d) => d.id === "hydration-boost") ?? IV_DRIPS[0];
+const FACTS: [string, string][] = [
+  ["Price", `From $${ivPrice(ref, "mobile")} at your hotel · $${ivPrice(ref, "clinic")} in clinic (USD, taxes incl.)`],
+  ["Where", "Cabo San Lucas · San José del Cabo · Tourist Corridor"],
+  ["When", `Start times ${hlabel(IV.hours[0])} – ${hlabel(IV.hours[IV.hours.length - 1])}, Los Cabos time, by appointment`],
+  ["Book", "Pick a drip → where → time → pay by card"],
 ];
 
 export default function IvTherapy() {
@@ -49,12 +63,15 @@ export default function IvTherapy() {
       <section className="bg-surface">
         <div className="mx-auto max-w-4xl px-4 py-12 md:py-16">
           <Breadcrumbs items={[{ name: "IV therapy", href: "/iv-therapy" }]} />
-          <h1 className="mt-5 text-4xl font-bold leading-[1.1] tracking-tight md:text-5xl">IV therapy in Cabo San Lucas, delivered to your hotel or villa</h1>
-          <p className="mt-5 max-w-2xl text-lg text-slate-600">IV therapy administered by licensed Mexican medical professionals at your hotel, villa or our pharmacy.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <h1 className="mt-5 text-4xl font-bold leading-[1.1] tracking-tight md:text-5xl">Mobile IV therapy at your hotel in Cabo San Lucas &amp; San José del Cabo</h1>
+          <p className="mt-4 max-w-2xl text-lg text-slate-600">IV therapy administered by licensed Mexican medical professionals at your hotel, villa or home, or in clinic.</p>
+          <div className="mt-5 flex flex-wrap gap-3">
             <a href="#drips" className="btn btn-primary">Choose your drip &amp; book</a>
             <a href={wa} target="_blank" rel="noopener" className="btn btn-outline">WhatsApp {IV.phoneDisplay}</a>
           </div>
+          <dl className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
+            {FACTS.map(([t, d]) => <div key={t} className="flex gap-2 rounded-lg bg-white px-3 py-2 shadow-sm"><dt className="w-14 shrink-0 font-semibold text-brand">{t}</dt><dd className="text-slate-700">{d}</dd></div>)}
+          </dl>
         </div>
       </section>
 
@@ -92,18 +109,27 @@ export default function IvTherapy() {
 
       <section id="coverage" className="section scroll-mt-20" aria-labelledby="zones">
         <h2 id="zones" className="h2">Mobile IV therapy in Cabo San Lucas and San José del Cabo</h2>
-        <p className="mt-3 max-w-2xl text-slate-600">For a hotel appointment, send us the resort name and your preferred time. Your concierge can confirm how a visiting nurse should enter. If you&apos;re staying in a villa, share the location pin and gate instructions. Our team will confirm availability and access with you.</p>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">{ZONES.map((z) => <li key={z} className="rounded-xl border border-line p-4 text-sm">{z}</li>)}</ul>
+        <p className="mt-3 max-w-2xl text-slate-600">For a hotel appointment, send us the resort name and your preferred time. Your concierge can confirm how a visiting nurse should enter. If you&apos;re staying in a villa, share the location pin and gate instructions. Our team will confirm availability and access with you. Same prices in every area.</p>
+        <ul className="mt-6 grid gap-4 md:grid-cols-3">
+          {ZONES.map((z) => (
+            <li key={z.id} id={z.id} className="scroll-mt-24 rounded-xl border border-line p-5">
+              <h3 className="font-semibold">IV therapy in {z.name}</h3>
+              <p className="mt-1 text-sm text-slate-600">{z.d}</p>
+              <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
+                <a href="#drips" className="text-brand">See drips &amp; book</a>
+                <a href={`/hotel-doctor-cabo#${z.id}`} className="text-brand">Need a doctor at your hotel?</a>
+              </p>
+            </li>
+          ))}
+        </ul>
         <h3 className="mt-10 text-xl font-semibold">How to book from a resort or villa</h3>
         <ol className="mt-4 grid gap-4 md:grid-cols-3">
           {RESORT_STEPS.map(([t, d], i) => (
             <li key={t} className="rounded-xl border border-line p-5"><span className="text-sm font-bold text-brand">{i + 1}</span><p className="mt-1 font-semibold">{t}</p><p className="mt-1 text-sm leading-relaxed text-slate-600">{d}</p></li>
           ))}
         </ol>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a href="#drips" className="btn btn-primary">Choose your drip &amp; book</a>
-          <a href={wa} target="_blank" rel="noopener" className="btn btn-outline">Ask about access on WhatsApp</a>
-        </div>
+        <p className="mt-4 text-sm text-slate-600">East Cape and other areas: by arrangement, <a href={wa} target="_blank" rel="noopener" className="font-semibold text-brand">ask on WhatsApp</a>.</p>
+        <p lang="es" className="mt-4 rounded-xl bg-surface p-4 text-sm text-slate-700"><strong>¿Vives en Los Cabos?</strong> Sueroterapia a domicilio en Cabo San Lucas, San José del Cabo y el Corredor, o en clínica. Elige tu suero arriba o escríbenos por <a href={wa} target="_blank" rel="noopener" className="font-semibold text-brand">WhatsApp</a>.</p>
       </section>
 
       <section className="mx-auto max-w-3xl px-4 pb-4" aria-labelledby="safety">

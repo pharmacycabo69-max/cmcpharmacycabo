@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { QUIET_PATHS } from "@/components/WhatsAppFab";
 
 declare global {
   interface Window { FaqBotApi?: { refresh: () => void } }
@@ -18,5 +19,6 @@ export function FaqBot() {
   const pathname = usePathname();
   // Client-side navigation: switch EN/ES (/es) and hide on checkout pages
   useEffect(() => { window.FaqBotApi?.refresh(); }, [pathname]);
+  if (QUIET_PATHS.test(pathname ?? "")) return null; // these pages open with a full page load, so the widget never starts there
   return <Script src="/faqbot.v1.js" strategy="lazyOnload" />;
 }

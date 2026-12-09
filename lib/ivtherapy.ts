@@ -227,11 +227,21 @@ export const IV_DRIPS: IvDrip[] = IV_MENU.filter((d) => !PENDING_VALIDATION.has(
     "Medical assessment before the session",
     "Session length confirmed by the nurse",
     "Administered and monitored by a licensed nurse",
-    "At your hotel, villa or our pharmacy, by appointment",
+    "At your hotel, villa or home, or in clinic, by appointment",
   ],
 }));
 
 export const getDrip = (id: string) => IV_DRIPS.find((d) => d.id === id);
+
+/** In-clinic prices (owner-confirmed, same list as IV_PRICE_NOTES.inClinic): IV $129, Multivitamin $154, NAD+ $279. */
+const CLINIC_PRICE = { iv: 129, multivitamin: 154, nad: 279 };
+export type IvModality = "mobile" | "clinic";
+export const isIvModality = (m: string): m is IvModality => m === "mobile" || m === "clinic";
+/** Price in USD for a drip at the client's location ("mobile", the catalog price) or in clinic. */
+export function ivPrice(d: Pick<IvDrip, "id" | "priceUsd">, mod: IvModality): number {
+  if (mod === "mobile") return d.priceUsd;
+  return d.id === "nad-performance" ? CLINIC_PRICE.nad : MULTIVITAMIN_IDS.has(d.id) ? CLINIC_PRICE.multivitamin : CLINIC_PRICE.iv;
+}
 
 export const IV_FAQ: { q: string; a: string }[] = [
   {
@@ -256,15 +266,15 @@ export const IV_FAQ: { q: string; a: string }[] = [
   },
   {
     "q": "Can you come to my hotel or villa?",
-    "a": "Yes. We offer concierge delivery across Cabo San Lucas, San José del Cabo, and the Tourist Corridor. We confirm the appointment time with you after a short medical assessment. Message us on WhatsApp with your hotel and preferred time."
+    "a": "Yes. We offer concierge delivery across Cabo San Lucas, San José del Cabo, and the Tourist Corridor. We confirm the appointment time with you after a short medical assessment. Book online (choose your area and your hotel, villa or home) or message us on WhatsApp."
   },
   {
     "q": "How do I pay?",
-    "a": "You pay the full price by card (Stripe) when you book online, plus an optional tip. Our team then confirms the exact time on WhatsApp; if we cannot attend you, we refund 100%. Receipts are available for travel insurance reimbursement."
+    "a": "At your hotel, villa or home: you pay the full price by card (Stripe) when you book online, plus an optional tip. Our team then confirms the exact time on WhatsApp; if we cannot attend you, we refund 100%. In clinic: you also pay the full price by card when you book (no tip), and we confirm the time and the clinic address on WhatsApp. Receipts are available for travel insurance claims (reimbursement depends on your insurer)."
   },
   {
     "q": "What if I have a reaction during the drip?",
-    "a": "Reactions are rare, and our nursing staff is trained to manage and stop infusions immediately if needed. For your first IV, we recommend the in-pharmacy setting where you can be monitored in our dedicated treatment area."
+    "a": "Reactions are rare, and our nursing staff is trained to manage and stop infusions immediately if needed. For your first IV, you can choose an in-clinic session, where you are monitored on site."
   }
 ];
 

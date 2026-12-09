@@ -7,7 +7,7 @@ patient or insurance data, competitor research or business strategy. Those live 
 
 ## Business facts (owner-confirmed, Prompt Maestro V3.1, 24 Nov 2026)
 - Brand: CMC Pharmacy Cabo is the delivery & concierge service of **RMC Pharmacy** (5 stores, `content/locations.json`).
-- **Delivery hours: 7:00 am – 11:00 pm every day** (owner, 24 Nov 2026). Stores (owner, 2026-12-07: hours = each Google Business Profile, read 2026-12-07): Plaza Gali 8–20, Plaza Embarcadero 9–18, Mercado Marina 24 hours, Celeste 9–21, Ocean 8–20 (`content/locations.json`).
+- **Delivery hours: 8:00 am – 11:30 pm every day** (owner, 2026-12-04; `SITE.deliveryHours`). Stores (owner, 2026-12-07: hours = each Google Business Profile, read 2026-12-07): Plaza Gali 8–20, Plaza Embarcadero 9–18, Mercado Marina 24 hours, Celeste 9–21, Ocean 8–20 (`content/locations.json`).
   Never advertise 24/7, "any hour", overnight or immediate availability.
 - **Free delivery on orders of $99+** (owner, 2026-12-07) (`SITE.freeDeliveryFrom`); smaller orders: fee confirmed with the total.
 - **IV therapy (USD, taxes included):** at hotel/villa $159, Multivitamin $189, NAD+ $279; in clinic $129 /
@@ -18,6 +18,37 @@ patient or insurance data, competitor research or business strategy. Those live 
 - International insurance (US & Canada) accepted **subject to verification**: use `INSURANCE` in `lib/site.ts` /
   `components/InsuranceNotice.tsx`. Never promise coverage, direct billing or reimbursement; never accept Mexican
   national insurance; never collect policy documents through the website.
+
+## Bookings and payments (branch feat/bookings-local-seo, 2026-12-08 — pending owner approval to publish)
+- Catalog of bookable services: `lib/booking.ts` (zones CSL/SJD/Corridor, places, doctor services, `PAYABLE`).
+  Prices only from `lib/team.ts` (`MEDICAL_PRICES`) and `lib/ivtherapy.ts` (`ivPrice(drip, "mobile" | "clinic")`).
+- **Direct pay (owner, 2026-12-08, same as Cabo Walk-In Clinic):** IV at the client's location (`/api/iv-therapy/checkout`,
+  optional tip), doctor at the hotel/villa/home, clinic visit and IV in clinic (`/api/book/request`, no tip) are paid 100 %
+  by card when booking → `/book/paid`. Team email first (folio, details), then Stripe Checkout; the Stripe webhook already
+  connected to the account records the payment. 100 % refund if we cannot attend. No new env vars: production already has
+  `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Preview has no Stripe key: `npm test` simulates booking → Checkout →
+  webhook against the real handlers (`tests/direct-pay.test.ts`, mocked Stripe and fetch).
+- Video stays a request (`/book/received`, nothing charged). `/staff/pay-link` + `/pay` (env `STAFF_KEY`,
+  `PAY_LINK_SECRET`) remain only for lab/imaging quotes and are off until those vars exist. Never call a request
+  "attended" because a message was generated.
+- **Video consultations cannot be paid online** until Stripe confirms telemedicine is allowed: env `CMC_PAY_VIDEO=1`.
+- Idempotency: folio derived from a per-form nonce; Resend `Idempotency-Key` on every team email; Stripe
+  `idempotencyKey` per folio; webhook emails once per Checkout Session. One paid booking = one email record.
+- Stripe metadata: folio, brand `cmc`, generic kind/service id, zone, slot and amounts only. Never names, notes,
+  symptoms, drips or medicines.
+- Analytics (`lib/track.ts`): begin_booking, booking_request_sent, begin_checkout, medical_payment_confirmed,
+  pharmacy_request_sent with allow-listed generic params. Never personal, clinical, product or search data.
+- The pharmacy cart (`/request`) registers the request (`/api/pharmacy/request`, email) and opens WhatsApp. It never
+  opens a medical checkout; the pharmacist confirms stock, Rx, total and ETA before any charge. Never invent stock.
+- Private pages (`/pay`, `/book/*`, `/staff/*`, `/api/*`) are noindex and disallowed in robots.
+
+## SEO rules
+- Never remove or rename URLs that get traffic; retire with a 301 to the closest equivalent (`next.config.ts`).
+- Redirect patterns: never use `.+` after a hyphen that can match the destination (loops); use `[^-].*`.
+- One canonical per page; internal search and filters (`?q=`, `?sort=`) stay noindex/disallowed.
+- Area content goes into sections with anchors on the service pages (`#cabo-san-lucas`, `#san-jose-del-cabo`,
+  `#tourist-corridor`), not new near-duplicate URLs. No fictitious locations; the doctor and nurses travel.
+- Never invent rankings, reviews, partnerships with hotels or availability.
 
 ## Do not publish without owner approval
 - Any price change, new IV formula or checkout change (`lib/ivtherapy.ts`, Stripe).

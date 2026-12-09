@@ -7,6 +7,8 @@ import { RelatedServices } from "@/components/RelatedServices";
 import { JsonLd, faqSchema, orgId } from "@/lib/seo";
 import { SITE, abs } from "@/lib/site";
 import { DOCTOR } from "@/lib/team";
+import { BookDoctorButton } from "@/components/BookDoctorButton";
+import { videoPaymentsEnabled, type DoctorServiceId } from "@/lib/booking";
 
 /**
  * Medical services (master data §2, D12, D17: USD, taxes included). Replaces the imported page, which showed
@@ -22,36 +24,39 @@ export const metadata: Metadata = {
 
 const wa = (text: string) => `${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
 
-const SERVICES = [
+const SERVICES: { id: DoctorServiceId; name: string; price: number; where: string; detail: string; cta: string; msg: string }[] = [
   {
+    id: "video",
     name: "Video consultation",
     price: 59,
     where: "From your phone or laptop, wherever you are staying.",
     detail: "Advice, prescriptions when appropriate and referrals, without leaving your room.",
     cta: "Book a video consultation",
-    msg: "Hi! I'd like to book a video consultation with a doctor.",
+    msg: "Hi! I have a question about a video consultation with a doctor.",
   },
   {
+    id: "clinic-visit",
     name: "Clinic visit",
     price: 99,
-    where: `At our clinic in Centro, Cabo San Lucas (${SITE.street.split(",")[0]}). Every day 9:00 am – 11:00 pm.`,
+    where: `At ${DOCTOR.clinic}, our associated clinic in Centro, Cabo San Lucas (${SITE.street.split(",")[0]}). Every day 9:00 am – 11:00 pm.`,
     detail: "In-person consultation and physical examination.",
     cta: "Book a clinic visit",
-    msg: "Hi! I'd like to book a clinic visit with a doctor.",
+    msg: "Hi! I have a question about a clinic visit with a doctor.",
   },
   {
+    id: "home-visit",
     name: "Doctor at your hotel or villa",
     price: 189,
     where: "At your hotel, villa or home in Cabo San Lucas, San José del Cabo and the Corridor.",
     detail: "The doctor comes to you; we coordinate access with your hotel.",
-    cta: "Book a hotel or villa visit",
-    msg: "Hi! I'd like a doctor visit at my hotel or villa.",
+    cta: "Book a hotel or home visit",
+    msg: "Hi! I have a question about a doctor visit at my hotel or villa.",
   },
 ];
 
 const STEPS = [
-  ["Message us", "Tell us which service you need and where you are staying. Please don't send medical documents in the first message."],
-  ["We confirm", "We confirm the doctor's availability, time and total price in writing before the visit."],
+  ["Book online", "Choose the service and a preferred time (Los Cabos time). Hotel and clinic visits are paid by card when you book; video consultations are a request, nothing charged online."],
+  ["We confirm", "We confirm the doctor and the exact time on WhatsApp. If we cannot attend you, we refund 100%."],
   ["Consultation", "The doctor assesses you and, when appropriate, gives you a prescription valid in Mexico."],
   ["Medicine delivered", "If you need medicine, our pharmacy delivers it to you, every day 8:00 am – 11:30 pm."],
 ];
@@ -65,6 +70,7 @@ const FAQ = [
 ];
 
 export default function DoctorConsultation() {
+  const videoPay = videoPaymentsEnabled();
   const offers = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -92,8 +98,12 @@ export default function DoctorConsultation() {
       <Breadcrumbs items={[{ name: "Doctor consultation", href: "/doctor-consultation" }]} />
       <h1 className="mt-5 text-3xl font-bold tracking-tight md:text-4xl">English-speaking doctor in Cabo San Lucas</h1>
       <p className="mt-4 max-w-2xl text-slate-600">
-        Bilingual general medical consultations by video, at our clinic or at your hotel or villa, by appointment. Prices in US dollars, taxes included.
+        Bilingual general medical consultations by video, at our associated clinic or at your hotel or villa, by appointment. Prices in US dollars, taxes included.
       </p>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <BookDoctorButton service="video" label={`Book a video consultation · $${SERVICES[0].price}`} className="btn btn-primary !px-6 !py-3.5" from="/doctor-consultation" videoPay={videoPay} />
+        <a href={wa(SERVICES[0].msg)} target="_blank" rel="noopener" className="btn btn-outline !px-5 !py-3.5">Help on WhatsApp</a>
+      </div>
 
       <ul className="mt-8 grid gap-5 md:grid-cols-3">
         {SERVICES.map((s) => (
@@ -102,7 +112,12 @@ export default function DoctorConsultation() {
             <p className="mt-1 text-3xl font-bold text-brand">${s.price}<span className="ml-1 text-sm font-medium text-slate-500">USD</span></p>
             <p className="mt-3 text-sm text-slate-700">{s.where}</p>
             <p className="mt-2 text-sm text-slate-600">{s.detail}</p>
-            <a href={wa(s.msg)} target="_blank" rel="noopener" className="btn btn-primary mt-5 justify-center">{s.cta}</a>
+            <div className="mt-auto pt-5">
+              {s.id === "video"
+                ? <a href="#book-video" className="btn btn-primary w-full justify-center">{s.cta}</a>
+                : <BookDoctorButton service={s.id} label={s.cta} className="btn btn-primary w-full justify-center" from="/doctor-consultation" videoPay={videoPay} />}
+              <a href={wa(s.msg)} target="_blank" rel="noopener" className="mt-2 block text-center text-sm font-semibold text-brand">Questions? WhatsApp</a>
+            </div>
           </li>
         ))}
       </ul>

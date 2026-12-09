@@ -1,7 +1,7 @@
 "use client";
 /**
- * Pharmacy request cart (V4 §8). Lives only in the visitor's browser (localStorage): no payment, no server,
- * no analytics. The request is sent to the team as one WhatsApp message with a unique ID; the pharmacist then
+ * Pharmacy request cart (V4 §8). Lives in the visitor's browser (localStorage) until sent: no payment here. On submit
+ * the request is registered with the team (/api/pharmacy/request, email) and sent as one WhatsApp message with a unique ID; the pharmacist then
  * confirms availability, prescription and total. Never store symptoms or health notes here.
  */
 import { useSyncExternalStore } from "react";

@@ -1,0 +1,46 @@
+"use client";
+/**
+ * Where the guest is staying, chosen once on a hotel page or /delivery-areas and reused by the pharmacy request,
+ * the doctor booking and the IV booking so the guest never types the hotel twice. Lives only in this browser
+ * (localStorage); never sent to analytics. Only a place name and an area: no room number, no health data.
+ */
+import { useSyncExternalStore } from "react";
+import { ZONES, type ZoneId } from "@/lib/booking";
+
+export type Stay = { name: string; zone: ZoneId | ""; slug?: string };
+const KEY = "cmc-stay-v1";
+const EVT = "cmc-stay";
+const MAX_AGE = 30 * 24 * 3600 * 1000;
+let cache: { raw: string | null; v: Stay | null } = { raw: null, v: null };
+
+const isZone = (z: unknown): z is ZoneId => ZONES.some((x) => x.id === z);
+
+export function readStay(): Stay | null {
+  let raw: string | null = null;
+  try { raw = localStorage.getItem(KEY); } catch { return null; }
+  if (raw === cache.raw) return cache.v;
+  let v: Stay | null = null;
+  try {
+    const o = raw ? JSON.parse(raw) : null;
+    if (o && typeof o.name === "string" && o.name.trim() && Date.now() - Number(o.at || 0) < MAX_AGE) {
+      v = { name: o.name.trim().slice(0, 120), zone: isZone(o.zone) ? o.zone : "", slug: typeof o.slug === "string" ? o.slug : undefined };
+    }
+  } catch { /* corrupted: ignore */ }
+  cache = { raw, v };
+  return v;
+}
+
+export function saveStay(s: Stay | null) {
+  try {
+    if (s && s.name.trim()) localStorage.setItem(KEY, JSON.stringify({ name: s.name.trim().slice(0, 120), zone: s.zone, slug: s.slug, at: Date.now() }));
+    else localStorage.removeItem(KEY);
+  } catch { /* private mode */ }
+  window.dispatchEvent(new Event(EVT));
+}
+
+const subscribe = (cb: () => void) => {
+  window.addEventListener(EVT, cb);
+  window.addEventListener("storage", cb);
+  return () => { window.removeEventListener(EVT, cb); window.removeEventListener("storage", cb); };
+};
+export const useStay = () => useSyncExternalStore(subscribe, readStay, () => null);
