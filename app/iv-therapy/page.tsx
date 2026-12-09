@@ -23,7 +23,7 @@ const BENEFITS = [
 ];
 const STEPS = [
   ["Consult", "Short assessment with our medical team by phone or in person. We review your health history and rule out contraindications."],
-  ["Drip", "A licensed nurse administers your IV at our pharmacy, your hotel or your villa. 30–90 minutes depending on the formula."],
+  ["Drip", "A licensed nurse administers your IV at our pharmacy, your hotel or your villa. We confirm the time with you."],
   ["Recover", "Your nurse monitors you during the drip and gives you aftercare guidance. Effects vary from person to person."],
 ];
 const ZONES = ["Cabo San Lucas — Marina, Pedregal, Médano Beach", "San José del Cabo — Hotel Zone, Historic District, Puerto Los Cabos", "Tourist Corridor — resorts and villas", "East Cape — by arrangement"];

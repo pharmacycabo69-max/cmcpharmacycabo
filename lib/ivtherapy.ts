@@ -36,8 +36,7 @@ const IV_MENU: IvDrip[] = [
     "benefits": [
       "Relieves headache and nausea",
       "Replenishes electrolytes and fluids",
-      "Reduces post-alcohol inflammation",
-      "Most clients feel relief within 45 minutes"
+      "Reduces post-alcohol inflammation"
     ],
     "image": "/wp-content/uploads/2026/05/Gemini_Generated_Image_uz2c58uz2c58uz2c-768x768.jpeg",
     "alt": "Hangover Recovery IV drip delivered in Cabo San Lucas"
