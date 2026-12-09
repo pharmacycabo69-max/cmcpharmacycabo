@@ -39,9 +39,9 @@ export function HotelFinder({ hotels, whatsapp }: { hotels: Hotel[]; whatsapp: s
         </ul>
       ) : (
         <div className="mt-5 rounded-2xl border border-teal-200 bg-brand-soft p-6 text-center">
-          <p className="font-semibold">We deliver there too.</p>
-          <p className="mt-1 text-sm text-slate-600">We deliver to every hotel, resort, villa and vacation rental in Los Cabos, even if its page is not listed yet.</p>
-          <a href={msg(q.trim())} target="_blank" rel="noopener" className="btn btn-primary mt-4">Order for {q.trim() || "my hotel"} on WhatsApp</a>
+          <p className="font-semibold">Not on the list?</p>
+          <p className="mt-1 text-sm text-slate-600">Many hotels, villas and rentals don&apos;t have a page yet. Send us the name: we confirm whether we can deliver and where to meet you.</p>
+          <a href={msg(q.trim())} target="_blank" rel="noopener" className="btn btn-primary mt-4">Ask about {q.trim() || "my hotel"} on WhatsApp</a>
         </div>
       )}
     </div>

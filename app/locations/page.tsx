@@ -22,7 +22,7 @@ const FAQ = [
   { q: "What are the pharmacy opening hours?", a: `Every store is open every day, with the hours of its Google profile: ${LOCATIONS.map((l) => `${l.placeLabel} ${hoursSummary(l.hours).replace(/^Every day, /, "").toLowerCase()}`).join("; ")}. Outside those hours, our delivery service brings your order to your hotel or villa every day from 8 am to 11:30 pm.` },
   { q: "Do the pharmacists speak English?", a: "Yes. Our stores and our delivery team attend in English and Spanish." },
   { q: "Do I need a prescription?", a: "Only for antibiotics and controlled medicines, as Mexican law requires. Other medicines can be requested without one; a pharmacist confirms every request. If you need a prescription and don't have one, our English-speaking doctors can see you by video or at our clinic." },
-  { q: "Do you deliver to my hotel instead?", a: `Yes. ${SITE.name}, the delivery service of ${SITE.parent}, delivers to every hotel, resort, villa and vacation rental in Los Cabos every day from 8 am to 11:30 pm. Delivery is free on orders of $${SITE.freeDeliveryFrom} or more.` },
+  { q: "Do you deliver to my hotel instead?", a: `Yes. ${SITE.name}, the delivery service of ${SITE.parent}, delivers to hotels, resorts, villas and vacation rentals in Los Cabos every day from 8 am to 11:30 pm. Delivery is free on orders of $${SITE.freeDeliveryFrom} or more.` },
 ];
 
 const WHAT = [

@@ -45,6 +45,7 @@ const STEPS = [
 const FAQ = [
   { q: "How much is a doctor visit at my hotel in Cabo?", a: `A doctor visit at your hotel, villa or home costs $${MEDICAL_PRICES.hotel} USD, taxes included. A video consultation is $${MEDICAL_PRICES.video} and a clinic visit is $${MEDICAL_PRICES.clinic}.` },
   { q: "Where do you make house calls?", a: "In Cabo San Lucas, San José del Cabo and the Tourist Corridor: hotels, resorts, villas, vacation rentals and homes. Some properties ask visitors to register at the gate or front desk; we coordinate it with you." },
+  { q: "What if my hotel or villa won't let the doctor in?", a: `Tell us when you book. If reception needs the doctor's name for access, we give it to you when we confirm the visit. If the property does not allow medical visitors, we can see you by video ($${MEDICAL_PRICES.video}) or at the clinic ($${MEDICAL_PRICES.clinic}).` },
   { q: "Can the doctor come right now?", a: "Visits are by appointment. We confirm the doctor's availability and the time when you contact us. If it's an emergency, call 911." },
   { q: "Is this an emergency service?", a: "No. For chest pain, trouble breathing, severe bleeding, loss of consciousness or any emergency, call 911 or go to the nearest hospital." },
   { q: "Can I get a prescription?", a: "Yes, when it is medically appropriate after the consultation. Our pharmacy can then deliver the medicine to your hotel." },
@@ -74,7 +75,7 @@ export default function HotelDoctor() {
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">An English-speaking doctor comes to your hotel, villa or home in Cabo San Lucas, San José del Cabo and the Corridor. By appointment.</p>
             <p className="mt-6 flex items-baseline gap-2"><span className="text-5xl font-extrabold text-brand">${MEDICAL_PRICES.hotel}</span><span className="text-slate-500">USD · taxes included</span></p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href={book} target="_blank" rel="noopener" className="btn btn-primary !px-6 !py-3.5">Book a hotel visit</a>
+              <a href={book} target="_blank" rel="noopener" className="btn btn-primary !px-6 !py-3.5">Book a hotel visit on WhatsApp</a>
               <Link href="/doctor-consultation" className="btn btn-outline !px-6 !py-3.5">Video $59 · Clinic $99</Link>
             </div>
           </div>
@@ -125,10 +126,18 @@ export default function HotelDoctor() {
 
         <HotelConcierge topic="hotel-doctor" inset />
 
-        <section className="py-4" aria-labelledby="where">
-          <h2 id="where" className="text-2xl font-bold tracking-tight">Where we make house calls</h2>
+        <section id="coverage" className="scroll-mt-20 py-4" aria-labelledby="where">
+          <h2 id="where" className="text-2xl font-bold tracking-tight">Doctor house calls in Cabo San Lucas and San José del Cabo</h2>
           <p className="mt-2 max-w-3xl text-slate-600">
-            Hotels, all-inclusive resorts, villas, vacation rentals and homes in Cabo San Lucas, San José del Cabo and the Tourist Corridor. See where we deliver medicine on our <Link href="/delivery-areas" className="font-medium text-brand">delivery areas</Link> page. We are an independent service, not affiliated with any hotel.
+            Staying in the San José hotel zone, downtown Cabo San Lucas or along the Tourist Corridor? Send us your hotel name or location pin and your preferred time. If reception needs the doctor&apos;s name for access, let us know. We&apos;ll confirm the visit time and total with you.
+          </p>
+          <ul className="mt-5 grid gap-3 sm:grid-cols-3">
+            {[["San José del Cabo", "Hotel zone, historic center, Puerto Los Cabos, villas and homes"], ["Cabo San Lucas", "Downtown, Marina, Médano Beach, Pedregal, villas and homes"], ["Tourist Corridor", "Resorts and villas between Cabo San Lucas and San José"]].map(([t, d]) => (
+              <li key={t} className="rounded-2xl border border-line bg-white p-4"><p className="font-semibold">{t}</p><p className="mt-1 text-sm text-slate-600">{d}</p></li>
+            ))}
+          </ul>
+          <p className="mt-4 max-w-3xl text-sm text-slate-600">
+            Price: ${MEDICAL_PRICES.hotel} USD, taxes included, confirmed in writing before the visit. Step by step: <Link href="/how-to-book-a-doctor-at-your-hotel-san-jose-del-cabo" className="font-medium text-brand">how to book a doctor at your hotel or villa in San José del Cabo</Link>. Need medicine afterwards? See our <Link href="/delivery-areas" className="font-medium text-brand">delivery areas</Link>. We are an independent service, not affiliated with any hotel.
           </p>
         </section>
 

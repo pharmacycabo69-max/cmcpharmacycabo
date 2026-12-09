@@ -23,10 +23,15 @@ const BENEFITS = [
 ];
 const STEPS = [
   ["Consult", "Short assessment with our medical team by phone or in person. We review your health history and rule out contraindications."],
-  ["Drip", "A licensed nurse administers your IV at our pharmacy, your hotel or your villa. 30–90 minutes depending on the formula."],
+  ["Drip", "A licensed nurse administers your IV at our pharmacy, your hotel or your villa. We confirm the time with you."],
   ["Recover", "Your nurse monitors you during the drip and gives you aftercare guidance. Effects vary from person to person."],
 ];
-const ZONES = ["Cabo San Lucas — Marina, Pedregal, Médano Beach", "San José del Cabo — Hotel Zone, Historic District", "Tourist Corridor — resort delivery", "East Cape — by arrangement"];
+const ZONES = ["Cabo San Lucas — Marina, Pedregal, Médano Beach", "San José del Cabo — Hotel Zone, Historic District, Puerto Los Cabos", "Tourist Corridor — resorts and villas", "East Cape — by arrangement"];
+const RESORT_STEPS = [
+  ["At a hotel or resort", "Send us the resort name and your preferred time. Your concierge can confirm how a visiting nurse should enter."],
+  ["At a villa or home", "Share the location pin and gate instructions, and who will meet the nurse at the gate."],
+  ["Assessment and access", "Before the drip, our medical team reviews your health history. We confirm availability, access and the exact time with you; if we cannot attend you, we refund 100%."],
+];
 
 export default function IvTherapy() {
   const wa = `https://wa.me/${IV.whatsapp}`;
@@ -85,10 +90,20 @@ export default function IvTherapy() {
 
       <HotelConcierge topic="iv" />
 
-      <section className="section" aria-labelledby="zones">
-        <h2 id="zones" className="h2">Hotel &amp; villa delivery across Los Cabos</h2>
-        <p className="mt-3 max-w-2xl text-slate-600">Our nursing team comes to you with pharmaceutical-grade fluids and sterile equipment. Rest in your room, by the pool or on your terrace. We confirm the appointment time with you.</p>
+      <section id="coverage" className="section scroll-mt-20" aria-labelledby="zones">
+        <h2 id="zones" className="h2">Mobile IV therapy in Cabo San Lucas and San José del Cabo</h2>
+        <p className="mt-3 max-w-2xl text-slate-600">For a hotel appointment, send us the resort name and your preferred time. Your concierge can confirm how a visiting nurse should enter. If you&apos;re staying in a villa, share the location pin and gate instructions. Our team will confirm availability and access with you.</p>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">{ZONES.map((z) => <li key={z} className="rounded-xl border border-line p-4 text-sm">{z}</li>)}</ul>
+        <h3 className="mt-10 text-xl font-semibold">How to book from a resort or villa</h3>
+        <ol className="mt-4 grid gap-4 md:grid-cols-3">
+          {RESORT_STEPS.map(([t, d], i) => (
+            <li key={t} className="rounded-xl border border-line p-5"><span className="text-sm font-bold text-brand">{i + 1}</span><p className="mt-1 font-semibold">{t}</p><p className="mt-1 text-sm leading-relaxed text-slate-600">{d}</p></li>
+          ))}
+        </ol>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a href="#drips" className="btn btn-primary">Choose your drip &amp; book</a>
+          <a href={wa} target="_blank" rel="noopener" className="btn btn-outline">Ask about access on WhatsApp</a>
+        </div>
       </section>
 
       <section className="mx-auto max-w-3xl px-4 pb-4" aria-labelledby="safety">
