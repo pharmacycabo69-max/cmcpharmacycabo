@@ -151,9 +151,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
       {isArea(slug) && (
         <section className="mt-10 rounded-2xl border border-line bg-white p-6" aria-labelledby="every-hotel">
-          <h2 id="every-hotel" className="text-lg font-semibold">We deliver to every hotel in Los Cabos</h2>
+          <h2 id="every-hotel" className="text-lg font-semibold">How hotel delivery works</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            Wherever you are staying — any hotel, resort, villa, vacation rental or home in Cabo San Lucas, San José del Cabo or the Tourist Corridor — we bring your medicine every day from 8 am to 11:30 pm. Delivery is free on orders of ${SITE.freeDeliveryFrom} or more.
+            Send us your hotel name and what you need. A pharmacist confirms availability, prescription requirements, the total and the estimated delivery time before you pay. Deliveries run every day from 8 am to 11:30 pm (requests sent after hours are answered from 8 am), free on orders of ${SITE.freeDeliveryFrom} or more. Depending on the property&apos;s access policy, we meet you in the lobby, at the front desk or at the entrance.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <a href={`${SITE.whatsapp}?text=${encodeURIComponent("Hi! I need a pharmacy delivery to my hotel in Cabo.")}`} target="_blank" rel="noopener" className="btn btn-primary">Order on WhatsApp</a>
