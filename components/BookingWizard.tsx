@@ -50,7 +50,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const [date, setDate] = useState(d?.date ?? "");
   const [time, setTime] = useState(d?.time ?? "");
   const [f, setF] = useState<Form>(() => { const f0 = d?.f ?? EMPTY; return f0.loc || !stay ? f0 : { ...f0, loc: stay.name }; });
-  const [tip, setTip] = useState(d?.tip ?? 15); // owner 2026-12-06: 15% pre-selected
+  const [tip, setTip] = useState(d?.tip ?? 0); // brief 3 (10 Dec 2026): starts at "No tip", the client adds it if they want
   const [custom, setCustom] = useState(d?.custom ?? false);
   const [customUsd, setCustomUsd] = useState(d?.customUsd ?? "");
   const [nonce] = useState(() => d?.nonce || newNonce());

@@ -64,6 +64,8 @@ test("catalog: the nine drips by their commercial name, each in a filter's reach
     const img = dripImage(d, es);
     assert.ok(img.alt && existsSync(new URL("../public" + img.src, import.meta.url)), img.src);
   }
+  const wizard = readFileSync(new URL("../components/BookingWizard.tsx", import.meta.url), "utf8");
+  assert.ok(wizard.includes("d?.tip ?? 0"), "the tip starts at 0%: the client adds it");
 });
 
 test("an ingredient is never charged apart: Beauty Glow is one line at the list price", async () => {
