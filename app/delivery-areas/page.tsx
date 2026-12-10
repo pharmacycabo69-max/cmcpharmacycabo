@@ -14,7 +14,7 @@ import { SITE, abs } from "@/lib/site";
 export const metadata: Metadata = {
   title: { absolute: "Pharmacy Delivery to Hotels in Cabo San Lucas & San José" },
   description:
-    "Medicine delivered to hotels, resorts and villas in Cabo San Lucas, San José del Cabo and the Corridor, 8 am–11:30 pm. Free from $99. We confirm the hand-over point.",
+    "Medicine delivered to hotels, resorts and villas in Cabo San Lucas, San José del Cabo and the Corridor, every day 8 am–11:30 pm. Free delivery from $99.",
   alternates: { canonical: "/delivery-areas" },
   openGraph: { url: "/delivery-areas", images: ["/opengraph-image"] },
 };

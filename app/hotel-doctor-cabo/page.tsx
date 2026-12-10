@@ -19,7 +19,7 @@ import { videoPaymentsEnabled } from "@/lib/booking";
 export const metadata: Metadata = {
   title: { absolute: "Hotel Doctor in Cabo San Lucas & San José del Cabo | $189" },
   description:
-    "Book an English-speaking doctor at your hotel or villa in Cabo San Lucas, San José del Cabo and the Corridor. House call $189 USD, taxes included, by appointment.",
+    "Book an English-speaking doctor at your hotel or villa in Cabo San Lucas, San José del Cabo or the Corridor. House call $189 USD, taxes included. By appointment.",
   alternates: { canonical: "/hotel-doctor-cabo" },
   openGraph: { url: "/hotel-doctor-cabo", images: ["/opengraph-image"] },
 };

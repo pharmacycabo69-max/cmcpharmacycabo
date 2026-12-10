@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { photo } from "@/components/PageBanner";
 import { HotelConcierge } from "@/components/HotelConcierge";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { IvMenu } from "@/components/IvMenu";
@@ -68,20 +70,23 @@ export default function IvTherapy() {
         },
       ]} />
 
-      <section className="bg-surface">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 pb-12 pt-6 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:py-14">
+      <section className="relative overflow-hidden bg-surface">
+        {/* Desktop only: lazy + hidden means phones never download it */}
+        <Image src={photo("bay").src} alt="" fill loading="lazy" quality={60} sizes="(min-width: 1024px) 60vw, 1px" className="hidden object-cover object-[50%_65%] lg:block" />
+        <div className="absolute inset-0 hidden bg-gradient-to-r from-white from-30% via-white/80 via-50% to-transparent to-75% lg:block" aria-hidden />
+        <div className="relative mx-auto grid max-w-[76rem] gap-8 px-4 pb-12 pt-6 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:py-16">
           <div>
             <Breadcrumbs items={[{ name: "IV therapy", href: "/iv-therapy" }]} />
             <h1 className="mt-4 text-3xl font-bold leading-[1.1] tracking-tight md:text-5xl">Mobile IV Therapy at Your Hotel or Villa in Los Cabos</h1>
             <p className="mt-3 max-w-2xl text-slate-600 md:text-lg">A licensed nurse comes to you in <strong>Cabo San Lucas, San José del Cabo and the Tourist Corridor</strong>.</p>
             <p className="mt-3"><span className="text-3xl font-extrabold text-brand">${ivPrice(ref, "mobile")}</span> <span className="text-sm text-slate-600">USD per person · Standard IV at your hotel or villa, taxes included</span></p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <a href="#book" className="btn btn-primary !px-6 !py-3.5">Book mobile IV therapy</a>
-              <a href={wa} target="_blank" rel="noopener" className="btn btn-outline">Ask on WhatsApp</a>
+              <a href="#book" className="btn btn-primary w-full !px-6 !py-3.5 sm:w-auto">Book mobile IV therapy</a>
+              <a href={wa} target="_blank" rel="noopener" className="btn btn-outline hidden sm:inline-flex">Ask on WhatsApp</a>
             </div>
             <p className="mt-3 max-w-xl text-sm text-slate-600">Choose your area and drip, pick a time and pay by card. Then we confirm the nurse and hotel access on WhatsApp.</p>
             <dl className="mt-5 hidden gap-2 text-sm lg:grid">
-              {FACTS.map(([t, d]) => <div key={t} className="flex gap-2 rounded-lg bg-white px-3 py-2 shadow-sm"><dt className="w-16 shrink-0 font-semibold text-brand">{t}</dt><dd className="text-slate-700">{d}</dd></div>)}
+              {FACTS.map(([t, d]) => <div key={t} className="flex gap-2 rounded-lg border border-line bg-white px-3 py-2"><dt className="w-16 shrink-0 font-semibold text-brand">{t}</dt><dd className="text-slate-700">{d}</dd></div>)}
             </dl>
           </div>
           <div>

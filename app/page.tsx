@@ -20,7 +20,7 @@ import { DOCTOR, MEDICAL_PRICES } from "@/lib/team";
 export const metadata: Metadata = {
   title: { absolute: "Cabo San Lucas Pharmacy: Hotel Delivery | CMC Pharmacy Cabo" },
   description:
-    "Pharmacy delivery to hotels and villas in Cabo San Lucas & San José del Cabo, 8 am–11:30 pm. English-speaking doctors, IV therapy, lab tests. Free delivery from $99.",
+    "Pharmacy delivery to hotels and villas in Cabo San Lucas & San José del Cabo, 8 am–11:30 pm. English-speaking doctors and IV therapy. Free delivery from $99.",
   alternates: { canonical: "/", languages: { en: "/", es: "/es", "x-default": "/" } },
   openGraph: {
     title: "Cabo San Lucas Pharmacy: Hotel Delivery | CMC Pharmacy Cabo",
@@ -166,7 +166,7 @@ export default function Home() {
             <li key={c!.slug}><Link href={`/product-category/${c!.slug}`} className="card card-hover flex h-full items-center justify-between gap-2 px-4 py-3.5 text-sm font-semibold text-navy">{(h ?? c!.name).replace(/ in Cabo$/, "")}<IconArrow className="h-4 w-4 shrink-0 text-brand" /></Link></li>
           ))}
         </ul>
-        <ul className="-mx-4 mt-8 flex snap-x gap-4 overflow-x-auto px-4 pb-4">
+        <ul className="no-scrollbar -mx-4 mt-8 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-4">
           {featured.map((p) => <li key={p.id} className="w-48 shrink-0 snap-start sm:w-56"><ProductCard p={p} /></li>)}
         </ul>
         <p className="mt-2 text-xs text-slate-500">Prices in USD. Availability is confirmed by a pharmacist when you send your request.</p>

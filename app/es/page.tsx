@@ -10,7 +10,7 @@ import { DOCTOR, MEDICAL_PRICES } from "@/lib/team";
 
 export const metadata: Metadata = {
   title: { absolute: "Farmacia a domicilio en Cabo San Lucas | CMC Pharmacy Cabo" },
-  description: "Farmacia a domicilio en Cabo San Lucas y San José del Cabo, de 8 am a 11:30 pm. Médico a domicilio, videoconsulta, sueroterapia y estudios. Envío gratis desde $99 USD.",
+  description: "Farmacia a domicilio en Cabo San Lucas y San José del Cabo, 8 am a 11:30 pm. Médico a domicilio, videoconsulta y sueroterapia. Envío gratis desde $99 USD.",
   alternates: { canonical: "/es", languages: { en: "/", es: "/es", "x-default": "/" } },
   openGraph: { url: "/es", locale: "es_MX", title: "Farmacia a domicilio en Cabo San Lucas | CMC Pharmacy Cabo" },
 };

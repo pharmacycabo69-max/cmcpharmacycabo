@@ -27,7 +27,7 @@ export function ShopView({ base, params, category }: { base: string; params: Par
   const guides = content ? relatedGuides(content) : [];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 md:py-10">
       <Breadcrumbs items={crumbs} />
       {category && (
         <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: category.name, url: abs(base), mainEntity: { "@type": "ItemList", itemListElement: res.items.slice(0, 12).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/product/${p.slug}`), name: p.name })) } }} />
@@ -40,16 +40,14 @@ export function ShopView({ base, params, category }: { base: string; params: Par
       </p>
       <StayBar />
       {content && (
-        <div className="mt-4 max-w-3xl space-y-3 text-[15px] leading-relaxed text-slate-700">
-          {content.intro.map((t) => <p key={t.slice(0, 24)}>{t}</p>)}
-        </div>
+        <p className="mt-4 hidden max-w-3xl text-[15px] leading-relaxed text-slate-700 md:block">{content.intro[0]}</p>
       )}
 
-      <form action={base} className="mt-6 grid gap-3 sm:flex" role="search">
+      <form action={base} className="mt-5 grid grid-cols-[1fr_auto] gap-2 sm:flex sm:gap-3" role="search">
         <label className="sr-only" htmlFor="q">Search products</label>
         <input id="q" name="q" defaultValue={params.q} placeholder="Search products…" className="field min-w-0 sm:flex-1" />
         <label className="sr-only" htmlFor="sort">Sort</label>
-        <select id="sort" name="sort" defaultValue={params.sort ?? ""} className="field sm:w-52">
+        <select id="sort" name="sort" defaultValue={params.sort ?? ""} className="field order-last col-span-2 !py-2 text-sm sm:order-none sm:!w-52 sm:!py-[.7rem]">
           <option value="">Default order</option>
           <option value="price-asc">Price: low to high</option>
           <option value="price-desc">Price: high to low</option>
@@ -58,9 +56,9 @@ export function ShopView({ base, params, category }: { base: string; params: Par
       </form>
 
       {chips.length > 0 && (
-        <ul className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" aria-label="Categories">
+        <ul className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" aria-label="Categories">
           {chips.map((c) => (
-            <li key={c.id} className="shrink-0"><Link href={`/product-category/${c.slug}`} className="inline-block whitespace-nowrap rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-navy hover:border-brand hover:text-brand">{c.name} <span className="text-slate-400">({c.count})</span></Link></li>
+            <li key={c.id} className="shrink-0"><Link href={`/product-category/${c.slug}`} className="inline-block whitespace-nowrap rounded-full border border-line bg-white px-3.5 py-2 text-xs font-medium text-navy hover:border-brand hover:text-brand">{c.name} <span className="text-slate-400">({c.count})</span></Link></li>
           ))}
         </ul>
       )}
@@ -68,7 +66,7 @@ export function ShopView({ base, params, category }: { base: string; params: Par
       {res.items.length === 0 ? (
         <p className="mt-12 text-center text-slate-500">No products found.</p>
       ) : (
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-3 md:mt-8 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
           {res.items.map((p) => <ProductCard key={p.id} p={p} />)}
         </div>
       )}
@@ -104,6 +102,10 @@ export function ShopView({ base, params, category }: { base: string; params: Par
 
       {content && (
         <section className="mt-14 max-w-3xl" aria-labelledby="cat-faq">
+          {/* Phones see the products first; the buying advice comes here */}
+          <div className="mb-10 space-y-3 text-[15px] leading-relaxed text-slate-700">
+            {content.intro.map((t, i) => <p key={t.slice(0, 24)} className={i === 0 ? "md:hidden" : ""}>{t}</p>)}
+          </div>
           <h2 id="cat-faq" className="text-xl font-semibold">Frequently asked questions</h2>
           <div className="mt-4 divide-y divide-slate-200 border-y border-line">
             {content.faq.map((f) => (
