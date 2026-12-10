@@ -3,6 +3,7 @@ import { DOCTOR_SERVICES, isDirectPay, isDoctorService, PLACES, placeLabel, ZONE
 import { getDrip, ivPrice } from "@/lib/ivtherapy";
 import { digest, folioFromNonce } from "@/lib/pay";
 import { notifyConfigured, notifyTeam } from "@/lib/notify";
+import { cleanSource } from "@/lib/source";
 import { getStripe } from "@/lib/stripe";
 
 /**
@@ -41,6 +42,7 @@ export async function POST(req: Request) {
   const stripe = direct ? getStripe() : null;
   if (!notifyConfigured() || (direct && !stripe)) return back("config");
 
+  const src = cleanSource(fd.get("src"));
   const folio = folioFromNonce(nonce);
   const title = doctor ? doctor.name : `IV therapy in clinic — ${drip!.name}`;
   const price = doctor ? doctor.priceUsd : ivPrice(drip!, "clinic");
@@ -49,7 +51,7 @@ export async function POST(req: Request) {
     `Folio: ${folio}`, `Service: ${title} ($${price} USD)`, `Preferred: ${when}`,
     zone ? `Area: ${zoneLabel(zone)}${place ? ` · ${placeLabel(place)}` : ""}` : "", loc ? `Address / hotel and room: ${loc}` : "",
     `Customer: ${name}`, `Phone: ${phone}`, `Email: ${email}`, notes ? `Notes from the client: ${notes}` : "",
-    "",
+    src ? `Came from: ${src}` : "",
     ...(direct
       ? ["Status: booking received — the client is being sent to pay 100% now. A separate email confirms the payment.",
         `Next: confirm ${doctor ? "the doctor" : "the nurse"}, the exact time${atClient ? " and access (front desk / gate)" : " and the clinic address"} with the client on WhatsApp. If we cannot attend, refund 100% in Stripe.`]
@@ -74,7 +76,7 @@ export async function POST(req: Request) {
       mode: "payment",
       customer_email: email, // already typed in the wizard: Stripe does not ask again
       line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: priceC, product_data: { name: "Health service booking — CMC Pharmacy Cabo" } } }],
-      metadata: { folio, brand: "cmc", kind, service: drip ? "iv-clinic" : service, direct: "1", zone, appt: `${date} ${time}`, service_usd: price.toFixed(2), tip_usd: "0.00" },
+      metadata: { folio, brand: "cmc", kind, service: drip ? "iv-clinic" : service, direct: "1", zone, appt: `${date} ${time}`, service_usd: price.toFixed(2), tip_usd: "0.00", ...(src ? { src } : {}) },
       payment_intent_data: { description: `Health service booking ${folio}`, metadata: { folio, brand: "cmc" } },
       success_url: `${origin}/book/paid?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}${from}?cancelled=1${hash}`,

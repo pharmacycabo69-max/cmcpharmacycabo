@@ -26,7 +26,7 @@ export default async function Paid({ searchParams }: { searchParams: Promise<{ s
   const wa = `${SITE.whatsapp}?text=${encodeURIComponent(`Hi! About my booking ${ours ? m.folio : ""}`.trim())}`;
   return (
     <div className="mx-auto max-w-xl px-4 py-20 text-center">
-      {ours && <TrackOnLoad event="medical_payment_confirmed" onceKey={`paid-${session_id}`} params={{ service: m.kind === "iv" ? "iv" : "doctor", zone: m.zone, modality: m.service === "home-visit" ? "mobile" : "clinic", value: total, transaction_id: m.folio }} clear={["cmc_doctor_booking", "cmc_iv_booking"]} />}
+      {ours && <TrackOnLoad event="medical_payment_confirmed" onceKey={`paid-${session_id}`} params={{ service: m.service, zone: m.zone, modality: m.service === "home-visit" ? "mobile" : "clinic", value: total, transaction_id: m.folio }} clear={["cmc_doctor_booking", "cmc_iv_booking"]} />}
       <h1 className="text-3xl font-bold">{ours ? "Payment received. Thank you!" : "Thanks for your booking"}</h1>
       <p className="mt-4 text-slate-600">
         {ours ? `Your booking ${m.folio} is paid. ` : "We’re confirming your payment. Nothing is confirmed until the payment is received. "}

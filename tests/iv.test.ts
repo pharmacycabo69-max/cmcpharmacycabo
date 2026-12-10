@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { IV_DRIPS, IV_FAQ, IV_PRICE_NOTES, getDrip } from "@/lib/ivtherapy";
+import { IV_BOOKING_FAQ, IV_DRIPS, IV_FAQ, IV_PRICE_NOTES, getDrip } from "@/lib/ivtherapy";
 import { tipCents, validBooking } from "@/lib/pay";
 import { SITE } from "@/lib/site";
 
@@ -21,7 +21,7 @@ test("drips pending medical validation are not sold", () => {
 });
 
 test("no unverified durations or unsupported medical claims in visible IV copy", () => {
-  const visible = JSON.stringify({ b: IV_DRIPS.map((d) => d.benefits), f: IV_FAQ, n: IV_PRICE_NOTES });
+  const visible = JSON.stringify({ b: IV_DRIPS.map((d) => d.benefits), f: [...IV_BOOKING_FAQ, ...IV_FAQ], n: IV_PRICE_NOTES });
   assert.doesNotMatch(visible, /Session length about|medical director|free 10-minute|free consultation/i);
   for (const f of ["components/IvMenu.tsx", "components/BookingWizard.tsx", "app/iv-therapy/page.tsx"])
     assert.doesNotMatch(src(f), /\.duration\b|medical director/i, f);

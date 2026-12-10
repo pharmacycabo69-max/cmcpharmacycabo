@@ -13,14 +13,14 @@ const WINDOWS = ["As soon as possible", "Morning (8 am – 12 pm)", "Afternoon (
 const LAST = "cmc-request-last";
 
 type Contact = { name: string; phone: string; area: string; place: string; window: string; rx: "" | "have" | "need" | "none"; instructions: string };
-type Sent = { id: string; createdAt: string; items: RequestItem[]; contact: Contact; opened: boolean; registered?: boolean };
+type Sent = { id: string; createdAt: string; items: RequestItem[]; list?: string; contact: Contact; opened: boolean; registered?: boolean };
 
 /** Registers the request with the team (email with the reference). Names and prices are re-read on the server. */
 async function register(s: Sent): Promise<boolean> {
   try {
     const r = await fetch("/api/pharmacy/request", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: s.id, items: s.items.map((i) => ({ id: i.id, qty: i.qty, rx: i.rx })), contact: s.contact }),
+      body: JSON.stringify({ id: s.id, items: s.items.map((i) => ({ id: i.id, qty: i.qty, rx: i.rx })), list: s.list ?? "", contact: s.contact }),
     });
     return r.ok && (await r.json()).ok === true;
   } catch { return false; }
@@ -33,6 +33,7 @@ function message(s: Sent) {
   const lines = [
     `Pharmacy request ${s.id}`,
     ...s.items.map((i) => `• ${i.qty} × ${i.name}${i.price > 0 ? ` (${money(i.price)} each)` : " (price on request)"}${i.rx ? " ℞" : ""}`),
+    ...(s.list ? s.list.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => `• ${l}`) : []),
     "",
     `Name: ${c.name}`,
     `Phone: ${c.phone}`,
@@ -48,6 +49,7 @@ function message(s: Sent) {
 export function RequestView() {
   const items = useRequest();
   const [c, setC] = useState<Contact>({ name: "", phone: "", area: AREAS[0], place: "", window: WINDOWS[0], rx: "", instructions: "" });
+  const [list, setList] = useState(""); // medicines typed by the client (no need to find them in the catalog)
   const [err, setErr] = useState("");
   const [sent, setSent] = useState<Sent | null>(null);
   const [ready, setReady] = useState(false);
@@ -74,12 +76,13 @@ export function RequestView() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (sending.current) return; // one tap = one request
+    if (!items.length && list.trim().length < 2) return setErr("Please write the medicines you need, or add products from the catalog.");
     if (!c.name.trim()) return setErr("Please enter your name.");
     if (c.phone.replace(/\D/g, "").length < 8) return setErr("Please enter a WhatsApp or phone number we can reach.");
     if (!c.place.trim()) return setErr("Please tell us your hotel and room, villa or address.");
     if (hasRx && !c.rx) return setErr("Some items need a prescription: tell us whether you have one or need a doctor.");
     setErr(""); setBusy(true); sending.current = true;
-    const s: Sent = { id: newRequestId(), createdAt: new Date().toISOString(), items, contact: { ...c, name: c.name.trim(), place: c.place.trim() }, opened: false };
+    const s: Sent = { id: newRequestId(), createdAt: new Date().toISOString(), items, list: list.trim(), contact: { ...c, name: c.name.trim(), place: c.place.trim() }, opened: false };
     s.registered = await register(s);
     if (s.registered) trackOnce(`pharm-${s.id}`, "pharmacy_request_sent", { service: "pharmacy", transaction_id: s.id }); // no products, no personal data
     save(s); setBusy(false); sending.current = false;
@@ -123,32 +126,37 @@ export function RequestView() {
           <ul className="mt-3 divide-y divide-line text-sm">
             {sent.items.map((i) => <li key={i.id} className="flex justify-between gap-3 py-2"><span>{i.qty} × {i.name}</span>{i.rx && <span className="text-amber-800">℞</span>}</li>)}
           </ul>
+          {sent.list && <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{sent.list}</p>}
           <p className="mt-3 text-sm text-slate-600">{sent.contact.place}, {sent.contact.area} · {sent.contact.window}</p>
           <div className="mt-6 grid gap-2">
-            <button type="button" className="btn btn-outline" onClick={() => save(null)}>Edit this request</button>
-            <button type="button" className="text-sm font-semibold text-brand hover:underline" onClick={() => { clearRequest(); save(null); }}>Start a new request</button>
+            <button type="button" className="btn btn-outline" onClick={() => { setC(sent.contact); setList(sent.list ?? ""); save(null); }}>Edit this request</button>
+            <button type="button" className="text-sm font-semibold text-brand hover:underline" onClick={() => { clearRequest(); setList(""); save(null); }}>Start a new request</button>
           </div>
         </aside>
       </div>
     );
   }
 
-  if (items.length === 0) {
-    return (
-      <div className="card mt-8 flex flex-col items-center px-6 py-16 text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-soft text-2xl text-brand" aria-hidden>+</span>
-        <h2 className="mt-4 font-display text-2xl font-bold text-navy">Your request is empty</h2>
-        <p className="mt-2 max-w-md text-slate-600">Add products from the catalog, or just send us a photo or a list on WhatsApp: we&apos;ll check availability and price for you.</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href="/shop" className="btn btn-primary">Browse the pharmacy</Link>
-          <a href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Hi! I'd like to check availability of some medicines.")}`} target="_blank" rel="noopener" className="btn btn-outline">Send a list on WhatsApp</a>
-        </div>
-      </div>
-    );
-  }
+  const listField = (
+    <div>
+      <label htmlFor="r-list" className="text-sm font-medium text-navy">{items.length ? <>Anything else? <span className="font-normal text-slate-500">(optional)</span></> : "Medicines or products you need"}</label>
+      <textarea id="r-list" rows={items.length ? 2 : 5} maxLength={1000} className="field mt-1 text-base" placeholder={"One per line, with dose and quantity.\ne.g. Sunscreen SPF 50, 1"} value={list} onChange={(e) => setList(e.target.value)} />
+      <p className="mt-1 text-xs text-slate-500">Only product names: please don&apos;t include symptoms or health details. A pharmacist tells you if anything needs a prescription.</p>
+    </div>
+  );
 
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_24rem]">
+      {items.length === 0 ? (
+        <section aria-labelledby="req-list" className="card h-fit p-6">
+          <h2 id="req-list" className="mb-4 font-semibold text-navy">What do you need?</h2>
+          {listField}
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+            <Link href="/shop" className="text-brand hover:underline">Choose from the catalog</Link>
+            <a href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Hi! I'd like to check availability of some medicines.")}`} target="_blank" rel="noopener" className="text-brand hover:underline">Send a photo on WhatsApp</a>
+          </div>
+        </section>
+      ) : (
       <section aria-labelledby="req-items" className="card overflow-hidden">
         <h2 id="req-items" className="border-b border-line px-6 py-4 font-semibold text-navy">{count} item{count === 1 ? "" : "s"} in your request</h2>
         <ul className="divide-y divide-line">
@@ -177,7 +185,9 @@ export function RequestView() {
           <p className="text-slate-600">Catalog prices are a reference. The pharmacist confirms availability, final price and delivery fee (free on orders of $99 or more) before anything is charged.</p>
         </div>
         <div className="px-6 py-4"><Link href="/shop" className="text-sm font-semibold text-brand hover:underline">← Keep browsing</Link></div>
+        <div className="border-t border-line px-6 py-4">{listField}</div>
       </section>
+      )}
 
       <form onSubmit={submit} noValidate className="card h-fit space-y-4 p-6" aria-labelledby="req-form">
         <h2 id="req-form" className="font-semibold text-navy">Where should we deliver?</h2>

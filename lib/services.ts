@@ -13,7 +13,7 @@ export type Service = {
 };
 
 export const SERVICES: Service[] = [
-  { id: "pharmacy-delivery", name: "Pharmacy delivery to your hotel", short: `Prescription and OTC medicine to your room, ${SITE.deliveryHours.label}.`, href: "/24-7-pharmacy-delivery-cabo-san-lucas", price: `Free from $${SITE.freeDeliveryFrom}`, status: "available", delivery: "own", group: "pharmacy", keywords: "pharmacy delivery medicine medication hotel villa farmacia domicilio" },
+  { id: "pharmacy-delivery", name: "Pharmacy delivery to your hotel", short: `Prescription and OTC medicine to your hotel or villa, ${SITE.deliveryHours.label}.`, href: "/delivery-areas", price: `Free from $${SITE.freeDeliveryFrom}`, status: "available", delivery: "own", group: "pharmacy", keywords: "pharmacy delivery medicine medication hotel villa farmacia domicilio" },
   { id: "prescriptions", name: "Prescriptions in Mexico", short: "What needs a prescription and how to get one from our doctors.", href: "/prescription-requirements", price: "Guide", status: "available", delivery: "own", group: "pharmacy", keywords: "prescription rx antibiotic receta refill" },
   { id: "video-consult", name: "Video consultation", short: "An English-speaking doctor by video, from your room.", href: "/doctor-consultation", price: `$${MEDICAL_PRICES.video}`, status: "available", delivery: "own", group: "doctor", keywords: "doctor video telemedicine online consultation medico" },
   { id: "clinic-visit", name: "Clinic visit", short: "See a doctor at our clinic in Centro, by appointment.", href: "/doctor-consultation", price: `$${MEDICAL_PRICES.clinic}`, status: "available", delivery: "own", group: "doctor", keywords: "doctor clinic walk-in consulta clinica" },

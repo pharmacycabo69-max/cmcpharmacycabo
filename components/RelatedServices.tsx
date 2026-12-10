@@ -7,7 +7,7 @@ const ITEMS = [
   { href: "/iv-therapy", t: "IV therapy", d: "From $159 at your hotel", icon: IconDrip },
   { href: "/lab-tests-imaging", t: "Lab tests & imaging", d: "Blood work · X-ray · ultrasound", icon: IconPill },
   { href: "/aesthetic-medicine", t: "Aesthetic medicine", d: "Lip fillers · wrinkle care · glow", icon: IconStar },
-  { href: "/price-list", t: "Pharmacy price list", d: "Medicine prices in USD", icon: IconBox },
+  { href: "/delivery-areas", t: "Pharmacy delivery to your hotel", d: "8 am – 11:30 pm · free from $99", icon: IconBox },
 ];
 
 /** Internal-link block shown at the bottom of service pages (current page excluded). */

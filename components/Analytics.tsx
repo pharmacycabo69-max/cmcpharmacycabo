@@ -3,6 +3,8 @@
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { storeFromUrl } from "@/lib/rmc";
+import { rememberSource } from "@/lib/source";
 
 declare global {
   interface Window { gtag?: (...args: unknown[]) => void }
@@ -38,12 +40,16 @@ export function Analytics() {
     window.gtag("event", "page_view", { page_location, page_path: cleanPath(location.pathname) });
   }, [pathname]);
 
+  useEffect(() => { rememberSource(); }, []);
+
   useEffect(() => {
     if (!GA_ID) return;
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a || !window.gtag) return;
       const href = a.getAttribute("href") ?? "";
+      const store = storeFromUrl(href); // click to one of the five RMC Pharmacy stores
+      if (store) { window.gtag("event", "store_click", { store, page_path: cleanPath(location.pathname) }); return; }
       const event =
         /^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href) ? "whatsapp_click"
         : href.startsWith("tel:") ? "phone_click"
@@ -65,7 +71,7 @@ export function Analytics() {
     <>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
       <Script id="ga4-init" strategy="afterInteractive">
-        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${GA_ID}',{send_page_view:false,page_location:location.origin+(location.pathname.indexOf('/product/')===0?'/product/':location.pathname)});gtag('event','page_view');`}
+        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${GA_ID}',{send_page_view:false,page_location:location.origin+(location.pathname.indexOf('/product/')===0?'/product/':location.pathname),ignore_referrer:/^https:\\/\\/checkout\\.stripe\\.com/.test(document.referrer)?'true':'false'});gtag('event','page_view');`}
       </Script>
     </>
   );

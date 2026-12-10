@@ -20,14 +20,18 @@ export function WhatsAppFab() {
   return (
     <>
       <nav aria-label={es ? "Acciones rápidas" : "Quick actions"} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-3 gap-2 px-3 py-2">
+        <div className="mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 py-2">
+          <Link href="/iv-therapy#book" className="flex h-12 flex-col items-center justify-center rounded-xl text-[11px] font-semibold text-navy hover:bg-surface">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M8 3h8v8a4 4 0 0 1-8 0zM12 15v6M8 7h8M10 3V2M14 3V2" /></svg>
+            {es ? "Suero IV" : "Book IV"}
+          </Link>
           <Link href="/shop" className="flex h-12 flex-col items-center justify-center rounded-xl text-[11px] font-semibold text-navy hover:bg-surface">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7l-10 10zM8.5 8.5l7 7" /></svg>
-            {es ? "Medicamentos" : "Order medicine"}
+            {es ? "Medicinas" : "Medicine"}
           </Link>
           <Link href="/doctor-consultation" className="flex h-12 flex-col items-center justify-center rounded-xl text-[11px] font-semibold text-navy hover:bg-surface">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4M16 3v4M4 10h16M12 13v4M10 15h4" /></svg>
-            {es ? "Reservar médico" : "Book a doctor"}
+            {es ? "Médico" : "Doctor"}
           </Link>
           <a href={href} target="_blank" rel="noopener" className="flex h-12 flex-col items-center justify-center rounded-xl bg-[#25d366] text-[11px] font-bold text-[#05301b]">
             <IconChat className="h-5 w-5" />

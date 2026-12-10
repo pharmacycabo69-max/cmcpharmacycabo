@@ -1,7 +1,7 @@
 // Direct pay for IV therapy (owner, 2026-12-07): full price by card at booking + optional tip, 100% refund
 // if we cannot attend. Server-only helpers; the browser never decides an amount.
 import crypto from "node:crypto";
-import { getDrip, isIvModality, ivPrice, type IvModality } from "@/lib/ivtherapy";
+import { IV_ONLINE_PEOPLE, getDrip, isIvModality, ivPrice, type IvModality } from "@/lib/ivtherapy";
 import { PLACES, ZONES } from "@/lib/booking";
 
 export const TIP_PERCENTS = [0, 10, 15, 20] as const;
@@ -36,6 +36,8 @@ export const digest = (...parts: unknown[]) => crypto.createHash("sha256").updat
 export type Booking = {
   drip: string; mod: IvModality; zone: string; place: string; date: string; time: string;
   name: string; phone: string; email: string; loc: string; notes: string; tip: string; tipUsd: string; nonce: string;
+  /** People on this booking (same drip, list price each). Groups of 3+ are not booked online. */
+  people?: number;
 };
 
 export function readBooking(fd: FormData): Booking {
@@ -45,6 +47,7 @@ export function readBooking(fd: FormData): Booking {
     drip: s("drip", 60), mod: isIvModality(mod) ? mod : "mobile", zone: s("zone", 20), place: s("place", 20),
     date: s("date", 10), time: s("time", 5), name: s("name"), phone: s("phone", 40), email: s("email"),
     loc: s("loc", 300), notes: s("notes", 1000), tip: s("tip", 3), tipUsd: s("tip_usd", 10), nonce: s("nonce", 64),
+    people: s("people", 3) === "" ? 1 : Number(s("people", 3)),
   };
 }
 
@@ -53,12 +56,14 @@ const placeOk = (p: string) => PLACES.some((x) => x.id === p);
 
 export function validBooking(b: Booking): boolean {
   const where = b.mod === "clinic" ? true : zoneOk(b.zone) && placeOk(b.place) && !!b.loc;
+  const n = b.people ?? 1;
+  if (!Number.isInteger(n) || n < 1 || n > (b.mod === "mobile" ? IV_ONLINE_PEOPLE : 1)) return false;
   return !!getDrip(b.drip) && /^\d{4}-\d{2}-\d{2}$/.test(b.date) && /^(ASAP|\d{2}:00)$/.test(b.time)
     && !!b.name && b.phone.replace(/\D/g, "").length >= 7 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email) && where;
 }
 
 /** Server-side service price in cents for a booking (the browser never sends an amount). */
-export function bookingPriceCents(b: Pick<Booking, "drip" | "mod">, payShare = 1): number {
+export function bookingPriceCents(b: Pick<Booking, "drip" | "mod" | "people">, payShare = 1): number {
   const d = getDrip(b.drip);
-  return d ? Math.round(ivPrice(d, b.mod) * 100 * payShare) : 0;
+  return d ? Math.round(ivPrice(d, b.mod) * 100 * payShare) * (b.people ?? 1) : 0;
 }
