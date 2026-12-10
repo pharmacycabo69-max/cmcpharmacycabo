@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { Cover } from "@/components/Cover";
+import { StickyBar } from "@/components/StickyBar";
 import { BookDoctorButton } from "@/components/BookDoctorButton";
 import { DoctorCard } from "@/components/DoctorCard";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -10,7 +11,7 @@ import { ES_CONSULT, ES_DOCTOR, ES_IV, languages, tr } from "@/lib/lang";
 import { VISIT_POLICY } from "@/lib/policy";
 import { JsonLd, faqSchema, orgId } from "@/lib/seo";
 import { SITE, abs } from "@/lib/site";
-import { DOCTOR, MEDICAL_PRICES } from "@/lib/team";
+import { MEDICAL_PRICES } from "@/lib/team";
 import { WA_ES, waHref } from "@/lib/whatsapp";
 
 /**
@@ -66,7 +67,7 @@ export default function MedicoADomicilio() {
   const wa = waHref(WA_ES.hotelDoctor);
   const videoPay = videoPaymentsEnabled();
   const options = [
-    { id: "home-visit", t: "En tu hotel, villa o casa", price: P.hotel, d: "Consulta presencial sin salir de donde estás. Cabo San Lucas, San José del Cabo y el Corredor.", cta: "Reservar visita" },
+    { id: "home-visit", t: "En tu hotel, villa o casa", price: P.hotel, d: "Consulta presencial sin salir de donde estás. Cabo San Lucas, San José del Cabo y el Corredor.", cta: "Reservar visita a hotel" },
     { id: "video", t: "Videoconsulta", price: P.video, d: "Orientación desde tu teléfono y receta cuando corresponde. Sin exploración física.", cta: videoPay ? "Reservar videoconsulta" : "Solicitar videoconsulta" },
     { id: "clinic-visit", t: "En la clínica", price: P.clinic, d: "Consulta presencial en nuestra clínica asociada, en el Centro de Cabo San Lucas.", cta: "Reservar en clínica" },
   ] as const;
@@ -81,28 +82,25 @@ export default function MedicoADomicilio() {
         faqSchema(FAQ),
       ]} />
 
-      <section className="bg-surface">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-8 pt-5 md:grid-cols-2 md:pb-16 md:pt-8">
-          <div>
-            <Breadcrumbs home={{ name: "Inicio", href: "/es" }} items={[{ name: "Médico a domicilio", href: ES_DOCTOR }]} />
-            <h1 className="mt-4 text-3xl font-extrabold leading-[1.12] tracking-tight md:text-5xl">Médico a domicilio en Los Cabos: en tu hotel, villa o casa</h1>
-            <p className="mt-3 max-w-xl leading-relaxed text-slate-600 md:text-lg">Un médico va a donde estás en <strong>Cabo San Lucas, San José del Cabo y el Corredor Turístico</strong>. Con cita, en español o inglés.</p>
-            <p className="mt-3 flex items-baseline gap-2"><span className="text-4xl font-extrabold text-brand md:text-5xl">${P.hotel}</span><span className="text-slate-500">USD por visita, impuestos incluidos</span></p>
-            <div className="mt-4 grid gap-2.5 sm:flex sm:flex-wrap sm:items-center">
-              <BookDoctorButton service="home-visit" label="Reservar médico a domicilio" className="btn btn-primary w-full justify-center !px-6 !py-3.5 sm:w-auto" from={ES_DOCTOR} videoPay={videoPay} />
-              <a href={wa} target="_blank" rel="noopener" className="btn btn-outline justify-center">Preguntar por WhatsApp</a>
-            </div>
-            <DoctorCard es className="mt-5 md:hidden" />
-            <p className="mt-4 text-sm text-slate-600">Pagas con tarjeta al reservar; después confirmamos contigo por WhatsApp el médico, la hora y el acceso. {tr("es", VISIT_POLICY)} ¿Prefieres <Link href={ES_CONSULT} className="font-medium text-brand">video ${P.video} o clínica ${P.clinic}</Link>?</p>
-          </div>
-          <figure className="relative mx-auto hidden w-full max-w-sm md:block">
-            <Image src={DOCTOR.photo} alt={`${DOCTOR.name}, médico de ${DOCTOR.clinic}`} width={720} height={900} sizes="384px" className="aspect-[4/5] w-full rounded-3xl object-cover shadow-xl shadow-navy/15" />
-            <figcaption className="absolute -bottom-4 left-4 right-4 rounded-2xl bg-white p-4 text-sm shadow-lg ring-1 ring-line"><span className="block font-semibold text-navy">{DOCTOR.name}</span><span className="block text-slate-600">Médico Cirujano y Partero, IPN · Cédula {DOCTOR.license}</span><span className="text-slate-600">Español e inglés</span><span className="mt-1 block text-xs text-slate-500">Al confirmar tu hora te decimos qué médico te atiende.</span></figcaption>
-          </figure>
+      <Cover which="arco" position="object-[50%_45%]" alt="El Arco de Cabo San Lucas al atardecer">
+        <div className="hidden sm:block"><Breadcrumbs home={{ name: "Inicio", href: "/es" }} items={[{ name: "Médico a domicilio", href: ES_DOCTOR }]} /></div>
+        <h1 className="text-[1.75rem] font-extrabold leading-[1.12] tracking-tight text-navy sm:mt-4 md:text-5xl">Médico a domicilio en Los Cabos: en tu hotel, villa o casa</h1>
+        <p className="mt-2 max-w-xl text-[15px] leading-snug text-slate-700 md:mt-4 md:text-lg">Un médico va a donde estás en <strong>Cabo San Lucas, el Corredor Turístico y San José del Cabo</strong>, en español o inglés.</p>
+        <p className="mt-2.5 flex items-baseline gap-2 md:mt-4"><span className="text-4xl font-extrabold text-navy md:text-5xl">${P.hotel}</span><span className="text-sm text-slate-700">USD por visita, impuestos incluidos</span></p>
+        <div id="hero-cta" className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 md:mt-5">
+          <BookDoctorButton service="home-visit" label="Reservar visita a hotel" className="btn btn-primary w-full justify-center !px-8 !py-3.5 sm:w-auto" from={ES_DOCTOR} videoPay={videoPay} />
         </div>
-      </section>
+        <DoctorCard es className="mt-3 max-w-xl" />
+        <p className="mt-3 max-w-xl text-sm leading-snug text-slate-700"><strong>Acceso y hora:</strong> en un hotel, el médico se registra en recepción con tu nombre y habitación (en una villa acordamos la entrada), y confirmamos la hora exacta por WhatsApp después de reservar.</p>
+        <p className="mt-1"><a href={wa} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-dark underline underline-offset-2">Preguntar por WhatsApp</a></p>
+      </Cover>
+      <StickyBar hideFor="#hero-cta, #end-cta" wa={wa} waLabel="Preguntar por WhatsApp">
+        <p className="shrink-0 text-xs leading-tight text-slate-600"><b className="block text-lg leading-tight text-navy">${P.hotel} USD</b>por visita</p>
+        <a href="#book-home-visit" className="btn btn-primary flex-1 !px-3">Reservar visita a hotel</a>
+      </StickyBar>
 
-      <div className="mx-auto max-w-6xl px-4 pt-8">
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <p className="mb-4 text-sm text-slate-600">Pagas con tarjeta al reservar. {tr("es", VISIT_POLICY)} ¿Prefieres <Link href={ES_CONSULT} className="font-medium text-brand underline">video ${P.video} o clínica ${P.clinic}</Link>?</p>
         <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900"><strong>No es un servicio de urgencias.</strong> Si hay dolor de pecho, dificultad para respirar, sangrado abundante, pérdida del conocimiento o cualquier emergencia, llama al <a href="tel:911" className="font-semibold underline">911</a> o acude al hospital más cercano.</p>
 
         <section className="py-12" aria-labelledby="incluye">
@@ -183,8 +181,8 @@ export default function MedicoADomicilio() {
         <section className="mb-14 rounded-3xl bg-navy px-6 py-10 text-center text-white md:px-12">
           <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">Reserva un médico en tu hotel o casa</h2>
           <p className="mx-auto mt-2 max-w-xl text-white/80">Dinos dónde estás y cuándo. ${P.hotel} USD con tarjeta; después confirmamos contigo el médico y la hora.</p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a href="#book-home-visit" className="btn bg-white !px-6 !py-3.5 text-brand hover:bg-surface">Reservar médico</a>
+          <div id="end-cta" className="mt-6 flex flex-wrap justify-center gap-3">
+            <a href="#book-home-visit" className="btn bg-white !px-6 !py-3.5 text-brand hover:bg-surface">Reservar visita a hotel</a>
             <a href={wa} target="_blank" rel="noopener" className="btn border border-white/40 !px-6 !py-3.5 text-white hover:bg-white/10">Preguntar por WhatsApp</a>
           </div>
           <p className="mt-5 text-sm text-white/70">¿Buscas otra cosa? <Link href={ES_IV} className="underline">Sueros a domicilio</Link> · <Link href="/es" className="underline">Farmacia a domicilio</Link></p>

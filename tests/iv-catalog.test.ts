@@ -54,6 +54,18 @@ test("drip pages: one per active drip, in both languages, paired and unique", as
   assert.deepEqual([...NEEDS.find((n) => n.id === "glutathione")!.ids].sort(), IV_DRIPS.filter(hasGlutathione).map((d) => d.id).sort());
 });
 
+test("catalog: the nine drips by their commercial name, each in a filter's reach, none cut out of the first load", async () => {
+  const { IV_DRIPS, IV_DRIPS_ES } = await import("@/lib/ivtherapy");
+  const { dripImage } = await import("@/lib/ivphotos");
+  const { existsSync, readFileSync } = await import("node:fs");
+  const names = ["Hydration Boost", "Jet Lag Recovery", "Hangover Recovery", "Muscle & Athletic Recovery", "B-Complex Energy", "Total Wellness (Myers)", "Beauty Glow", "Detox & Reset", "NAD+"];
+  for (const list of [IV_DRIPS, IV_DRIPS_ES]) assert.deepEqual(list.map((d) => d.short).sort(), [...names].sort());
+  for (const d of IV_DRIPS) for (const es of [false, true]) {
+    const img = dripImage(d, es);
+    assert.ok(img.alt && existsSync(new URL("../public" + img.src, import.meta.url)), img.src);
+  }
+});
+
 test("an ingredient is never charged apart: Beauty Glow is one line at the list price", async () => {
   const { POST } = await import("@/app/api/iv-therapy/checkout/route");
   sessions.length = 0;

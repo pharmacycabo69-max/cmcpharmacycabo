@@ -8,5 +8,5 @@ export const contentType = "image/png";
 
 export default async function OgImage({ params }: { params: Promise<{ drip: string }> }) {
   const p = ivPageBySlug((await params).drip), d = p && getDrip(p.id);
-  return ogImage(p?.en.h1 ?? alt, d ? `$${ivPrice(d, "mobile")} USD per person at your hotel or villa` : "");
+  return ogImage(p && d ? `${d.short}: ${p.en.h1}` : alt, d ? `$${ivPrice(d, "mobile")} USD per person at your hotel or villa` : "");
 }

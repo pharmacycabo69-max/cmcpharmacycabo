@@ -16,7 +16,7 @@ test("coverage headings and booking text on the three service pages", () => {
   assert.match(src("app/iv-therapy/page.tsx"), /location pin and gate instructions/);
   assert.match(src("app/hotel-doctor-cabo/page.tsx"), />Doctor house calls in Cabo San Lucas and San José del Cabo<\/h2>/);
   // The main button says what it does: the online booking form here (WhatsApp stays for questions)
-  assert.match(src("app/hotel-doctor-cabo/page.tsx"), /label="Book a hotel doctor"/);
+  assert.match(src("app/hotel-doctor-cabo/page.tsx"), /label="Book a hotel visit"/);
   assert.match(src("app/hotel-doctor-cabo/page.tsx"), />Ask on WhatsApp</);
 });
 

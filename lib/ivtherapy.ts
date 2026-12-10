@@ -204,7 +204,7 @@ const NAMES: Record<string, string> = {
   "myers-cocktail-classic": "Total Wellness IV (Myers)",
   "athletic-performance": "Muscle & Athletic Recovery IV (Athletic Performance)", // owner, 2026-12-10: same drip, id and price
 };
-const SHORT: Record<string, string> = { "myers-cocktail-classic": "Total Wellness IV", "athletic-performance": "Muscle & Athletic Recovery IV", "nad-performance": "NAD+" };
+const SHORT: Record<string, string> = { "myers-cocktail-classic": "Total Wellness (Myers)", "athletic-performance": "Muscle & Athletic Recovery", "nad-performance": "NAD+" };
 export const IV_PRICE_NOTES = {
   inClinic: "In clinic: IV therapy $129, Total Wellness IV $154, NAD+ $279.",
   // Owner, 2026-12-07: groups of 3+ at $139 per person (published), booked on WhatsApp

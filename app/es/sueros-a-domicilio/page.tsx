@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BookingError } from "@/components/BookingError";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { Cover } from "@/components/Cover";
+import { StickyBar } from "@/components/StickyBar";
+import { dripHref } from "@/lib/ivpages";
 import { IvMenu } from "@/components/IvMenu";
 import { IV_DRIPS_ES, IV_GROUP, getDrip, ivPrice } from "@/lib/ivtherapy";
 import { ES_DOCTOR, ES_IV, languages } from "@/lib/lang";
@@ -64,28 +67,26 @@ export default function SuerosADomicilio() {
         },
       ]} />
 
-      <section className="bg-surface">
-        <div className="mx-auto max-w-[76rem] px-4 pb-8 pt-6 lg:py-16">
-          <div className="lg:max-w-[42rem]">
-            <Breadcrumbs home={{ name: "Inicio", href: "/es" }} items={[{ name: "Sueros a domicilio", href: ES_IV }]} />
-            <h1 className="mt-4 text-3xl font-bold leading-[1.1] tracking-tight md:text-5xl">Sueros a domicilio en Los Cabos, en tu hotel, villa o casa</h1>
-            <p className="mt-3 max-w-2xl text-slate-600 md:text-lg">Enfermería con licencia va a donde estás en <strong>Cabo San Lucas, San José del Cabo y el Corredor Turístico</strong>.</p>
-            <p className="mt-3"><span className="text-sm text-slate-600">Desde</span> <span className="text-3xl font-extrabold text-brand">${price}</span> <span className="text-sm text-slate-600">USD por persona en tu hotel, villa o casa, impuestos incluidos</span></p>
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:gap-3">
-              <a href="#drips" className="btn btn-primary justify-center !px-6 !py-3.5">Elige tu suero</a>
-              <a href={wa} target="_blank" rel="noopener" className="btn btn-outline justify-center">Preguntar por WhatsApp</a>
-            </div>
-            <p className="mt-3 max-w-xl text-sm text-slate-600"><strong>Primero, valoración médica.</strong> Eliges suero y hora y pagas con tarjeta; después confirmamos enfermería y acceso contigo.</p>
-          </div>
+      <Cover which="bay" alt="Bahía de Cabo San Lucas y Finisterra con luz suave de la tarde">
+        <div className="hidden sm:block"><Breadcrumbs home={{ name: "Inicio", href: "/es" }} items={[{ name: "Sueros a domicilio", href: ES_IV }]} /></div>
+        <h1 className="text-[1.75rem] font-bold leading-[1.12] tracking-tight text-navy sm:mt-4 md:text-5xl">Sueros a domicilio en Los Cabos, en tu hotel, villa o casa</h1>
+        <p className="mt-2 max-w-xl text-[15px] leading-snug text-slate-700 md:mt-4 md:text-lg">Enfermería con licencia va a donde estás en <strong>Cabo San Lucas, el Corredor Turístico y San José del Cabo</strong>.</p>
+        <p className="mt-2.5 leading-tight md:mt-4"><span className="text-sm text-slate-700">Desde</span> <span className="text-3xl font-extrabold text-navy md:text-4xl">${price}</span> <span className="text-sm text-slate-700">USD por persona a domicilio</span></p>
+        <div id="cover-cta" className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1 md:mt-6">
+          <a href="#drips" className="btn btn-primary w-full justify-center !px-8 !py-3.5 sm:w-auto">Elige tu suero</a>
+          <a href={wa} target="_blank" rel="noopener" className="mx-auto inline-flex min-h-11 items-center text-sm font-semibold text-brand-dark underline underline-offset-2 sm:mx-0">Preguntar por WhatsApp</a>
         </div>
-      </section>
+      </Cover>
+      <StickyBar hideFor="#cover-cta, #drips" wa={wa} waLabel="Preguntar por WhatsApp">
+        <p className="shrink-0 text-xs leading-tight text-slate-600">Desde<b className="block text-lg leading-tight text-navy">${price} USD</b></p>
+        <a href="#drips" className="btn btn-primary flex-1">Elige tu suero</a>
+      </StickyBar>
 
-      <section id="drips" className="scroll-mt-16 border-t border-line bg-surface" aria-labelledby="menu">
+      <section id="drips" className="scroll-mt-16 bg-ivory" aria-labelledby="menu">
         <span id="book" className="block scroll-mt-16" />
-        <div className="section !pt-8">
+        <div className="section !pb-12 !pt-2 lg:!pt-10">
           <BookingError />
           <h2 id="menu" className="h2">Elige tu suero</h2>
-          <p className="mt-2 max-w-2xl text-slate-600">Reserva un suero para elegir tu hora y pagar con tarjeta (la propina es opcional), o ve primero sus detalles.</p>
           <IvMenu drips={IV_DRIPS_ES} />
         </div>
       </section>
@@ -110,7 +111,8 @@ export default function SuerosADomicilio() {
         <ul className="mt-6 grid gap-4 md:grid-cols-3">
           {AREAS.map(([t, d]) => <li key={t} className="rounded-xl border border-line p-5"><h3 className="font-semibold">{t}</h3><p className="mt-1 text-sm text-slate-600">{d}</p></li>)}
         </ul>
-        <p className="mt-6 text-sm text-slate-600">¿Te sientes mal o necesitas una consulta? <Link href={ES_DOCTOR} className="font-semibold text-brand">Médico a domicilio</Link>. Este servicio no sustituye la atención médica; en una emergencia llama al 911.</p>
+        <p className="mt-6 text-sm text-slate-600">También te puede interesar: <Link href={dripHref("jet-lag-recovery", true)} className="font-semibold text-brand">Suero después de un vuelo largo</Link> · <Link href={dripHref("athletic-performance", true)} className="font-semibold text-brand">Suero después del golf o entrenar</Link> · <Link href={dripHref("beauty-glow", true)} className="font-semibold text-brand">Suero de glutatión</Link></p>
+        <p className="mt-3 text-sm text-slate-600">¿Te sientes mal o necesitas una consulta? <Link href={ES_DOCTOR} className="font-semibold text-brand">Médico a domicilio</Link>. Este servicio no sustituye la atención médica; en una emergencia llama al 911.</p>
       </section>
 
       <section className="mx-auto max-w-3xl px-4 pb-14" aria-labelledby="faq">

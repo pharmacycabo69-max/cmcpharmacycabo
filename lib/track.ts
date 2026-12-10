@@ -8,7 +8,7 @@ export type TrackEvent = "iv_filter" | "iv_view" | "begin_booking" | "booking_re
 export type TrackParams = { need?: string; item?: string; service?: string; zone?: string; modality?: string; value?: number; transaction_id?: string };
 
 const RULES: Record<string, RegExp> = {
-  need: /^(flight|workout|hydration|nightout|glutathione|vitamins)$/,
+  need: /^(flight|workout|nightout|wellness|glutathione)$/,
   item: /^[a-z][a-z-]{2,30}$/,
   service: /^(home-visit|video|clinic-visit|iv|iv-clinic|pharmacy|lab|imaging)$/,
   zone: /^(csl|sjd|corridor)$/,

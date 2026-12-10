@@ -22,3 +22,8 @@ export function saveIvStart(s: Partial<IvStart>) {
   const d = loadDraft<Record<string, unknown>>(IV_DRAFT);
   if (d && (s.mod || s.people || s.zone || s.place)) saveDraft(IV_DRAFT, { ...d, mod: next.mod, zone: next.zone || d.zone, place: next.place || d.place, people: next.people, step: 1 });
 }
+
+/** Last card opened from the catalog, to come back to it. */
+const SEEN = "cmc_iv_seen";
+export const seenDrip = () => loadDraft<string>(SEEN) ?? "";
+export const markSeen = (id: string) => saveDraft(SEEN, id);

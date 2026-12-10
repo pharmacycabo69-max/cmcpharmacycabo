@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { photo } from "@/components/PageBanner";
+import { Cover } from "@/components/Cover";
+import { StickyBar } from "@/components/StickyBar";
 import { HotelConcierge } from "@/components/HotelConcierge";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { IvMenu } from "@/components/IvMenu";
@@ -73,31 +73,26 @@ export default function IvTherapy() {
         },
       ]} />
 
-      <section className="relative overflow-hidden bg-surface">
-        {/* Desktop only: lazy + hidden means phones never download it */}
-        <Image src={photo("bay").src} alt="" fill loading="lazy" quality={60} sizes="(min-width: 1024px) 60vw, 1px" className="hidden object-cover object-[50%_65%] lg:block" />
-        <div className="absolute inset-0 hidden bg-gradient-to-r from-white from-30% via-white/80 via-50% to-transparent to-75% lg:block" aria-hidden />
-        <div className="relative mx-auto max-w-[76rem] px-4 pb-8 pt-6 lg:py-16">
-          <div className="lg:max-w-[38rem]">
-            <Breadcrumbs items={[{ name: "IV therapy", href: "/iv-therapy" }]} />
-            <h1 className="mt-4 text-3xl font-bold leading-[1.1] tracking-tight md:text-5xl">Mobile IV Therapy at Your Hotel or Villa in Los Cabos</h1>
-            <p className="mt-3 max-w-2xl text-slate-600 md:text-lg">IV hydration and vitamin drips. A licensed nurse comes to you in <strong>Cabo San Lucas, San José del Cabo and the Tourist Corridor</strong>.</p>
-            <p className="mt-3"><span className="text-sm text-slate-600">From</span> <span className="text-3xl font-extrabold text-brand">${ivPrice(ref, "mobile")}</span> <span className="text-sm text-slate-600">USD per person at your hotel or villa, taxes included</span></p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <a href="#drips" className="btn btn-primary w-full justify-center !px-6 !py-3.5 sm:w-auto">Choose your IV</a>
-              <a href={wa} target="_blank" rel="noopener" className="btn btn-outline w-full justify-center sm:w-auto">Ask on WhatsApp</a>
-            </div>
-            <p className="mt-3 max-w-xl text-sm text-slate-600"><strong>Medical assessment first.</strong> Pick a drip and a time and pay by card; then we confirm the nurse and hotel access with you.</p>
-          </div>
+      <Cover which="bay" alt="Cabo San Lucas bay and Land’s End in soft evening light">
+        <div className="hidden sm:block"><Breadcrumbs items={[{ name: "IV therapy", href: "/iv-therapy" }]} /></div>
+        <h1 className="text-[1.75rem] font-bold leading-[1.12] tracking-tight text-navy sm:mt-4 md:text-5xl">Mobile IV Therapy at Your Hotel or Villa in Los Cabos</h1>
+        <p className="mt-2 max-w-xl text-[15px] leading-snug text-slate-700 md:mt-4 md:text-lg">IV hydration and vitamin drips, given by a licensed nurse in <strong>Cabo San Lucas, the Tourist Corridor and San José del Cabo</strong>.</p>
+        <p className="mt-2.5 leading-tight md:mt-4"><span className="text-sm text-slate-700">From</span> <span className="text-3xl font-extrabold text-navy md:text-4xl">${ivPrice(ref, "mobile")}</span> <span className="text-sm text-slate-700">USD per person at your hotel or villa</span></p>
+        <div id="cover-cta" className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1 md:mt-6">
+          <a href="#drips" className="btn btn-primary w-full justify-center !px-8 !py-3.5 sm:w-auto">Choose your IV</a>
+          <a href={wa} target="_blank" rel="noopener" className="mx-auto inline-flex min-h-11 items-center text-sm font-semibold text-brand-dark underline underline-offset-2 sm:mx-0">Ask on WhatsApp</a>
         </div>
-      </section>
+      </Cover>
+      <StickyBar hideFor="#cover-cta, #drips" wa={wa} waLabel="Ask on WhatsApp">
+        <p className="shrink-0 text-xs leading-tight text-slate-600">From<b className="block text-lg leading-tight text-navy">${ivPrice(ref, "mobile")} USD</b></p>
+        <a href="#drips" className="btn btn-primary flex-1">Choose your IV</a>
+      </StickyBar>
 
-      <section id="drips" className="scroll-mt-16 border-t border-line bg-surface" aria-labelledby="menu">
+      <section id="drips" className="scroll-mt-16 bg-ivory" aria-labelledby="menu">
         <span id="book" className="block scroll-mt-16" />
-        <div className="section !pt-8">
+        <div className="section !pb-12 !pt-2 lg:!pt-10">
           <BookingError />
           <h2 id="menu" className="h2">Choose your IV</h2>
-          <p className="mt-2 max-w-2xl text-slate-600">Book a drip to choose your time and pay by card (the tip is optional), or see its details first.</p>
           <IvMenu drips={IV_DRIPS} />
         </div>
       </section>
@@ -149,7 +144,7 @@ export default function IvTherapy() {
             <li key={t} className="rounded-xl border border-line p-5"><span className="text-sm font-bold text-brand">{i + 1}</span><p className="mt-1 font-semibold">{t}</p><p className="mt-1 text-sm leading-relaxed text-slate-600">{d}</p></li>
           ))}
         </ol>
-        <p className="mt-6 text-sm text-slate-600">Read more: <Link href="/iv-therapy-at-your-resort-cabo" className="font-semibold text-brand">Can I book IV therapy at my resort?</Link> · <Link href="/mobile-iv-therapy-cost-los-cabos" className="font-semibold text-brand">How much does it cost?</Link> · <Link href="/group-iv-therapy-villa-cabo" className="font-semibold text-brand">Group IV at a villa</Link> · <Link href={dripHref("jet-lag-recovery")} className="font-semibold text-brand">After a long flight</Link> · <Link href={dripHref("athletic-performance")} className="font-semibold text-brand">After golf or a workout</Link> · <Link href={dripHref("beauty-glow")} className="font-semibold text-brand">Glutathione IV</Link></p>
+        <p className="mt-6 text-sm text-slate-600">Read more: <Link href="/iv-therapy-at-your-resort-cabo" className="font-semibold text-brand">Can I book IV therapy at my resort?</Link> · <Link href="/mobile-iv-therapy-cost-los-cabos" className="font-semibold text-brand">How much does it cost?</Link> · <Link href="/group-iv-therapy-villa-cabo" className="font-semibold text-brand">Group IV at a villa</Link> · <Link href={dripHref("jet-lag-recovery")} className="font-semibold text-brand">After a long flight</Link> · <Link href={dripHref("athletic-performance")} className="font-semibold text-brand">Muscle and athletic recovery</Link> · <Link href={dripHref("beauty-glow")} className="font-semibold text-brand">Glutathione IV</Link> · <Link href={dripHref("myers-cocktail-classic")} className="font-semibold text-brand">Myers&apos; cocktail</Link></p>
         <p className="mt-4 text-sm text-slate-600">East Cape and other areas: by arrangement, <a href={wa} target="_blank" rel="noopener" className="font-semibold text-brand">ask on WhatsApp</a>.</p>
         <p lang="es" className="mt-4 rounded-xl bg-surface p-4 text-sm text-slate-700"><strong>¿Prefieres español?</strong> Precios y reserva en <Link href={ES_IV} hrefLang="es" className="font-semibold text-brand">sueros a domicilio en Los Cabos</Link>.</p>
       </section>

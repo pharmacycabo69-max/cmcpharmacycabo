@@ -71,7 +71,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const unit = svc && mod ? ivPrice(svc, mod) : 0;
   const svc2 = n === 2 && k2 && k2 !== k ? getDrip(k2) : undefined;
   const price = svc2 && mod ? unit + ivPrice(svc2, mod) : unit * n;
-  const drips = svc ? (svc2 ? `${svc.name} + ${svc2.name}` : svc.name) : "";
+  const drips = svc ? (svc2 ? `${svc.short} + ${svc2.short}` : svc.short) : "";
   const tipUsd = !price || mod !== "mobile" ? 0 : custom ? Math.min(Math.max(Number(customUsd) || 0, 0), price) : Math.round(price * tip) / 100;
   const whereOk = mod === "clinic" || (mod === "mobile" && !!zone && !!place && !group);
 
@@ -108,7 +108,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
         {step === 0 && (
           <>
             <div className="grid gap-2.5">
-              {IV_DRIPS.map((o) => <Choice key={o.id} pressed={k === o.id} onClick={() => setK(o.id)} title={o.name} sub={t(o.category)} right={money(ivPrice(o, mod || "mobile"))} />)}
+              {IV_DRIPS.map((o) => <Choice key={o.id} pressed={k === o.id} onClick={() => setK(o.id)} title={o.short} sub={t(o.category)} right={money(ivPrice(o, mod || "mobile"))} />)}
             </div>
             <StickyActions><button type="button" className={`${primary} flex-1`} disabled={!k} onClick={() => go(1)}>{t(k ? "Continue" : "Choose a drip")}</button></StickyActions>
           </>
@@ -117,7 +117,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
         {step === 1 && svc && (
           <>
             <div className="mb-5 flex items-center justify-between gap-3 rounded-xl bg-surface p-3.5">
-              <span><span className="block text-xs text-slate-500">{t("Your drip")}</span><b>{svc.name}</b></span>
+              <span><span className="block text-xs text-slate-500">{t("Your drip")}</span><b>{svc.short}</b></span>
               <button type="button" onClick={() => go(0)} className="text-sm font-semibold text-brand underline">{t("Change drip")}</button>
             </div>
             <Section title={t("Where")}>
@@ -145,8 +145,8 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
                   {people === 2 && (
                     <label className="mt-3 block text-sm font-medium">{t("Second person’s drip")}
                       <select className={field} value={svc2 ? k2 : ""} onChange={(e) => setK2(e.target.value)}>
-                        <option value="">{t("The same: {x}", { x: svc.name })}</option>
-                        {IV_DRIPS.filter((o) => o.id !== k).map((o) => <option key={o.id} value={o.id}>{o.name} · {money(ivPrice(o, "mobile"))}</option>)}
+                        <option value="">{t("The same: {x}", { x: svc.short })}</option>
+                        {IV_DRIPS.filter((o) => o.id !== k).map((o) => <option key={o.id} value={o.id}>{o.short} · {money(ivPrice(o, "mobile"))}</option>)}
                       </select>
                     </label>
                   )}
@@ -157,7 +157,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
             <StickyActions>
               <button type="button" className={ghost} onClick={back}>{t(onClose ? "Close" : "← Back")}</button>
               {group
-                ? <a href={groupWaHref(people, place, zone, es, svc.name)} target="_blank" rel="noopener" className={`${primary} flex-1 text-center`}>{t("Request on WhatsApp")}</a>
+                ? <a href={groupWaHref(people, place, zone, es, svc.short)} target="_blank" rel="noopener" className={`${primary} flex-1 text-center`}>{t("Request group booking")}</a>
                 : <button type="button" className={`${primary} flex-1`} disabled={!whereOk} onClick={next}>{whereOk ? t("Continue · {p}", { p: money(price) }) : t(!mod ? "Choose where" : !zone ? "Choose your area" : "Choose the place")}</button>}
             </StickyActions>
           </>
@@ -204,7 +204,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
               : [["service", "iv-clinic"], ["from", opened.from], ["open", opened.open], ["drip", k], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["notes", f.notes], ["nonce", nonce], ["src", visitSource()], ["entry", visitEntry()], ["lang", lang]]
             ).map(([n, v]) => <input key={n} type="hidden" name={n} value={v} />)}
             <Rows rows={[
-              [t("Your drip"), svc2 ? <>{t("Person {n}", { n: 1 })}: {svc.name}<br />{t("Person {n}", { n: 2 })}: {svc2.name}</> : svc.name, edit(svc2 ? 1 : 0)],
+              [t("Your drip"), svc2 ? <>{t("Person {n}", { n: 1 })}: {svc.short}<br />{t("Person {n}", { n: 2 })}: {svc2.short}</> : svc.short, edit(svc2 ? 1 : 0)],
               [t("Where"), mod === "clinic" ? t("In clinic · Cabo San Lucas") : `${t(placeLabel(place))} · ${t(zoneLabel(zone))}`, edit(1)],
               ...(mod === "mobile" ? [[t("People"), String(n), edit(1)] as [string, string, () => void]] : []),
               [t("Requested time"), `${dlabel(date, es)}, ${tlabel(time, es)} (Los Cabos)`, edit(2)],

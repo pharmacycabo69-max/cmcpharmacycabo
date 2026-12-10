@@ -9,6 +9,7 @@ import Link from "next/link";
 import { SITE, abs } from "@/lib/site";
 import { DOCTOR, MEDICAL_PRICES } from "@/lib/team";
 import { DoctorOptions } from "@/components/DoctorOptions";
+import { StickyBar } from "@/components/StickyBar";
 import { videoPaymentsEnabled, type DoctorServiceId } from "@/lib/booking";
 import { ES_CONSULT, languages } from "@/lib/lang";
 import { WA, waHref } from "@/lib/whatsapp";
@@ -80,13 +81,17 @@ export default function DoctorConsultation() {
         See a doctor at your hotel, by video or at the clinic, by appointment. USD, taxes included.
       </p>
       <DoctorOptions from="/doctor-consultation" videoPay={videoPay} />
+      <StickyBar hideFor="#doctor-options" wa={waHref(WA.doctor)} waLabel="Ask on WhatsApp">
+        <p className="shrink-0 text-xs leading-tight text-slate-600">From<b className="block text-lg leading-tight text-navy">${MEDICAL_PRICES.video} USD</b></p>
+        <a href="#doctor-options" className="btn btn-primary flex-1 !px-3">Hotel, video or clinic</a>
+      </StickyBar>
       <p className="mt-4 text-sm text-slate-600">
         Staying at a hotel or villa? <Link href="/hotel-doctor-cabo" className="font-semibold text-brand underline">How a hotel doctor visit works</Link>. Not sure which one? <a href={waHref(WA.doctor)} target="_blank" rel="noopener" className="font-semibold text-brand underline">Ask on WhatsApp</a>. <span lang="es">En español: <Link href={ES_CONSULT} hrefLang="es" className="font-semibold text-brand underline">consulta médica</Link>.</span>
       </p>
 
       <section className="mt-10 grid items-center gap-6 rounded-2xl border border-line bg-white p-6 md:grid-cols-[240px_1fr]" aria-labelledby="doctor">
         {/* Photo supplied and assigned by the owner (24 Nov 2026) */}
-        <Image src={DOCTOR.photo} alt={`${DOCTOR.name}, physician at ${DOCTOR.clinic}`} width={720} height={900} sizes="(min-width: 768px) 240px, 100vw" className="mx-auto w-full max-w-[280px] rounded-xl object-cover shadow-sm" />
+        <Image src={DOCTOR.photo} alt={`${DOCTOR.name}, physician at ${DOCTOR.clinic}`} width={720} height={900} sizes="(min-width: 768px) 240px, 280px" loading="eager" className="mx-auto aspect-square w-full max-w-[240px] rounded-xl object-cover object-top shadow-sm" />
         <div>
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Our doctor</p>
         <h2 id="doctor" className="mt-1 text-xl font-semibold">{DOCTOR.name}</h2>

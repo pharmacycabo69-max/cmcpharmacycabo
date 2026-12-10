@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { RequestBadge } from "@/components/AddToRequest";
 import { LangToggle } from "@/components/LangToggle";
 import { Logo } from "@/components/Logo";
+import { otherLang } from "@/lib/lang";
 import { MORE_SERVICES, MORE_SERVICES_ES, NAV, NAV_ES, SITE } from "@/lib/site";
 import { useT } from "@/lib/use-t";
 
@@ -14,7 +17,10 @@ import { useT } from "@/lib/use-t";
 export function Header() {
   const { es } = useT();
   const s = (en: string, sp: string) => (es ? sp : en);
-  const nav = es ? NAV_ES : NAV, more = es ? MORE_SERVICES_ES : MORE_SERVICES;
+  const path = usePathname() ?? "/";
+  // "Español" in the menu leads to this same page in Spanish, not to the Spanish home
+  const nav = es ? NAV_ES : NAV, more = es ? MORE_SERVICES_ES : MORE_SERVICES.map((g) => ({ ...g, links: g.links.map(([h, l]) => [h === "/es" ? otherLang(path) : h, l] as const) }));
+  useEffect(() => { document.querySelectorAll<HTMLDetailsElement>("header details[open]").forEach((d) => { d.open = false; }); }, [path]); // a menu left open covers the page just opened
   // Phones: the six things people come for, one tap away
   const top = es
     ? [{ href: "/es/sueros-a-domicilio", label: "Sueros a domicilio" }, { href: "/es/medico-a-domicilio", label: "Médico a domicilio" }, { href: "/shop", label: "Farmacia" }, { href: "/es/consulta-medica", label: "Video o clínica" }, { href: "/international-insurance", label: "Seguro de viaje" }, { href: "/request", label: "Mi solicitud" }]

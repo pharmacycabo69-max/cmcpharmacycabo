@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DoctorCard } from "@/components/DoctorCard";
 import { DoctorOptions } from "@/components/DoctorOptions";
+import { StickyBar } from "@/components/StickyBar";
 import { videoPaymentsEnabled } from "@/lib/booking";
 import { ES_CONSULT, ES_DOCTOR, ES_IV, languages } from "@/lib/lang";
 import { JsonLd, faqSchema, orgId } from "@/lib/seo";
@@ -49,6 +50,10 @@ export default function ConsultaMedica() {
       <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight md:text-4xl">Consulta médica en Cabo San Lucas y Los Cabos</h1>
       <p className="mb-4 mt-2 max-w-2xl text-slate-600">Ve a un médico en tu hotel, por video o en la clínica, con cita. Precios en USD, impuestos incluidos.</p>
       <DoctorOptions from={ES_CONSULT} videoPay={videoPay} es />
+      <StickyBar hideFor="#doctor-options" wa={waHref(WA_ES.doctor)} waLabel="Preguntar por WhatsApp">
+        <p className="shrink-0 text-xs leading-tight text-slate-600">Desde<b className="block text-lg leading-tight text-navy">${P.video} USD</b></p>
+        <a href="#doctor-options" className="btn btn-primary flex-1 !px-3">Hotel, video o clínica</a>
+      </StickyBar>
       <p className="mt-4 text-sm text-slate-600">¿Estás en un hotel o villa? <Link href={ES_DOCTOR} className="font-semibold text-brand underline">Cómo funciona el médico a domicilio</Link>. ¿Dudas? <a href={waHref(WA_ES.doctor)} target="_blank" rel="noopener" className="font-semibold text-brand underline">Pregunta por WhatsApp</a>.</p>
       <DoctorCard es className="mt-6 max-w-xl" />
 
