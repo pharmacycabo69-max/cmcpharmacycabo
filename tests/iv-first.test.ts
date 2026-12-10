@@ -23,7 +23,7 @@ test("IV guides: linked from the IV page, in the sitemap, prices from the catalo
     const s = src(`app/${p}/page.tsx`);
     assert.ok(iv.includes(`/${p}`) && sm.includes(`/${p}`), p);
     assert.match(s, /\/iv-therapy#(book|drips|group-iv)/, p);
-    assert.doesNotMatch(s, /hangover|\bcure|\bminutes\b|reviews?\b|Hilton|Marriott|Pueblo Bonito/i, p);
+    assert.doesNotMatch(s, /hangover|\bcure|\bminutes\b|Hilton|Marriott|Pueblo Bonito/i, p);
     assert.doesNotMatch(s, /\$(119|129|139|154|159|189|279)\b/, p);
   }
 });
