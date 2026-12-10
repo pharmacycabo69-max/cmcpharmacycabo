@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToRequest } from "@/components/AddToRequest";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { CareLinks } from "@/components/CareLinks";
 import { NoPhoto, ProductCard } from "@/components/ProductCard";
-import { categoryBySlug, getProduct, hasPrice, isControlled, isRx, money, products } from "@/lib/products";
+import { HOUSEHOLD_PEST, categoryBySlug, getProduct, hasPrice, isControlled, isRx, money, products } from "@/lib/products";
+import { cleanCopy } from "@/lib/product-copy";
 import { JsonLd, orgId } from "@/lib/seo";
 import { SITE, abs } from "@/lib/site";
 
@@ -51,10 +53,14 @@ export default async function Product({ params }: Props) {
     rx ? `Hi, I have a prescription for: ${item}. I'll send a photo of it here.`
     : `Hi, ${hasPrice(p) ? "I'd like to order" : "I'd like the price and availability of"}: ${item}`,
   );
-  const same = cat ? products.filter((x) => x.cats.includes(cat.id) && x.id !== p.id && x.img).slice(0, 8) : [];
+  // Photos first; a category without photos still shows its products instead of leaving the page as a dead end
+  const inCat = cat ? products.filter((x) => x.cats.includes(cat.id) && x.id !== p.id) : [];
+  const rank = (x: (typeof inCat)[number]) => (x.img ? 0 : 1) + (HOUSEHOLD_PEST.test(x.name) ? 2 : 0);
+  const same = inCat.sort((a, b) => rank(a) - rank(b)).slice(0, 8);
+  const description = cleanCopy(p.description);
   const ld = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.sku ?? undefined, mpn: p.sku ?? undefined,
-    description: text(p.short || p.description).slice(0, 300) || p.name,
+    description: text(cleanCopy(p.short) || description).slice(0, 300) || p.name,
     image: p.images.map((i) => i.src), category: cat?.name,
     brand: p.brands[0] ? { "@type": "Brand", name: p.brands[0] } : undefined,
     offers: !hasPrice(p) ? undefined : {
@@ -64,23 +70,34 @@ export default async function Product({ params }: Props) {
   };
   const crumbs = [{ name: "Pharmacy", href: "/shop" }, ...(cat && categoryBySlug(cat.slug) ? [{ name: cat.name, href: `/product-category/${cat.slug}` }] : []), { name: p.name, href: `/product/${p.slug}` }];
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 md:py-10">
       {/* Product rich results require an offer; "ask for price" items only get breadcrumbs */}
       {hasPrice(p) && <JsonLd data={ld} />}
       <Breadcrumbs items={crumbs} />
-      <div className="mt-6 grid gap-10 md:grid-cols-2">
-        <div className="space-y-3">
-          {p.images.length === 0 && <div className="rounded-xl border border-line p-4"><NoPhoto className="aspect-square w-full" /></div>}
-          {p.images.slice(0, 3).map((i, n) => (
-            <div key={i.src} className="flex justify-center rounded-xl border border-line bg-white p-4">
+      <div className="mt-4 grid gap-5 md:mt-6 md:grid-cols-2 md:gap-10">
+        {/* Phones: the photo stays small (none when there is no photo) so the price and "Add" show without scrolling */}
+        <div className={p.images.length === 0 ? "hidden md:block" : "space-y-3"}>
+          {p.images.length === 0 && <div className="rounded-xl border border-line p-4"><NoPhoto className="aspect-[4/3] w-full" /></div>}
+          {p.images.slice(0, 1).map((i) => (
+            <div key={i.src} className="flex justify-center rounded-xl border border-line bg-white p-3 md:p-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={n === 0 ? i.src : i.thumb} alt={i.alt || p.name} width={600} height={600} loading={n === 0 ? "eager" : "lazy"} fetchPriority={n === 0 ? "high" : "auto"} className="max-h-[460px] w-auto object-contain" />
+              <img src={i.src} alt={i.alt || p.name} width={600} height={600} loading="eager" fetchPriority="high" className="h-60 w-auto object-contain md:h-auto md:max-h-[460px]" />
             </div>
           ))}
+          {p.images.length > 1 && (
+            <div className="hidden grid-cols-2 gap-3 md:grid">
+              {p.images.slice(1, 3).map((i) => (
+                <div key={i.src} className="flex justify-center rounded-xl border border-line bg-white p-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={i.thumb} alt={i.alt || p.name} width={300} height={300} loading="lazy" className="max-h-44 w-auto object-contain" />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         <div>
           <h1 className="font-display text-2xl font-bold leading-snug tracking-tight text-navy md:text-3xl">{p.name}</h1>
-          <p className="mt-4 flex items-baseline gap-3">
+          <p className="mt-3 flex items-baseline gap-3">
             <span className="text-3xl font-semibold">{hasPrice(p) ? money(p.price) : <span className="text-2xl text-brand">Ask for price</span>}</span>
             {hasPrice(p) && p.onSale && <span className="text-slate-400 line-through">{money(p.regular)}</span>}
           </p>
@@ -121,9 +138,10 @@ export default async function Product({ params }: Props) {
               {p.attributes.map((a) => <div key={a.name} className="flex gap-2"><dt className="text-slate-500">{a.name}:</dt><dd>{a.terms.join(", ")}</dd></div>)}
             </dl>
           )}
-          <div className="prose-cmc mt-8" dangerouslySetInnerHTML={{ __html: p.description }} />
+          {description && <div className="prose-cmc mt-8 !text-base" dangerouslySetInnerHTML={{ __html: description }} />}
         </div>
       </div>
+      <CareLinks />
       {same.length > 0 && (
         <section className="mt-16" aria-labelledby="rel">
           <h2 id="rel" className="text-xl font-semibold">More in <Link className="text-brand" href={`/product-category/${cat.slug}`}>{cat.name}</Link></h2>

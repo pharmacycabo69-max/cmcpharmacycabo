@@ -41,7 +41,7 @@ export function IvMenu({ drips }: { drips: IvDrip[] }) {
 
   return (
     <div>
-      <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-end">
+      <div className="mt-8 hidden gap-4 sm:flex sm:items-end">
         <label className="flex-1 text-sm font-semibold">
           Search drips
           <input
@@ -89,22 +89,27 @@ export function IvMenu({ drips }: { drips: IvDrip[] }) {
       {shown.length === 0 ? (
         <p className="mt-8 text-slate-600">No drips match your search. Ask us on WhatsApp and we will help you choose.</p>
       ) : (
-        <ul className="mt-8 grid gap-6 md:grid-cols-2">
-          {shown.map((d, i) => (
-            <li key={d.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white">
-              <Image src={d.image} alt={d.alt} width={768} height={768} loading={i < 2 ? "eager" : "lazy"} sizes="(min-width: 768px) 480px, 100vw" className="aspect-[16/10] w-full object-cover" />
-              <p className="px-6 pt-2 text-[11px] uppercase tracking-wide text-slate-400">Illustration</p>
-              <div className="flex flex-1 flex-col p-6">
-                <p className="text-xs font-semibold uppercase tracking-wide text-brand">{d.category}</p>
-                <div className="mt-1 flex items-baseline justify-between gap-3">
-                  <h3 className="text-xl font-bold">{d.name}</h3>
-                  <p className="whitespace-nowrap font-semibold">{d.from && <span className="mr-1 text-xs font-normal text-slate-500">From</span>}${d.priceUsd}</p>
+        <>
+        {/* The same for every drip, so it is said once */}
+        <ul className="mt-6 grid gap-x-6 gap-y-1.5 text-sm text-slate-700 sm:grid-cols-2 lg:flex lg:flex-wrap">
+          {shown[0].benefits.map((b) => <li key={b} className="flex gap-2"><span aria-hidden className="font-bold text-brand">✓</span>{b}</li>)}
+        </ul>
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+          {shown.map((d) => (
+            <li key={d.id} className="relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:shadow-lg hover:shadow-navy/10">
+              <Image src={d.image} alt={d.alt} width={768} height={768} loading="lazy" sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 112px" className="absolute left-4 top-4 h-20 w-20 rounded-xl object-cover sm:static sm:aspect-[16/10] sm:h-auto sm:w-full sm:rounded-none" />
+              <div className="flex flex-1 flex-col p-4 sm:p-5">
+                <div className="min-h-20 pl-24 sm:min-h-0 sm:pl-0">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-brand">{d.category}</p>
+                  <div className="mt-0.5 flex items-baseline justify-between gap-3">
+                    <h3 className="text-lg font-bold leading-snug text-navy">{d.name}</h3>
+                    <p className="whitespace-nowrap text-lg font-bold text-navy">{d.from && <span className="mr-1 text-xs font-normal text-slate-500">From</span>}${d.priceUsd}</p>
+                  </div>
+                  <p className="mt-1 text-sm leading-snug text-slate-600">{d.tagline}</p>
                 </div>
-                <p className="mt-1 text-sm text-slate-600">{d.tagline}</p>
-                <p className="mt-3 text-sm"><strong>Includes:</strong> {d.includes}</p>
-                <ul className="mt-3 space-y-1 text-sm text-slate-600">{d.benefits.map((b) => <li key={b}>✓ {b}</li>)}</ul>
-                <div className="mt-5 flex flex-wrap items-center gap-4">
-                  <BookDripButton id={d.id} className="btn btn-primary" />
+                <p className="mb-4 mt-3 text-sm text-slate-700"><strong>Includes:</strong> {d.includes}</p>
+                <div className="mt-auto flex items-center gap-4">
+                  <BookDripButton id={d.id} className="btn btn-primary flex-1 sm:flex-none" />
                   <label className="flex items-center gap-2 text-sm">
                     <input type="checkbox" checked={picked.includes(d.id)} onChange={() => toggle(d.id)} />
                     Compare
@@ -114,6 +119,8 @@ export function IvMenu({ drips }: { drips: IvDrip[] }) {
             </li>
           ))}
         </ul>
+        <p className="mt-4 text-xs text-slate-500">Drip images are illustrations.</p>
+        </>
       )}
     </div>
   );

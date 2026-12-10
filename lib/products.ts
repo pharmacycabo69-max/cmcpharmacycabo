@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import indexJson from "@/data/products/index.json";
 import catsJson from "@/data/products/categories.slim.json";
+import { tidyName } from "@/lib/product-copy";
 import { fold, matches, queryTerms } from "@/lib/search-terms";
 
 const folded = new Map<number, string>();
@@ -48,7 +49,7 @@ const visible = (p: ProductSummary) => !!p.img || p.price > 0;
 export const products = (indexJson as ProductSummary[])
   .map((p) => (PLACEHOLDER_PHOTOS.has(p.id) ? { ...p, img: null } : p))
   .filter(visible)
-  .map((p) => ({ ...p, slug: cleanSlug(p.slug), name: decode(p.name) }));
+  .map((p) => ({ ...p, slug: cleanSlug(p.slug), name: tidyName(decode(p.name)) }));
 
 // Category counts are recomputed from the visible products (each category counts its descendants too)
 const rawCats = (catsJson as Category[]).map((c) => ({ ...c, name: decode(c.name) }));
@@ -77,7 +78,7 @@ export function getProduct(slug: string): Product | null {
     ...p,
     cats: s.cats, // detail files only carry `categories`; the listing has the ids
     slug: s.slug, // cleaned slug (see cleanSlug)
-    name: decode(p.name),
+    name: s.name, // decoded and tidied, same as in the listings
     images: PLACEHOLDER_PHOTOS.has(s.id) ? [] : p.images.map((i) => ({ ...i, alt: decode(i.alt ?? "") })),
     categories: p.categories.map((c) => ({ ...c, name: decode(c.name) })),
   };
@@ -111,7 +112,7 @@ export function categoryIds(id: number): Set<number> {
 const TRAVEL_SLUGS = ["sun-care", "hydration-electrolytes", "digestive-gi-care", "pain-fever-relief", "allergy-otc", "wound-care-first-aid", "cold-flu", "heartburn-acid-relief", "insect-repellents"];
 let travelSets: Set<number>[] | null = null;
 /** Household pest products filed under "insect repellents" by the supplier are not traveler essentials. */
-const HOUSEHOLD_PEST = /\b(ratones|ratas?|rat[oó]n|mouse|mice|rodent\w*|trampas?|cucarachas?|roach\w*)\b/i;
+export const HOUSEHOLD_PEST = /\b(ratones|ratas?|rat[oó]n|mouse|mice|rodent\w*|trampas?|cucarachas?|roach\w*)\b/i;
 /** Position of the product's first traveler category (0 = sun care) or the list length when it has none. */
 const travelRank = (p: ProductSummary) => {
   if (HOUSEHOLD_PEST.test(p.name)) return TRAVEL_SLUGS.length;
@@ -129,7 +130,8 @@ export function search({ q, cat, page = 1, sort }: { q?: string; cat?: number; p
   // Default order: complete listings first (photo + price), then photo only, then price only (stable within each group).
   // On the main shop page, what travelers need most (sun care, stomach, pain, allergy…) comes first.
   else if (!cat && !q) list = [...list].sort((a, b) => listingRank(a) - listingRank(b) || travelRank(a) - travelRank(b));
-  else list = [...list].sort((a, b) => listingRank(a) - listingRank(b));
+  // Mouse traps and the like, filed under "insect repellents", come after what a traveler looks for
+  else list = [...list].sort((a, b) => Number(HOUSEHOLD_PEST.test(a.name)) - Number(HOUSEHOLD_PEST.test(b.name)) || listingRank(a) - listingRank(b));
   const total = list.length;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const cur = Math.min(Math.max(1, page), pages);

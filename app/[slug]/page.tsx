@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ConciergeForm } from "@/components/ConciergeForm";
+import { GuideProducts } from "@/components/GuideProducts";
 import { AreaStrip } from "@/components/AreaStrip";
 import { ServiceLinks } from "@/components/ServiceLinks";
 import { StayLink } from "@/components/StayLink";
@@ -11,6 +12,7 @@ import { PostCover } from "@/components/PostCover";
 import { InsuranceNotice } from "@/components/InsuranceNotice";
 import { Prose } from "@/components/Prose";
 import { allPages, deliveryAreas, getPage, hotelName, related } from "@/lib/content";
+import { guideProducts } from "@/lib/guide-products";
 import { JsonLd, articleSchema } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
@@ -120,13 +122,14 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const more = related(slug);
   const crumbs = isPost ? [{ name: "Blog", href: "/blog" }, { name: page.title, href: `/${slug}` }] : [{ name: page.title, href: `/${slug}` }];
   const minutes = Math.max(1, Math.round(page.html.replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length / 220));
-  const shop = isPost ? SHOP_LINKS.find(([re]) => re.test(slug)) : undefined;
+  const withProducts = isPost && !isArea(slug) && !!guideProducts(slug);
+  const shop = isPost && !withProducts ? SHOP_LINKS.find(([re]) => re.test(slug)) : undefined;
   return (
     <>
     {isArea(slug) && <AreaStrip name={hotelName(page.title)} slug={slug} />}
     {isPost && (
       <div className="mx-auto max-w-3xl px-4 pt-8">
-        <div className="aspect-[21/9] overflow-hidden rounded-3xl bg-slate-100">
+        <div className="aspect-[3/1] overflow-hidden rounded-3xl bg-slate-100 md:aspect-[21/9]">
           {page.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={page.image} alt="" width={1200} height={514} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
@@ -145,6 +148,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       )}
       <div className="mt-8"><Prose html={page.html} /></div>
 
+      {withProducts && <GuideProducts slug={slug} />}
       {shop && (
         <Link href={`/product-category/${shop[1]}`} className="group mt-10 flex items-center justify-between gap-4 rounded-2xl border border-line bg-white p-5 transition hover:border-brand hover:shadow-md">
           <span><span className="block text-xs font-bold uppercase tracking-[0.16em] text-brand">Shop</span><span className="mt-1 block font-semibold">{shop[2]} delivered to your hotel</span><span className="mt-0.5 block text-sm text-slate-600">See products and prices in USD.</span></span>
