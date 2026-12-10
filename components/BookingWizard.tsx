@@ -128,7 +128,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
                 <Section title="People">
                   <PeoplePicker people={people} onChange={setPeople} />
                   {people === 2 && <p className="mt-2 text-xs text-slate-500">Same drip for both. For different drips, make one booking per person.</p>}
-                  {group && <div className="mt-3"><GroupQuote people={people} /></div>}
+                  {group && <div className="mt-3"><GroupQuote people={people} quoted={svc.priceUsd !== Math.min(...IV_DRIPS.map((x) => x.priceUsd))} /></div>}
                 </Section>
               </>
             )}

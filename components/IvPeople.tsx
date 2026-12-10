@@ -29,8 +29,9 @@ export function PeoplePicker({ people, onChange }: { people: number; onChange: (
   );
 }
 
-/** Group price: per person, total and what is paid today. */
-export function GroupQuote({ people }: { people: number }) {
+/** Group price: per person, total and what is paid today. `quoted`: the group rate of this drip is not set, so we quote it. */
+export function GroupQuote({ people, quoted = false }: { people: number; quoted?: boolean }) {
+  if (quoted) return <p className="rounded-xl bg-surface p-4 text-sm text-slate-700" aria-live="polite">We quote this drip for groups. Pay <b>$0</b> today: ask us on WhatsApp and we confirm the total, nurses, time and access before you pay.</p>;
   return (
     <div className="rounded-xl bg-surface p-4 text-sm" aria-live="polite">
       <dl className="space-y-1">

@@ -82,12 +82,12 @@ export default function Home() {
             </p>
             <h1 className="mt-5 font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-tight text-navy sm:text-6xl">Pharmacy delivery to your hotel in Cabo San Lucas</h1>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">Medical care and pharmacy delivery in Los Cabos. English-speaking pharmacists and doctors, to your hotel, villa or home.</p>
-            <HeroSearch />
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <Link href="/iv-therapy#book" className="btn btn-navy !py-3.5">Book mobile IV therapy</Link>
-              <Link href="/hotel-doctor-cabo" className="btn btn-navy !py-3.5">Book a hotel doctor</Link>
-              <Link href="/request" className="btn btn-primary !py-3.5 sm:col-span-2">Request pharmacy delivery</Link>
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
+              <Link href="/iv-therapy#book" className="btn btn-navy !px-3 !py-3.5 text-center">Book mobile IV therapy</Link>
+              <Link href="/hotel-doctor-cabo" className="btn btn-navy !px-3 !py-3.5 text-center">Book a hotel doctor</Link>
+              <Link href="/request" className="btn btn-primary col-span-2 !py-3.5">Request pharmacy delivery</Link>
             </div>
+            <HeroSearch />
             <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
               <li className="flex items-center gap-1.5"><IconShield className="h-4 w-4 text-brand" />Part of {SITE.parent} · {LOCATIONS.length} pharmacies</li>
               <li className="flex items-center gap-1.5"><IconGlobe className="h-4 w-4 text-brand" />English &amp; Spanish</li>

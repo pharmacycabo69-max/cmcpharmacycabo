@@ -51,7 +51,7 @@ export default function DeliveryAreas() {
   return (
     <>
       <JsonLd data={[list, faqSchema(FAQ)]} />
-      <PageBanner />
+      <div className="hidden md:block"><PageBanner /></div>
       <div className="mx-auto max-w-5xl px-4 py-10">
         <Breadcrumbs items={[{ name: "Delivery areas", href: "/delivery-areas" }]} />
         <h1 className="mt-5 text-3xl font-bold tracking-tight md:text-5xl">Pharmacy delivery to hotels in Cabo San Lucas and San José del Cabo</h1>
