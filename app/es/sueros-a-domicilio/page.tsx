@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookDripButton } from "@/components/BookDripButton";
 import { BookingError } from "@/components/BookingError";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { IvStart } from "@/components/IvStart";
-import { IV_DRIPS, IV_GROUP, getDrip, ivPrice } from "@/lib/ivtherapy";
+import { IvMenu } from "@/components/IvMenu";
+import { IV_DRIPS_ES, IV_GROUP, getDrip, ivPrice } from "@/lib/ivtherapy";
 import { ES_DOCTOR, ES_IV, languages } from "@/lib/lang";
 import { JsonLd, faqSchema, orgId } from "@/lib/seo";
 import { abs } from "@/lib/site";
@@ -18,25 +17,14 @@ export const metadata: Metadata = {
   title: { absolute: `Sueros a domicilio en Cabo San Lucas y San José | $${price} USD` },
   description: `Sueros a domicilio en tu hotel, villa o casa en Cabo San Lucas, San José del Cabo y el Corredor. Desde $${price} USD por persona, impuestos incluidos, con valoración médica.`,
   alternates: { canonical: ES_IV, languages: languages(ES_IV) },
-  openGraph: { url: ES_IV, locale: "es_MX", images: [std.image] },
+  openGraph: { url: ES_IV, locale: "es_MX" },
 };
 
-/** Short descriptions only: what is in it, never a result. */
-const ABOUT: Record<string, string> = {
-  "hydration-boost": "Suero de hidratación: líquidos y electrolitos para los días de calor en Los Cabos.",
-  "hangover-recovery": "Líquidos y vitaminas después de una noche larga; medicamento solo si nuestro equipo médico lo indica.",
-  "myers-cocktail-classic": "Mezcla de vitaminas y minerales (cóctel Myers).",
-  "beauty-glow": "Glutatión, vitamina C y biotina.",
-  "nad-performance": "Infusión de NAD+ con hidratación.",
-  "b-complex-energy": "Vitaminas del complejo B, aminoácidos y magnesio.",
-  "athletic-performance": "Vitaminas y minerales para después de días activos.",
-  "jet-lag-recovery": "Líquidos y vitaminas B después de un vuelo largo.",
-  "detox-and-reset": "Glutatión, vitamina C y N-acetilcisteína.",
-};
 const FACTS: [string, string][] = [
+  ["Primero", "Valoración médica por teléfono o en persona, antes de cualquier suero"],
   ["Precio", `Suero estándar $${price} · Total Wellness IV $${ivPrice(tw, "mobile")} · NAD+ $${ivPrice(nad, "mobile")} USD en tu hotel, villa o casa`],
   ["Clínica", `Estándar $${ivPrice(std, "clinic")} · Total Wellness IV $${ivPrice(tw, "clinic")} · NAD+ $${ivPrice(nad, "clinic")} USD en Cabo San Lucas`],
-  ["Grupos", `${IV_GROUP.min} personas o más: $${IV_GROUP.perPerson} USD por persona, por WhatsApp`],
+  ["Grupos", `${IV_GROUP.min} personas o más: suero estándar $${IV_GROUP.perPerson} USD por persona, por WhatsApp`],
   ["Dónde", "Cabo San Lucas · San José del Cabo · Corredor Turístico"],
   ["Cuándo", "Con cita, inicio de 9 am a 9 pm (hora de Los Cabos). Reservas en línea a cualquier hora"],
 ];
@@ -53,6 +41,8 @@ const AREAS = [
 ];
 const FAQ = [
   { q: "¿Cuánto cuestan los sueros a domicilio en Los Cabos?", a: `En tu hotel, villa o casa: suero estándar $${price} USD por persona, Total Wellness IV $${ivPrice(tw, "mobile")} y NAD+ $${ivPrice(nad, "mobile")}, con impuestos incluidos. Grupos de ${IV_GROUP.min} o más: $${IV_GROUP.perPerson} USD por persona en sueros estándar.` },
+  { q: "¿Cada persona del grupo puede elegir un suero distinto?", a: `Sí. Dos personas pueden elegir sueros distintos en la misma reserva en línea. Para grupos de ${IV_GROUP.min} o más, marca en el catálogo cuántos quieren de cada suero y envíalo por WhatsApp: confirmamos el total antes de que paguen.` },
+  { q: "¿Qué pasa si mi hotel no deja entrar a enfermería?", a: "Avísanos en cuanto lo sepas. Cada propiedad pone sus reglas; también puedes recibir tu suero en clínica, en Cabo San Lucas. Si no podemos atenderte, te reembolsamos el 100%." },
   { q: "¿Necesito valoración médica?", a: "Sí. Antes de tu primer suero nuestro equipo médico revisa tus antecedentes y descarta contraindicaciones, por teléfono o en persona. Si el suero no es adecuado para ti, no se aplica." },
   { q: "¿Van a hoteles y a casas en San José del Cabo?", a: "Sí, a hoteles, villas y casas en San José del Cabo, al mismo precio que en Cabo San Lucas. No tenemos clínica en San José: los sueros en clínica son en Cabo San Lucas." },
   { q: "¿Quién no debe ponerse un suero?", a: "Algunas condiciones requieren precaución o supervisión médica: embarazo y lactancia, enfermedad renal o cardiaca avanzada, alergia a algún componente, hemocromatosis y deficiencia de G6PD. Lo revisamos en la valoración." },
@@ -75,46 +65,40 @@ export default function SuerosADomicilio() {
       ]} />
 
       <section className="bg-surface">
-        <div className="mx-auto grid max-w-[76rem] gap-8 px-4 pb-12 pt-6 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:py-16">
-          <div>
+        <div className="mx-auto max-w-[76rem] px-4 pb-8 pt-6 lg:py-16">
+          <div className="lg:max-w-[42rem]">
             <Breadcrumbs home={{ name: "Inicio", href: "/es" }} items={[{ name: "Sueros a domicilio", href: ES_IV }]} />
             <h1 className="mt-4 text-3xl font-bold leading-[1.1] tracking-tight md:text-5xl">Sueros a domicilio en Los Cabos, en tu hotel, villa o casa</h1>
             <p className="mt-3 max-w-2xl text-slate-600 md:text-lg">Enfermería con licencia va a donde estás en <strong>Cabo San Lucas, San José del Cabo y el Corredor Turístico</strong>.</p>
-            <p className="mt-3"><span className="text-3xl font-extrabold text-brand">${price}</span> <span className="text-sm text-slate-600">USD por persona · suero estándar, impuestos incluidos</span></p>
+            <p className="mt-3"><span className="text-sm text-slate-600">Desde</span> <span className="text-3xl font-extrabold text-brand">${price}</span> <span className="text-sm text-slate-600">USD por persona en tu hotel, villa o casa, impuestos incluidos</span></p>
             <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:gap-3">
-              <a href="#book" className="btn btn-primary !px-6 !py-3.5">Reservar suero a domicilio</a>
-              <a href={wa} target="_blank" rel="noopener" className="btn btn-outline !py-3.5">Preguntar por WhatsApp</a>
+              <a href="#drips" className="btn btn-primary justify-center !px-6 !py-3.5">Elige tu suero</a>
+              <a href={wa} target="_blank" rel="noopener" className="btn btn-outline justify-center">Preguntar por WhatsApp</a>
             </div>
-            <p className="mt-3 max-w-xl text-sm text-slate-600"><strong>Primero, valoración médica.</strong> Pagas al reservar; después confirmamos enfermería, hora y acceso por WhatsApp.</p>
-            <dl className="mt-5 grid gap-2 text-sm">
-              {FACTS.map(([t, d]) => <div key={t} className="flex gap-2 rounded-lg bg-white px-3 py-2 shadow-sm"><dt className="w-16 shrink-0 font-semibold text-brand">{t}</dt><dd className="text-slate-700">{d}</dd></div>)}
-            </dl>
+            <p className="mt-3 max-w-xl text-sm text-slate-600"><strong>Primero, valoración médica.</strong> Eliges suero y hora y pagas con tarjeta; después confirmamos enfermería y acceso contigo.</p>
           </div>
-          <div><IvStart price={price} /></div>
         </div>
       </section>
 
-      <section id="drips" className="section scroll-mt-20" aria-labelledby="menu">
-        <BookingError />
-        <h2 id="menu" className="h2">Menú de sueros y precios</h2>
-        <p className="mt-3 max-w-2xl text-slate-600">Precios a domicilio en USD, impuestos incluidos. Nuestro equipo médico confirma que el suero sea adecuado para ti antes de la sesión.</p>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {IV_DRIPS.map((d) => (
-            <li key={d.id} className="flex flex-col rounded-2xl border border-line bg-white p-5">
-              <div className="flex items-baseline justify-between gap-3"><h3 className="text-lg font-bold text-navy">{d.name}</h3><p className="whitespace-nowrap text-lg font-bold text-navy">${d.priceUsd}</p></div>
-              <p className="mb-4 mt-1 text-sm text-slate-600">{ABOUT[d.id]}</p>
-              <BookDripButton id={d.id} className="btn btn-primary mt-auto w-full justify-center" />
-            </li>
-          ))}
-        </ul>
+      <section id="drips" className="scroll-mt-16 border-t border-line bg-surface" aria-labelledby="menu">
+        <span id="book" className="block scroll-mt-16" />
+        <div className="section !pt-8">
+          <BookingError />
+          <h2 id="menu" className="h2">Elige tu suero</h2>
+          <p className="mt-2 max-w-2xl text-slate-600">Reserva un suero para elegir tu hora y pagar con tarjeta (la propina es opcional), o ve primero sus detalles.</p>
+          <IvMenu drips={IV_DRIPS_ES} />
+        </div>
       </section>
 
-      <section className="bg-surface" aria-labelledby="pasos">
+      <section aria-labelledby="pasos">
         <div className="section">
-          <h2 id="pasos" className="h2">Cómo funciona</h2>
+          <h2 id="pasos" className="h2">Suero intravenoso en tu hotel: cómo funciona</h2>
+          <dl className="mt-6 grid gap-2 text-sm">
+            {FACTS.map(([t, d]) => <div key={t} className="flex gap-2 rounded-lg border border-line bg-white px-3 py-2"><dt className="w-16 shrink-0 font-semibold text-brand">{t}</dt><dd className="text-slate-700">{d}</dd></div>)}
+          </dl>
           <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map(([t, d], i) => (
-              <li key={t} className="rounded-xl bg-white p-5 shadow-sm"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">{i + 1}</span><h3 className="mt-3 font-semibold">{t}</h3><p className="mt-1 text-sm leading-relaxed text-slate-600">{d}</p></li>
+              <li key={t} className="rounded-xl bg-surface p-5"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">{i + 1}</span><h3 className="mt-3 font-semibold">{t}</h3><p className="mt-1 text-sm leading-relaxed text-slate-600">{d}</p></li>
             ))}
           </ol>
         </div>
@@ -139,7 +123,7 @@ export default function SuerosADomicilio() {
             </details>
           ))}
         </div>
-        <div className="mt-8 flex flex-wrap justify-center gap-3"><a href="#book" className="btn btn-primary">Reservar suero a domicilio</a><a href={wa} target="_blank" rel="noopener" className="btn btn-outline">Preguntar por WhatsApp</a></div>
+        <div className="mt-8 flex flex-wrap justify-center gap-3"><a href="#drips" className="btn btn-primary">Elige tu suero</a><a href={wa} target="_blank" rel="noopener" className="btn btn-outline">Preguntar por WhatsApp</a></div>
       </section>
     </div>
   );

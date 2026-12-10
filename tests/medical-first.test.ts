@@ -21,10 +21,11 @@ const guest = { date: "2026-12-20", time: "11:00", name: "Prueba", phone: "+52 6
 test("Spanish booking: every interface text has its Spanish", async () => {
   const { ES_UI } = await import("@/lib/es-ui");
   const { DOCTOR_SERVICES, PLACES, ZONES } = await import("@/lib/booking");
-  const { IV_DRIPS } = await import("@/lib/ivtherapy");
+  const { NEEDS } = await import("@/lib/ivpages");
+  const { VISIT_POLICY } = await import("@/lib/policy");
   const missing = new Set<string>();
   const need = (s: string) => { if (!(s in ES_UI)) missing.add(s); };
-  for (const f of ["DoctorWizard", "BookingWizard", "DateTimePicker", "WizardParts", "IvPeople", "IvStart", "BookDripButton", "BookDoctorButton", "BookingError"]) {
+  for (const f of ["DoctorWizard", "BookingWizard", "DateTimePicker", "WizardParts", "IvPeople", "IvMenu", "DripBuy", "BookDripButton", "BookDoctorButton", "BookingError"]) {
     const s = src(`components/${f}.tsx`);
     for (const call of s.matchAll(/\bt\(((?:[^()"]|"(?:[^"\\]|\\.)*")*)\)/g))
       for (const m of call[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)) if (!/^(home-visit|video|mobile|clinic|hotel)$/.test(m[1]) && /^[A-Za-z0-9←$¿{]/.test(m[1]) && m[1].length > 1) need(m[1]);
@@ -36,7 +37,8 @@ test("Spanish booking: every interface text has its Spanish", async () => {
   for (const k of src("components/BookingError.tsx").matchAll(/^ {2}\w+: "(.+)",$/gm)) need(k[1]);
   for (const x of [...ZONES, ...PLACES]) need(x.label);
   for (const x of Object.values(DOCTOR_SERVICES)) need(x.short);
-  for (const x of IV_DRIPS) need(x.category);
+  for (const x of NEEDS) need(x.label);
+  need(VISIT_POLICY);
   need("Please tell us the hotel and room number."); need("Please tell us the address.");
   assert.deepEqual([...missing], []);
 });
@@ -44,7 +46,8 @@ test("Spanish booking: every interface text has its Spanish", async () => {
 test("English/Spanish pairs: pages exist, point at each other and are in the sitemap", async () => {
   const { PAIRS, languages, otherLang } = await import("@/lib/lang");
   for (const [en, es] of PAIRS) {
-    assert.ok(existsSync(new URL(`../app${es}/page.tsx`, import.meta.url)), es);
+    const file = es.startsWith("/es/sueros-a-domicilio/") ? "/es/sueros-a-domicilio/[drip]" : es; // one template for every drip page
+    assert.ok(existsSync(new URL(`../app${file}/page.tsx`, import.meta.url)), es);
     assert.deepEqual(languages(en), { en, es, "x-default": en });
     assert.deepEqual(languages(es), languages(en));
     assert.equal(otherLang(en), es);
@@ -52,12 +55,12 @@ test("English/Spanish pairs: pages exist, point at each other and are in the sit
   }
   assert.equal(otherLang("/shop"), "/es");
   const sm = src("app/sitemap.ts");
-  assert.ok(sm.includes("u(ES_DOCTOR)") && sm.includes("u(ES_IV)"));
+  assert.ok(sm.includes("u(ES_DOCTOR)") && sm.includes("u(ES_IV)") && sm.includes("u(ES_CONSULT)") && sm.includes("dripHref(p.id, true)"));
   for (const f of ["app/hotel-doctor-cabo", "app/iv-therapy"]) assert.match(src(`${f}/page.tsx`), /languages: languages\("/, f);
 });
 
 test("medical pages: no arrival times, cures, guarantees, 24/7 service or hotel affiliation", () => {
-  for (const f of ["app/es/medico-a-domicilio", "app/es/sueros-a-domicilio", "app/hotel-doctor-cabo", "app/iv-therapy"]) {
+  for (const f of ["app/es/medico-a-domicilio", "app/es/sueros-a-domicilio", "app/es/consulta-medica", "app/hotel-doctor-cabo", "app/doctor-consultation", "app/iv-therapy"]) {
     const s = src(`${f}/page.tsx`);
     assert.doesNotMatch(s, /\b\d+\s*(?:minutos|minutes|min\b)|24\/7|garantiza|guarantee|\bcura\b|\bcures?\b|atención inmediata|immediate (?:visit|service)|hotel(?:es)? (?:aliad|asociad)|partner hotel|★/i, f);
     assert.match(s, /911/, f);
@@ -112,7 +115,7 @@ test("Spanish IV booking: $189 Total Wellness IV, back to the Spanish page if it
   await POST(post("/api/iv-therapy/checkout", { ...guest, drip: "myers-cocktail-classic", mod: "mobile", tip: "0", people: "1", nonce: "medical-first-nonce-02" }));
   const s = sessions[0] as { line_items: { price_data: { unit_amount: number } }[]; cancel_url: string };
   assert.equal(s.line_items[0].price_data.unit_amount, 18900);
-  assert.match(s.cancel_url, /\/es\/sueros-a-domicilio\?cancelled=1#book-myers-cocktail-classic$/);
+  assert.match(s.cancel_url, /\/es\/sueros-a-domicilio\?cancelled=1#resume$/);
   const bad = await POST(post("/api/iv-therapy/checkout", { ...guest, loc: "", drip: "hydration-boost", mod: "mobile", nonce: "medical-first-nonce-03" }));
   assert.match(String(bad.headers.get("location")), /\/es\/sueros-a-domicilio\?error=invalid#book-hydration-boost$/);
 });

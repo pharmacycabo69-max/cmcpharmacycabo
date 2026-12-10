@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { IconChat } from "@/components/Icons";
-import { ES_DOCTOR, ES_IV, langOf } from "@/lib/lang";
+import { ES_CONSULT, ES_IV, langOf } from "@/lib/lang";
 import { SITE } from "@/lib/site";
 import { waHref, waTextFor } from "@/lib/whatsapp";
 
@@ -23,7 +23,7 @@ export function WhatsAppFab() {
     <>
       <nav aria-label={es ? "Acciones rápidas" : "Quick actions"} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 py-2">
-          <Link href={es ? `${ES_IV}#book` : "/iv-therapy#book"} className="flex h-12 flex-col items-center justify-center rounded-xl text-[11px] font-semibold text-navy hover:bg-surface">
+          <Link href={es ? ES_IV : "/iv-therapy"} className="flex h-12 flex-col items-center justify-center rounded-xl text-[11px] font-semibold text-navy hover:bg-surface">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M8 3h8v8a4 4 0 0 1-8 0zM12 15v6M8 7h8M10 3V2M14 3V2" /></svg>
             {es ? "Suero IV" : "Book IV"}
           </Link>
@@ -31,7 +31,7 @@ export function WhatsAppFab() {
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l10-10a4.95 4.95 0 0 1 7 7l-10 10zM8.5 8.5l7 7" /></svg>
             {es ? "Medicinas" : "Medicine"}
           </Link>
-          <Link href={es ? ES_DOCTOR : "/doctor-consultation"} className="flex h-12 flex-col items-center justify-center rounded-xl text-[11px] font-semibold text-navy hover:bg-surface">
+          <Link href={es ? ES_CONSULT : "/doctor-consultation"} className="flex h-12 flex-col items-center justify-center rounded-xl text-[11px] font-semibold text-navy hover:bg-surface">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3v4M16 3v4M4 10h16M12 13v4M10 15h4" /></svg>
             {es ? "Médico" : "Doctor"}
           </Link>

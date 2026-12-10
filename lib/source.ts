@@ -39,7 +39,7 @@ export const ENTRY_RE = /^(?:home|pharmacy|doctor|iv|other)$/;
 export function classifyEntry(path: string): string {
   if (path === "/" || path === "/es") return "home";
   if (/iv-therapy|sueros-a-domicilio/.test(path)) return "iv";
-  if (/doctor|medico-a-domicilio/.test(path)) return "doctor";
+  if (/doctor|medico-a-domicilio|consulta-medica/.test(path)) return "doctor";
   if (/^\/(?:shop|request|product|price-list|delivery-areas|locations)(?:[/-]|$)|pharmacy|farmacia/.test(path)) return "pharmacy";
   return "other";
 }

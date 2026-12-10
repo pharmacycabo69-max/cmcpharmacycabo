@@ -1,16 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { IV, IV_DRIPS, IV_GROUP, getDrip, ivPrice, type IvModality } from "@/lib/ivtherapy";
+import { IV, IV_DRIPS, IV_GROUP, getDrip, groupQuoted, ivPrice, type IvModality } from "@/lib/ivtherapy";
 import { PLACES, ZONES, placeLabel, zoneLabel } from "@/lib/booking";
 import { dlabel, money, newNonce, tlabel } from "@/lib/cabotime";
 import { GroupQuote, PeoplePicker } from "@/components/IvPeople";
 import { loadDraft, returnNotice, saveDraft } from "@/lib/draft";
 import { groupWaHref } from "@/lib/ivgroup";
-import { IV_DRAFT as KEY, readIvStart } from "@/lib/ivstart";
+import { IV_DRAFT as KEY, IV_RETURN, readIvStart } from "@/lib/ivstart";
 import { visitEntry, visitSource } from "@/lib/source";
 import { readStay } from "@/lib/stay";
-import { ES_IV } from "@/lib/lang";
 import { track } from "@/lib/track";
 import { waHref as waLink } from "@/lib/whatsapp";
 import { useT } from "@/lib/use-t";
@@ -20,7 +19,7 @@ import { Choice, ERRORS, Rows, Section, StickyActions, WizardHeader, field, ghos
 const TIPS = [0, 10, 15, 20];
 
 type Form = { name: string; phone: string; email: string; loc: string; notes: string };
-type Draft = { k: string; mod: IvModality | ""; zone: string; place: string; date: string; time: string; f: Form; tip: number; custom: boolean; customUsd: string; step: number; nonce: string; people?: number };
+type Draft = { k: string; mod: IvModality | ""; zone: string; place: string; date: string; time: string; f: Form; tip: number; custom: boolean; customUsd: string; step: number; nonce: string; people?: number; k2?: string };
 const EMPTY: Form = { name: "", phone: "", email: "", loc: "", notes: "" };
 
 /**
@@ -33,16 +32,18 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const [init] = useState(() => {
     const d = loadDraft<Draft>(KEY);
     const r = returnNotice();
-    const same = !!d && (!drip || d.k === drip); // opened without a drip: continue the booking in progress
+    const same = !!d && (!drip || d.k === drip || !!r.kind); // opened without a drip, or back from the payment: continue the booking in progress
     const grp = d?.mod === "mobile" && (d.people ?? 1) >= IV_GROUP.min; // groups are not paid online: never past step 1
-    return { d: d ? { ...d, k: getDrip(drip) ? drip : d.k, step: same && !grp ? d.step : 1 } : null, r, back: same && !grp && !!r.kind };
+    return { d: d ? { ...d, k: getDrip(drip) && !same ? drip : d.k, step: same && !grp ? d.step : 1 } : null, r, back: same && !grp && !!r.kind };
   });
   const d = init.d;
-  const [start] = useState(readIvStart); // area, place and people chosen at the top of /iv-therapy
+  const [start] = useState(readIvStart); // place, people and area chosen on the IV page
   const [k, setK] = useState(d?.k ?? (getDrip(drip) ? drip : ""));
   const [step, setStep] = useState(!getDrip(k) ? 0 : init.back ? 4 : Math.min(d?.step ?? 1, 4));
-  const [mod, setMod] = useState<IvModality | "">(d?.mod || (start ? "mobile" : ""));
+  const [mod, setMod] = useState<IvModality | "">(d?.mod || start?.mod || "mobile");
   const [people, setPeople] = useState(d?.people ?? start?.people ?? 1);
+  const [k2, setK2] = useState(d?.k2 ?? ""); // second person's drip, when different
+  const [opened] = useState(() => ({ from: location.pathname, open: location.hash.slice(1) })); // where the server sends the client back
   const [stay] = useState(readStay); // hotel chosen on a hotel page: area, place and address come pre-filled
   const [zone, setZone] = useState(d?.zone || start?.zone || stay?.zone || "");
   const [place, setPlace] = useState(d?.place || start?.place || (stay?.slug ? "hotel" : ""));
@@ -53,12 +54,13 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const [custom, setCustom] = useState(d?.custom ?? false);
   const [customUsd, setCustomUsd] = useState(d?.customUsd ?? "");
   const [nonce] = useState(() => d?.nonce || newNonce());
+  const [ret, setRet] = useState(false); // editing from the review: the next "Continue" goes straight back to it
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const notice = init.back ? ERRORS[init.r.code] ?? ERRORS.invalid : "";
 
-  useEffect(() => { saveDraft<Draft>(KEY, { k, mod, zone, place, date, time, f, tip, custom, customUsd, step, nonce, people }); },
-    [k, mod, zone, place, date, time, f, tip, custom, customUsd, step, nonce, people]);
+  useEffect(() => { saveDraft<Draft>(KEY, { k, mod, zone, place, date, time, f, tip, custom, customUsd, step, nonce, people, k2 }); },
+    [k, k2, mod, zone, place, date, time, f, tip, custom, customUsd, step, nonce, people]);
   // the browser "back" button can show this page from cache with the button still disabled
   useEffect(() => { const on = () => { setBusy(false); document.querySelectorAll<HTMLFormElement>("form[data-busy]").forEach((x) => delete x.dataset.busy); }; window.addEventListener("pageshow", on); return () => window.removeEventListener("pageshow", on); }, []);
   useEffect(() => { const id = requestAnimationFrame(() => document.getElementById("wiz-h")?.closest("dialog")?.scrollTo({ top: 0 })); return () => cancelAnimationFrame(id); }, [step]); // each step starts at the top
@@ -67,7 +69,9 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const n = mod === "mobile" ? people : 1;
   const group = n >= IV_GROUP.min; // not paid online: confirmed on WhatsApp first
   const unit = svc && mod ? ivPrice(svc, mod) : 0;
-  const price = unit * n;
+  const svc2 = n === 2 && k2 && k2 !== k ? getDrip(k2) : undefined;
+  const price = svc2 && mod ? unit + ivPrice(svc2, mod) : unit * n;
+  const drips = svc ? (svc2 ? `${svc.name} + ${svc2.name}` : svc.name) : "";
   const tipUsd = !price || mod !== "mobile" ? 0 : custom ? Math.min(Math.max(Number(customUsd) || 0, 0), price) : Math.round(price * tip) / 100;
   const whereOk = mod === "clinic" || (mod === "mobile" && !!zone && !!place && !group);
 
@@ -79,13 +83,18 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
     return "";
   };
   const go = (s: number) => { setErr(""); setStep(s); };
-  const next = () => { if (step === 3) { const e = validate(); if (e) return setErr(e); } go(Math.min(4, step + 1)); };
+  const next = () => { if (step === 3) { const e = validate(); if (e) return setErr(e); } 
+    const to = ret ? (validate() ? 3 : 4) : Math.min(4, step + 1);
+    if (to === 4) setRet(false);
+    go(to);
+  };
+  const edit = (s: number) => () => { setRet(true); go(s); };
   const back = () => { if (step <= 1) return onClose?.(); go(step - 1); };
 
   const waText = es ? (svc
-    ? `¡Hola! Quiero reservar sueroterapia: ${svc.name}${n > 1 ? ` para ${n} personas` : ""}${mod ? ` (${mod === "clinic" ? "en clínica" : `${t(placeLabel(place)) || "a domicilio"}${zone ? `, ${t(zoneLabel(zone))}` : ""}`}, ${money(price)} USD)` : ""}${date ? ` el ${dlabel(date, true)}${time ? `, ${tlabel(time, true)}` : ""} (hora de Los Cabos)` : ""}.`
+    ? `¡Hola! Quiero reservar sueroterapia: ${drips}${n > 1 ? ` para ${n} personas` : ""}${mod ? ` (${mod === "clinic" ? "en clínica" : `${t(placeLabel(place)) || "a domicilio"}${zone ? `, ${t(zoneLabel(zone))}` : ""}`}, ${money(price)} USD)` : ""}${date ? ` el ${dlabel(date, true)}${time ? `, ${tlabel(time, true)}` : ""} (hora de Los Cabos)` : ""}.`
     : "¡Hola! Tengo una pregunta sobre sueroterapia.") : svc
-    ? `Hi! I would like to book IV therapy: ${svc.name}${n > 1 ? ` for ${n} people` : ""}${mod ? ` (${mod === "clinic" ? "in clinic" : `at my ${placeLabel(place).toLowerCase() || "location"}${zone ? `, ${zoneLabel(zone)}` : ""}`}, ${money(price)})` : ""}${date ? ` on ${dlabel(date)}${time ? `, ${tlabel(time)}` : ""} (Cabo time)` : ""}.`
+    ? `Hi! I would like to book IV therapy: ${drips}${n > 1 ? ` for ${n} people` : ""}${mod ? ` (${mod === "clinic" ? "in clinic" : `at my ${placeLabel(place).toLowerCase() || "location"}${zone ? `, ${zoneLabel(zone)}` : ""}`}, ${money(price)})` : ""}${date ? ` on ${dlabel(date)}${time ? `, ${tlabel(time)}` : ""} (Cabo time)` : ""}.`
     : "Hi! I have a question about IV therapy.";
   const waHref = waLink(waText);
   const titles = ["Choose your drip", "Where & price", "Date & time", "Your details", "Review & pay"];
@@ -99,7 +108,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
         {step === 0 && (
           <>
             <div className="grid gap-2.5">
-              {IV_DRIPS.map((o) => <Choice key={o.id} pressed={k === o.id} onClick={() => setK(o.id)} title={o.name} sub={t(o.category)} right={mod ? money(ivPrice(o, mod)) : money(o.priceUsd)} />)}
+              {IV_DRIPS.map((o) => <Choice key={o.id} pressed={k === o.id} onClick={() => setK(o.id)} title={o.name} sub={t(o.category)} right={money(ivPrice(o, mod || "mobile"))} />)}
             </div>
             <StickyActions><button type="button" className={`${primary} flex-1`} disabled={!k} onClick={() => go(1)}>{t(k ? "Continue" : "Choose a drip")}</button></StickyActions>
           </>
@@ -133,15 +142,22 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
                 </Section>
                 <Section title={t("People")}>
                   <PeoplePicker people={people} onChange={setPeople} />
-                  {people === 2 && <p className="mt-2 text-xs text-slate-500">{t("Same drip for both. For different drips, make one booking per person.")}</p>}
-                  {group && <div className="mt-3"><GroupQuote people={people} quoted={svc.priceUsd !== Math.min(...IV_DRIPS.map((x) => x.priceUsd))} /></div>}
+                  {people === 2 && (
+                    <label className="mt-3 block text-sm font-medium">{t("Second person’s drip")}
+                      <select className={field} value={svc2 ? k2 : ""} onChange={(e) => setK2(e.target.value)}>
+                        <option value="">{t("The same: {x}", { x: svc.name })}</option>
+                        {IV_DRIPS.filter((o) => o.id !== k).map((o) => <option key={o.id} value={o.id}>{o.name} · {money(ivPrice(o, "mobile"))}</option>)}
+                      </select>
+                    </label>
+                  )}
+                  {group && <div className="mt-3"><GroupQuote people={people} quoted={groupQuoted(svc)} /></div>}
                 </Section>
               </>
             )}
             <StickyActions>
               <button type="button" className={ghost} onClick={back}>{t(onClose ? "Close" : "← Back")}</button>
               {group
-                ? <a href={groupWaHref(people, place, zone, es)} target="_blank" rel="noopener" className={`${primary} flex-1 text-center`}>{t("Request on WhatsApp")}</a>
+                ? <a href={groupWaHref(people, place, zone, es, svc.name)} target="_blank" rel="noopener" className={`${primary} flex-1 text-center`}>{t("Request on WhatsApp")}</a>
                 : <button type="button" className={`${primary} flex-1`} disabled={!whereOk} onClick={next}>{whereOk ? t("Continue · {p}", { p: money(price) }) : t(!mod ? "Choose where" : !zone ? "Choose your area" : "Choose the place")}</button>}
             </StickyActions>
           </>
@@ -149,6 +165,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
 
         {step === 2 && (
           <>
+            {k === "jet-lag-recovery" && <p className="mb-4 rounded-lg bg-surface p-3 text-sm text-slate-700">{t("Flying in? Choose your landing day and a time after you expect to be at your hotel.")}</p>}
             <DateTimePicker date={date} time={time} onDate={setDate} onTime={setTime} hours={IV.hours} maxDays={IV.maxDays} />
             <p className="mt-4 text-xs text-slate-500">{t("Times are preferences in Los Cabos time. Our team confirms the exact time with you.")}</p>
             <StickyActions>
@@ -179,17 +196,20 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
           <form method="post" action={mod === "mobile" ? "/api/iv-therapy/checkout" : "/api/book/request"} onSubmit={(e) => {
             if (e.currentTarget.dataset.busy) { e.preventDefault(); return; } e.currentTarget.dataset.busy = "1"; // one tap = one booking
             setBusy(true);
+            saveDraft(IV_RETURN, opened);
             track("begin_checkout", { service: mod === "mobile" ? "iv" : "iv-clinic", modality: mod, zone, value: price });
           }}>
             {(mod === "mobile"
-              ? [["drip", k], ["mod", mod], ["zone", zone], ["place", place], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["loc", f.loc], ["notes", f.notes], ["tip", custom ? "" : String(tip)], ["tip_usd", custom ? customUsd : ""], ["people", String(people)], ["nonce", nonce], ["src", visitSource()], ["entry", visitEntry()], ["lang", lang]]
-              : [["service", "iv-clinic"], ["from", es ? ES_IV : "/iv-therapy"], ["drip", k], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["notes", f.notes], ["nonce", nonce], ["src", visitSource()], ["entry", visitEntry()], ["lang", lang]]
+              ? [["drip", k], ["mod", mod], ["zone", zone], ["place", place], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["loc", f.loc], ["notes", f.notes], ["tip", custom ? "" : String(tip)], ["tip_usd", custom ? customUsd : ""], ["people", String(people)], ["drip2", svc2 ? k2 : ""], ["from", opened.from], ["open", opened.open], ["nonce", nonce], ["src", visitSource()], ["entry", visitEntry()], ["lang", lang]]
+              : [["service", "iv-clinic"], ["from", opened.from], ["open", opened.open], ["drip", k], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["notes", f.notes], ["nonce", nonce], ["src", visitSource()], ["entry", visitEntry()], ["lang", lang]]
             ).map(([n, v]) => <input key={n} type="hidden" name={n} value={v} />)}
             <Rows rows={[
-              [t("Service"), n > 1 ? `${svc.name} × ${t("{n} people", { n })}` : svc.name],
-              [t("Where"), mod === "clinic" ? t("In clinic · Cabo San Lucas") : `${t(placeLabel(place))} · ${t(zoneLabel(zone))}`],
-              [t("Date"), dlabel(date, es)], [t("Time"), `${tlabel(time, es)} (Los Cabos)`], [t("Name"), f.name],
-              ...(mod === "mobile" ? [[t("Location"), f.loc] as [string, string]] : []),
+              [t("Your drip"), svc2 ? <>{t("Person {n}", { n: 1 })}: {svc.name}<br />{t("Person {n}", { n: 2 })}: {svc2.name}</> : svc.name, edit(svc2 ? 1 : 0)],
+              [t("Where"), mod === "clinic" ? t("In clinic · Cabo San Lucas") : `${t(placeLabel(place))} · ${t(zoneLabel(zone))}`, edit(1)],
+              ...(mod === "mobile" ? [[t("People"), String(n), edit(1)] as [string, string, () => void]] : []),
+              [t("Requested time"), `${dlabel(date, es)}, ${tlabel(time, es)} (Los Cabos)`, edit(2)],
+              [t("Name"), f.name, edit(3)],
+              ...(mod === "mobile" ? [[t("Location"), f.loc, edit(3)] as [string, string, () => void]] : []),
             ]} />
             <p className="mt-4 rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
               <b>{t("Confirmed after you book:")}</b> {t(mod === "mobile" ? "the nurse, your exact time and access to your hotel or villa. If we cannot attend you, we refund 100%. Prefer to check first?" : "your exact time and the clinic address. If we cannot attend you, we refund 100%. Prefer to check first?")} <a href={waHref} target="_blank" rel="noopener" className="font-semibold underline">{t("Ask on WhatsApp")}</a>.
@@ -208,9 +228,10 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
               </fieldset>
             )}
             <dl className="mt-4 rounded-xl border border-line p-4 text-sm">
-              <div className="flex justify-between py-0.5"><dt>{t("Service")}{n > 1 ? ` (${n} × ${money(unit)})` : ""}</dt><dd className="font-semibold">{money(price)}</dd></div>
-              {mod === "mobile" && <div className="flex justify-between py-0.5"><dt>{t("Tip")}</dt><dd className="font-semibold">{money(tipUsd)}</dd></div>}
-              <div className="flex justify-between border-t border-line pt-2 text-base"><dt className="font-bold">{t("Total today")}</dt><dd className="font-bold text-brand">{money(price + tipUsd)} USD</dd></div>
+              <div className="flex justify-between py-0.5"><dt>{t("Price per person")}</dt><dd className="font-semibold">{money(unit)}{svc2 && mod ? ` + ${money(ivPrice(svc2, mod))}` : ""}</dd></div>
+              {n > 1 && <div className="flex justify-between py-0.5"><dt>{t("Total for {n} people", { n })}</dt><dd className="font-semibold">{money(price)}</dd></div>}
+              {mod === "mobile" && <div className="flex justify-between py-0.5"><dt>{t("Tip (optional)")}{!custom && tip ? ` · ${tip}%` : ""}</dt><dd className="font-semibold">{money(tipUsd)}</dd></div>}
+              <div className="flex justify-between border-t border-line pt-2 text-base"><dt className="font-bold">{t("You pay today")}</dt><dd className="font-bold text-brand">{money(price + tipUsd)} USD</dd></div>
             </dl>
             <h3 className="mt-5 text-sm font-semibold text-navy">{t("What happens next")}</h3>
             <ol className="mt-1 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-slate-600">

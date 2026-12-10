@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { DOCTOR_SERVICES, isDirectPay, isDoctorService, PLACES, placeLabel, ZONES, zoneLabel } from "@/lib/booking";
+import { DOCTOR_SERVICES, isDirectPay, isDoctorService, PLACES, placeLabel, videoPaymentsEnabled, ZONES, zoneLabel } from "@/lib/booking";
+import { ivCancelUrl, ivReturn } from "@/lib/ivreturn";
 import { getDrip, ivPrice } from "@/lib/ivtherapy";
 import { digest, folioFromNonce } from "@/lib/pay";
 import { notifyConfigured, notifyTeam } from "@/lib/notify";
-import { asLang, ES_DOCTOR, ES_IV } from "@/lib/lang";
+import { asLang, ES_CONSULT, ES_DOCTOR } from "@/lib/lang";
 import { cleanEntry, cleanSource } from "@/lib/source";
 import { getStripe } from "@/lib/stripe";
 
@@ -14,20 +15,23 @@ import { getStripe } from "@/lib/stripe";
  * amount), emails the request to the team, then opens Stripe Checkout. The Stripe webhook already connected to the
  * account records the payment. Stripe gets only folio, brand, generic type and amounts: never notes, symptoms or address.
  * If we cannot attend, we refund 100%.
- * Video consultations are not charged online (telemedicine needs Stripe approval): they stay a request, nothing charged.
+ * Video consultations are paid the same way when videoPaymentsEnabled() is on (telemedicine needs Stripe's approval first);
+ * until then they stay a request, nothing charged.
  * A double tap or resubmit (same nonce) gives the same folio, one email and the same Stripe session.
  */
-const PAGES = new Set(["/hotel-doctor-cabo", "/doctor-consultation", "/iv-therapy", ES_DOCTOR, ES_IV]);
+const PAGES = new Set(["/hotel-doctor-cabo", "/doctor-consultation", ES_DOCTOR, ES_CONSULT]);
 
 export async function POST(req: Request) {
   let fd: FormData;
   try { fd = await req.formData(); } catch { return NextResponse.redirect(new URL("/doctor-consultation?error=invalid", req.url), 303); }
   const s = (k: string, max = 200) => String(fd.get(k) ?? "").trim().slice(0, max);
-  const from = PAGES.has(s("from", 40)) ? s("from", 40) : "/doctor-consultation";
-  const service = s("service", 20), dripId = s("drip", 60), zone = s("zone", 20), place = s("place", 20);
+  const service = s("service", 20), dripId = s("drip", 60);
+  const iv = service === "iv-clinic" ? ivReturn(fd.get("from"), fd.get("open"), getDrip(dripId)?.id, asLang(fd.get("lang"))) : null;
+  const from = iv ? iv.page : PAGES.has(s("from", 40)) ? s("from", 40) : "/doctor-consultation";
+  const hash = iv ? iv.hash : `#book-${service}`;
+  const zone = s("zone", 20), place = s("place", 20);
   const date = s("date", 10), time = s("time", 5), name = s("name"), phone = s("phone", 40), email = s("email");
   const loc = s("loc", 300), notes = s("notes", 1000), nonce = s("nonce", 64);
-  const hash = service === "iv-clinic" ? `#book-${dripId}` : `#book-${service}`;
   const back = (code: string) => NextResponse.redirect(new URL(`${from}?error=${code}${hash}`, req.url), 303);
 
   const drip = service === "iv-clinic" ? getDrip(dripId) : undefined;
@@ -39,7 +43,7 @@ export async function POST(req: Request) {
     && phone.replace(/\D/g, "").length >= 7 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
     && (!atClient || (okZone && okPlace && !!loc)) && (!zone || okZone);
   if (!valid) return back("invalid");
-  const direct = isDirectPay(service);
+  const direct = isDirectPay(service, videoPaymentsEnabled());
   const stripe = direct ? getStripe() : null;
   if (!notifyConfigured() || (direct && !stripe)) return back("config");
 
@@ -82,7 +86,7 @@ export async function POST(req: Request) {
       metadata: { folio, brand: "cmc", kind, service: drip ? "iv-clinic" : service, direct: "1", zone, appt: `${date} ${time}`, service_usd: price.toFixed(2), tip_usd: "0.00", ...(src ? { src } : {}), ...(entry ? { entry } : {}), ...(es ? { lang: "es" } : {}) },
       payment_intent_data: { description: `Health service booking ${folio}`, metadata: { folio, brand: "cmc" } },
       success_url: `${origin}/book/paid?session_id={CHECKOUT_SESSION_ID}${es ? "&lang=es" : ""}`,
-      cancel_url: `${origin}${from}?cancelled=1${hash}`,
+      cancel_url: iv ? ivCancelUrl(origin, es ? "es" : "en") : `${origin}${from}?cancelled=1${hash}`,
     }, { idempotencyKey: `cmc-${folio}-${digest(email, priceC, service, zone, date, time, from)}` });
     if (!session.url) return back("stripe");
     return NextResponse.redirect(session.url, 303);

@@ -8,7 +8,7 @@ import { useT } from "@/lib/use-t";
 export function BookDripButton({ id, label = "Book this drip", className = "btn btn-primary" }: { id: string; label?: string; className?: string }) {
   const { t } = useT();
   return (
-    <HashDialog hashId={`book-${id}`} label={t(label)} className={className} ariaLabel={t("Book IV therapy online")} track={{ service: "iv" }}>
+    <HashDialog hashId={`book-${id}`} label={label === "Book this drip" ? t("Book this drip") : label} className={className} ariaLabel={t("Book IV therapy online")} track={{ service: "iv" }}>
       {(close) => <BookingWizard drip={id} onClose={close} />}
     </HashDialog>
   );

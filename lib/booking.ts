@@ -23,7 +23,7 @@ export const placeLabel = (id: string) => PLACES.find((p) => p.id === id)?.label
 /**
  * Doctor services. Hotel/home and clinic visits are paid 100% by card when booking (direct pay, owner 2026-12-08, same as
  * Cabo Walk-In Clinic); the team then confirms the doctor and the exact time, and refunds 100% if we cannot attend.
- * Video consultations are a request (not charged online). The agenda is managed by the team.
+ * Video consultations are paid the same way once videoPaymentsEnabled() is on; until then they are a request, nothing charged.
  */
 export const DOCTOR_SERVICES = {
   "home-visit": { name: "Doctor visit at your hotel, villa or home", short: "Hotel or home visit", priceUsd: MEDICAL_PRICES.hotel, atClient: true },
@@ -58,10 +58,12 @@ export function payableAmountOk(s: PayableId, cents: number): boolean {
 }
 /** Generic kind for Stripe metadata (no clinical detail). */
 export const payKind = (s: PayableId) => (s === "iv-clinic" ? "iv" : s === "lab" || s === "imaging" ? "quote" : "doctor");
-export const videoPaymentsEnabled = () => process.env.CMC_PAY_VIDEO === "1";
-/** Services paid in full by card at booking (Stripe Checkout). Video and quotes are never charged at booking. */
+/** Server only. On with CMC_PAY_VIDEO=1 (owner, after Stripe's written OK for telemedicine), or on a preview with Stripe test keys. */
+export const videoPaymentsEnabled = () => process.env.CMC_PAY_VIDEO === "1"
+  || (process.env.VERCEL_ENV === "preview" && /^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY ?? ""));
+/** Services paid in full by card at booking (Stripe Checkout). Video only when its payments are on; quotes never. */
 export const DIRECT_PAY = ["home-visit", "clinic-visit", "iv-clinic"] as const;
-export const isDirectPay = (s: string) => (DIRECT_PAY as readonly string[]).includes(s);
+export const isDirectPay = (s: string, videoPay = false) => (DIRECT_PAY as readonly string[]).includes(s) || (s === "video" && videoPay);
 
 /** First-visit start hours offered as preferences (Cabo time); the team confirms the exact time. */
 export const PREFERRED_HOURS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];

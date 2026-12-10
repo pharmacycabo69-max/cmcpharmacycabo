@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GuidePage } from "@/components/GuidePage";
 import { IV, IV_DRIPS, IV_GROUP, ivPrice } from "@/lib/ivtherapy";
+import { dripHref } from "@/lib/ivpages";
 import { SITE } from "@/lib/site";
 
 /** Guide: price only. Every amount comes from lib/ivtherapy (same source as the checkout). */
@@ -50,7 +51,7 @@ export default function IvCostGuide() {
                 <tbody>{ROWS.map(([n, a, b]) => <tr key={n}><td>{n}</td><td>${a}</td><td>${b}</td></tr>)}</tbody>
               </table>
             </div>
-            <p>US dollars, taxes included. See what each drip contains in the <Link href="/iv-therapy#drips">IV drip menu</Link>.</p>
+            <p>US dollars, taxes included. A standard IV is, for example, <Link href={dripHref("hydration-boost")}>IV hydration</Link>, the drip <Link href={dripHref("jet-lag-recovery")}>after a long flight</Link>, the one <Link href={dripHref("athletic-performance")}>after golf or a workout</Link> or the one <Link href={dripHref("beauty-glow")}>with glutathione</Link>. Compare them all in the <Link href="/iv-therapy#drips">IV drip menu</Link>, or read about <Link href={dripHref("myers-cocktail-classic")}>Total Wellness IV</Link> and <Link href={dripHref("nad-performance")}>NAD+</Link>.</p>
           </>
         ) },
         { id: "today", h: "What you pay today", body: (

@@ -1,11 +1,11 @@
 // IV therapy menu, FAQ and booking settings. Single source of truth: the page, the booking wizard and
 // /api/iv-therapy/checkout (which re-reads prices server-side) all use this file.
 export type IvDrip = {
-  id: string; name: string; category: string; tagline: string; priceUsd: number; from: boolean;
+  id: string; name: string; /** Short name for buttons. */ short: string; category: string; tagline: string; priceUsd: number; from: boolean;
   duration: string; includes: string; benefits: string[]; image: string; alt: string;
 };
 
-const IV_MENU: IvDrip[] = [
+const IV_MENU: Omit<IvDrip, "short">[] = [
   {
     "id": "hydration-boost",
     "name": "Hydration Boost",
@@ -200,7 +200,11 @@ const PRICE_NAD = 279;
 const PRICE_MULTIVITAMIN = 189;
 const MULTIVITAMIN_IDS = new Set(["myers-cocktail-classic"]);
 /** Commercial name set by the owner: the $189 drip is sold as "Total Wellness IV" (the same Myers cocktail as before). */
-const NAMES: Record<string, string> = { "myers-cocktail-classic": "Total Wellness IV (Myers)" };
+const NAMES: Record<string, string> = {
+  "myers-cocktail-classic": "Total Wellness IV (Myers)",
+  "athletic-performance": "Muscle & Athletic Recovery IV (Athletic Performance)", // owner, 2026-12-10: same drip, id and price
+};
+const SHORT: Record<string, string> = { "myers-cocktail-classic": "Total Wellness IV", "athletic-performance": "Muscle & Athletic Recovery IV", "nad-performance": "NAD+" };
 export const IV_PRICE_NOTES = {
   inClinic: "In clinic: IV therapy $129, Total Wellness IV $154, NAD+ $279.",
   // Owner, 2026-12-07: groups of 3+ at $139 per person (published), booked on WhatsApp
@@ -213,19 +217,20 @@ export const IV_ONLINE_PEOPLE = 2;
 const PENDING_VALIDATION = new Set(["immune-boost"]); // high-dose vitamin C
 /** Descriptive taglines (master data §4.1: no detox/immunity/cure or results claims without clinical evidence). */
 const TAGLINES: Record<string, string> = {
-  "hydration-boost": "Fluids and electrolytes for hot Cabo days.",
-  "hangover-recovery": "Fluids and vitamins after a long night, plus medication only if our medical team indicates it.",
-  "myers-cocktail-classic": "A classic blend of vitamins and minerals.",
-  "beauty-glow": "Glutathione, vitamin C and biotin.",
+  "hydration-boost": "Hot days, beach or fishing: fluids and electrolytes.",
+  "hangover-recovery": "After a night out: fluids and vitamins; medication only if our medical team indicates it.",
+  "myers-cocktail-classic": "The Myers' cocktail: our multivitamin drip.",
+  "beauty-glow": "Our glutathione drip, with vitamin C and biotin.",
   "nad-performance": "NAD+ infusion with hydration.",
-  "b-complex-energy": "B vitamins, amino acids and magnesium.",
-  "athletic-performance": "Vitamins and minerals after active days.",
-  "jet-lag-recovery": "Fluids and B vitamins after a long flight.",
-  "detox-and-reset": "Glutathione, vitamin C and N-acetyl cysteine.",
+  "b-complex-energy": "B12 and B-complex, with amino acids.",
+  "athletic-performance": "After golf, surfing or a workout: vitamins, minerals and glutathione.",
+  "jet-lag-recovery": "After a long flight: fluids, B vitamins and magnesium.",
+  "detox-and-reset": "Glutathione with N-acetyl cysteine (NAC).",
 };
 export const IV_DRIPS: IvDrip[] = IV_MENU.filter((d) => !PENDING_VALIDATION.has(d.id)).map((d) => ({
   ...d,
   name: NAMES[d.id] ?? d.name,
+  short: SHORT[d.id] ?? NAMES[d.id] ?? d.name,
   priceUsd: d.id === "nad-performance" ? PRICE_NAD : MULTIVITAMIN_IDS.has(d.id) ? PRICE_MULTIVITAMIN : PRICE_IV,
   from: false,
   category: d.category === "Longevity" || d.category === "Immunity" ? "Wellness" : d.category,
@@ -237,6 +242,23 @@ export const IV_DRIPS: IvDrip[] = IV_MENU.filter((d) => !PENDING_VALIDATION.has(
     "At your hotel, villa or home, or in clinic, by appointment",
   ],
 }));
+
+/** The published group rate is for the standard drips; Total Wellness IV and NAD+ are quoted for groups. */
+export const groupQuoted = (d: Pick<IvDrip, "priceUsd">) => d.priceUsd !== PRICE_IV;
+
+/** Spanish catalog texts: what is in each drip, never a result. */
+const ES_TEXT: Record<string, { tagline: string; includes: string }> = {
+  "hydration-boost": { tagline: "Días de calor, playa o pesca: líquidos y electrolitos.", includes: "Solución salina, electrolitos, magnesio y complejo B" },
+  "hangover-recovery": { tagline: "Después de una noche larga: líquidos y vitaminas; medicamento solo si nuestro equipo médico lo indica.", includes: "Solución salina, magnesio, complejo B, B6, medicamento para la náusea y antiinflamatorio" },
+  "myers-cocktail-classic": { tagline: "El cóctel de Myers: nuestro suero multivitamínico.", includes: "Vitamina C, complejo B, B12, magnesio y calcio" },
+  "beauty-glow": { tagline: "Nuestro suero de glutatión, con vitamina C y biotina.", includes: "Glutatión, vitamina C y biotina" },
+  "nad-performance": { tagline: "Infusión de NAD+ con hidratación.", includes: "NAD+ (nicotinamida adenina dinucleótido)" },
+  "b-complex-energy": { tagline: "Vitamina B12 y complejo B, con aminoácidos.", includes: "Complejo B, B12, aminoácidos y magnesio" },
+  "athletic-performance": { tagline: "Después del golf, el surf o entrenar: vitaminas, minerales y glutatión.", includes: "Vitamina C, glutatión, complejo B, calcio, zinc y B6" },
+  "jet-lag-recovery": { tagline: "Después de un vuelo largo: líquidos, vitaminas B y magnesio.", includes: "Solución salina, complejo B, magnesio, B12 y aminoácidos" },
+  "detox-and-reset": { tagline: "Glutatión con N-acetilcisteína (NAC).", includes: "Glutatión, vitamina C, complejo B, magnesio y N-acetilcisteína" },
+};
+export const IV_DRIPS_ES: IvDrip[] = IV_DRIPS.map((d) => ({ ...d, ...ES_TEXT[d.id] }));
 
 export const getDrip = (id: string) => IV_DRIPS.find((d) => d.id === id);
 
@@ -254,8 +276,10 @@ export function ivPrice(d: Pick<IvDrip, "id" | "priceUsd">, mod: IvModality): nu
 export const IV_BOOKING_FAQ: { q: string; a: string }[] = [
   { q: "Can I get an IV drip at my hotel in Cabo?", a: `Yes. A licensed nurse brings the IV drip to your hotel, villa or home in Cabo San Lucas, San José del Cabo or the Tourist Corridor. IV hydration is a standard IV: $${PRICE_IV} USD per person, taxes included. A medical assessment comes first, and our team decides if the drip is suitable for you.` },
   { q: "What hours is mobile IV therapy available?", a: "You can book online at any time of day. Sessions are by appointment and start between 9 AM and 9 PM, Los Cabos time; we confirm the nurse and the exact time with you on WhatsApp." },
-  { q: "Do you come to hotels and villas in San José del Cabo?", a: "Yes. The nurse goes to hotels, villas and homes in San José del Cabo, at the same price as in Cabo San Lucas. After you book, we confirm on WhatsApp the nurse, the exact time and how to enter your property. We don't have a clinic in San José: in-clinic IV therapy is in Cabo San Lucas." },
+  { q: "Can you come to my resort in San José del Cabo?", a: "Yes. The nurse goes to hotels, villas and homes in San José del Cabo, at the same price as in Cabo San Lucas. After you book, we confirm on WhatsApp the nurse, the exact time and how to enter your property. We don't have a clinic in San José: in-clinic IV therapy is in Cabo San Lucas." },
   { q: "How much is IV therapy for a group?", a: `For 1 or 2 people, each person pays the price of the drip, by card when you book. Groups of ${IV_GROUP.min} or more pay $${IV_GROUP.perPerson} per person (USD, taxes included): nothing is paid when you ask, and we confirm nurses, time and access on WhatsApp first. Ask us about NAD+ and Total Wellness IV for your group.` },
+  { q: "Can our group choose different drips?", a: `Yes. Two people can choose two different drips in the same online booking. For ${IV_GROUP.min} or more, mark how many of each drip you want in the catalog and send it on WhatsApp: we confirm the total before anyone pays.` },
+  { q: "What if my hotel denies access to the nurse?", a: "Tell us as soon as you know. Each property sets its own rules; you can have your drip in clinic in Cabo San Lucas instead. If we cannot attend you, we refund 100%." },
   { q: "What should I arrange with the hotel?", a: "Ask reception or your concierge if a visiting nurse can come in and what they need to register the visit. If they need the nurse's name, tell us when you book. At a villa, send us the location pin, the gate instructions and who will meet the nurse." },
 ];
 

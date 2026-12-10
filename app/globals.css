@@ -62,6 +62,7 @@ summary { list-style: none; }
 @media (max-width: 1023px) {
   html button.cmcfaq-btn { width: 44px !important; height: 44px; min-height: 44px; padding: 0 !important; justify-content: center; gap: 0; font-size: 0 !important; left: 10px; box-shadow: 0 4px 14px rgb(12 44 61 / .25); transition: transform .2s, opacity .2s; }
   html button.cmcfaq-btn svg { width: 20px; height: 20px; }
+  html[data-service] button.cmcfaq-btn { display: none !important; }
   html[data-scroll="down"] button.cmcfaq-btn[aria-expanded="false"] { transform: translateY(80px); opacity: 0; pointer-events: none; }
 }
 

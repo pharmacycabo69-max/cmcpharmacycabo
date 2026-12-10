@@ -10,7 +10,7 @@ import { WA, waHref } from "@/lib/whatsapp";
 export function DoctorFirst({ title = "Need to see a doctor first?", text = "If you are not sure what you need, or your medicine needs a Mexican prescription, an English-speaking doctor can see you. Afterwards our pharmacy can deliver what the doctor prescribes.", newTab = false, className = "" }: {
   title?: string; text?: string; newTab?: boolean; className?: string;
 }) {
-  const tab = newTab ? { target: "_blank", rel: "noopener" } : {};
+  const tab = newTab ? { target: "_blank", rel: "opener" } : {}; // own pages: "opener" lets the new tab keep how the visit started
   return (
     <aside aria-label={title} className={`rounded-2xl border border-teal-200 bg-brand-soft p-5 ${className}`}>
       <div className="flex items-start gap-4">

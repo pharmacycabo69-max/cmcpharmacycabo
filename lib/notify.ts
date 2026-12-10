@@ -11,6 +11,7 @@ export async function notifyTeam(subject: string, text: string, key?: string): P
     console.log(`[notify:dev] ${key ?? ""}\n${subject}\n${text}\n`);
     return true;
   }
+  if (process.env.VERCEL_ENV === "preview") subject = `[PREVIEW TEST] ${subject}`; // never mistaken for a real booking
   const apiKey = process.env.RESEND_API_KEY, to = process.env.NOTIFY_EMAIL;
   if (!apiKey || !to) return false;
   try {

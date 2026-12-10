@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GuidePage } from "@/components/GuidePage";
 import { IV, IV_DRIPS, ivPrice } from "@/lib/ivtherapy";
+import { dripHref } from "@/lib/ivpages";
 import { SITE } from "@/lib/site";
 
 /** Guide: can a visiting nurse come to a resort? Access only (prices and groups have their own guides). No hotel policy is stated as fact. */
@@ -51,7 +52,7 @@ export default function IvResortGuide() {
           </>
         ) },
         { id: "when", h: "When to ask", body: (
-          <p>Ask before you pay. If you book first, we still confirm access with you on WhatsApp before the nurse leaves. If we cannot attend you, we refund 100%.</p>
+          <p>Ask before you pay. If you book first, we still confirm access with you on WhatsApp before the nurse leaves. If we cannot attend you, we refund 100%. Flying in? For the <Link href={dripHref("jet-lag-recovery")}>drip after a long flight</Link>, pick a time after you check in.</p>
         ) },
         { id: "no", h: "If the resort says no", body: (
           <p>You can have your IV in clinic in Cabo San Lucas: Standard IV ${clinic} USD, taxes included. Choose “In clinic” in the <Link href="/iv-therapy#drips">IV drip menu</Link>. If you are staying in San José del Cabo, count the trip to Cabo San Lucas.</p>

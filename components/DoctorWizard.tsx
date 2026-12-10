@@ -7,6 +7,7 @@ import { loadDraft, returnNotice, saveDraft } from "@/lib/draft";
 import { visitEntry, visitSource } from "@/lib/source";
 import { track } from "@/lib/track";
 import { readStay } from "@/lib/stay";
+import { VISIT_POLICY } from "@/lib/policy";
 import { waHref } from "@/lib/whatsapp";
 import { useT } from "@/lib/use-t";
 import { DateTimePicker } from "@/components/DateTimePicker";
@@ -41,6 +42,7 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
   const [time, setTime] = useState(d?.time ?? "");
   const [f, setF] = useState<Form>(() => { const f0 = d?.f ?? EMPTY; return f0.loc || !stay ? f0 : { ...f0, loc: stay.name }; });
   const [nonce] = useState(() => d?.nonce || newNonce());
+  const [ret, setRet] = useState(false); // editing from the review: the next "Continue" goes straight back to it
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const notice = init.back ? ERRORS[init.r.code] ?? ERRORS.invalid : "";
@@ -60,14 +62,19 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
     return "";
   };
   const go = (n: number) => { setErr(""); setStep(n); };
-  const next = () => { if (step === 3) { const e = validate(); if (e) return setErr(e); } go(Math.min(4, step + 1)); };
+  const next = () => { if (step === 3) { const e = validate(); if (e) return setErr(e); } 
+    const to = ret ? (validate() ? 3 : 4) : Math.min(4, step + 1);
+    if (to === 4) setRet(false);
+    go(to);
+  };
+  const edit = (n: number) => () => { setRet(true); go(n); };
   const back = () => { if (step <= 1) return onClose?.(); go(step - 1); };
 
   const where = zone ? ` (${t(zoneLabel(zone))})` : "";
   const wa = waHref(es
     ? `¡Hola! Quiero reservar: ${t(s.short)}${where}${date ? ` el ${dlabel(date, true)}${time ? `, ${tlabel(time, true)}` : ""} (hora de Los Cabos)` : ""}.`
     : `Hi! I'd like to book: ${s.short}${where}${date ? ` on ${dlabel(date)}${time ? `, ${tlabel(time)}` : ""} (Cabo time)` : ""}.`);
-  const pay = isDirectPay(svc);
+  const pay = isDirectPay(svc, videoPay);
   const titles = ["", home ? "Where is the visit?" : "Your consultation", "Preferred date & time", "Your details", pay ? "Review & pay" : "Review & send"];
   const payLine = videoPay
     ? "We send you a secure Stripe link to pay 100% (USD, taxes included)."
@@ -150,23 +157,24 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
         )}
 
         {step === 4 && (
-          <form method="post" action="/api/book/request" onSubmit={(e) => { if (e.currentTarget.dataset.busy) { e.preventDefault(); return; } e.currentTarget.dataset.busy = "1"; setBusy(true); if (pay) track("begin_checkout", { service: svc, modality: home ? "mobile" : "clinic", zone, value: s.priceUsd }); }}>
+          <form method="post" action="/api/book/request" onSubmit={(e) => { if (e.currentTarget.dataset.busy) { e.preventDefault(); return; } e.currentTarget.dataset.busy = "1"; setBusy(true); if (pay) track("begin_checkout", { service: svc, modality: home ? "mobile" : svc === "video" ? "" : "clinic", zone, value: s.priceUsd }); }}>
             {([["service", svc], ["from", from ?? PAGE[svc]], ["zone", zone], ["place", home ? place : ""], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["loc", home ? f.loc : ""], ["notes", f.notes], ["nonce", nonce], ["src", visitSource()], ["entry", visitEntry()], ["lang", lang]] as const)
               .map(([n, v]) => <input key={n} type="hidden" name={n} value={v} />)}
             <Rows rows={[
-              [t("Service"), t(s.short)],
-              ...(home ? [[t("Where"), `${t(placeLabel(place))} · ${t(zoneLabel(zone))}`] as [string, string], [t("Address"), f.loc] as [string, string]] : zone ? [[t("City"), t(zoneLabel(zone))] as [string, string]] : []),
-              [t("Preferred"), `${dlabel(date, es)}, ${tlabel(time, es)} (Los Cabos)`], [t("Name"), f.name],
+              [t("Service"), t(s.short), edit(1)],
+              ...(home ? [[t("Where"), `${t(placeLabel(place))} · ${t(zoneLabel(zone))}`, edit(1)] as [string, string, () => void], [t("Address"), f.loc, edit(3)] as [string, string, () => void]] : zone ? [[t("City"), t(zoneLabel(zone)), edit(1)] as [string, string, () => void]] : []),
+              [t("Requested time"), `${dlabel(date, es)}, ${tlabel(time, es)} (Los Cabos)`, edit(2)], [t("Name"), f.name, edit(3)],
             ]} />
             <dl className="mt-4 rounded-xl border border-line p-4 text-sm">
-              <div className="flex justify-between text-base"><dt className="font-bold">{t("Total (USD, taxes included)")}</dt><dd className="font-bold text-brand">{money(s.priceUsd)}</dd></div>
-              <p className="mt-1 text-xs text-slate-500">{t(pay ? "Paid now by card with Stripe. 100% refund if we cannot attend you." : "Nothing is charged now.")}</p>
+              <div className="flex justify-between text-base"><dt className="font-bold">{t(pay ? "You pay today" : "Total (USD, taxes included)")}</dt><dd className="font-bold text-brand">{money(s.priceUsd)} USD</dd></div>
+              <p className="mt-1 text-xs text-slate-500">{t(pay ? "Taxes included, by card with Stripe. 100% refund if we cannot attend you." : "Nothing is charged now.")}</p>
             </dl>
             {pay && (
               <p className="mt-4 rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
                 <b>{t("Confirmed after you book:")}</b> {t(home ? "the doctor, your exact time and access to your hotel or villa. If we cannot attend you, we refund 100%. Prefer to check first?" : "the doctor and your exact time. If we cannot attend you, we refund 100%. Prefer to check first?")} <a href={wa} target="_blank" rel="noopener" className="font-semibold underline">{t("Ask on WhatsApp")}</a>.
               </p>
             )}
+            {home && <p className="mt-3 rounded-lg bg-surface p-3 text-xs leading-relaxed text-slate-700">{t(VISIT_POLICY)}</p>}
             <h3 className="mt-5 text-sm font-semibold text-navy">{t("What happens next")}</h3>
             <ol className="mt-1 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-slate-600">
               {pay ? (<>

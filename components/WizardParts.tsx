@@ -39,10 +39,17 @@ export function StickyActions({ children }: { children: ReactNode }) {
   return <div className="sticky bottom-0 z-10 -mx-6 -mb-6 mt-6 flex gap-3 border-t border-line bg-white/95 px-6 py-4 backdrop-blur">{children}</div>;
 }
 
-export function Rows({ rows }: { rows: [string, ReactNode][] }) {
+/** Summary lines. A row with a third element gets an Edit button (changes that part without starting again). */
+export function Rows({ rows }: { rows: [string, ReactNode, (() => void)?][] }) {
+  const { t } = useT();
   return (
     <dl className="rounded-xl bg-surface p-4 text-sm">
-      {rows.map(([a, b]) => <div key={a} className="flex justify-between gap-4 py-1"><dt className="text-slate-500">{a}</dt><dd className="text-right font-semibold">{b}</dd></div>)}
+      {rows.map(([a, b, edit]) => (
+        <div key={a} className="flex items-baseline justify-between gap-3 py-1">
+          <dt className="shrink-0 text-slate-500">{a}</dt>
+          <dd className="text-right font-semibold">{b}{edit && <button type="button" onClick={edit} aria-label={`${t("Edit")}: ${a}`} className="-my-2 ml-2 inline-flex min-h-9 items-center font-semibold text-brand underline">{t("Edit")}</button>}</dd>
+        </div>
+      ))}
     </dl>
   );
 }

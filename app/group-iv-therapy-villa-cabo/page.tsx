@@ -3,6 +3,7 @@ import Link from "next/link";
 import { GuidePage } from "@/components/GuidePage";
 import { groupWaHref } from "@/lib/ivgroup";
 import { IV_GROUP } from "@/lib/ivtherapy";
+import { dripHref } from "@/lib/ivpages";
 import { SITE } from "@/lib/site";
 
 /** Guide: logistics of a group IV at a villa. Group rate from lib/ivtherapy; the team confirms everything before any payment. */
@@ -39,7 +40,7 @@ export default function IvGroupGuide() {
       sections={[
         { id: "send", h: "1. What one person sends us", body: (
           <ul>
-            <li>How many people, and how many of each drip. You can look at the <Link href="/iv-therapy#drips">drip menu</Link> together first.</li>
+            <li>How many people, and how many of each drip. In the <Link href="/iv-therapy#group-iv">drip menu</Link> you can mark who wants what, for example <Link href={dripHref("jet-lag-recovery")}>after a flight</Link>, <Link href={dripHref("athletic-performance")}>after golf</Link> or <Link href={dripHref("hydration-boost")}>hydration</Link>.</li>
             <li>The date and the time you prefer, plus a second option.</li>
             <li>The location pin of the villa and the gate instructions.</li>
           </ul>

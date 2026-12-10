@@ -33,7 +33,7 @@ export function turnoPayload(o: StripeObj, org: string) {
     booking_date: date,
     booking_time: time === "ASAP" ? "as soon as possible" : time,
     location: zoneLabel(m.zone ?? ""),
-    notes: m.folio ? `CMC folio ${m.folio}` : "",
+    notes: [m.folio ? `CMC folio ${m.folio}` : "", Number(m.people) > 1 ? `${m.people} people` : ""].filter(Boolean).join(" · "),
     currency: o.currency || "usd",
     paid_amount: Math.round((total - tip) * 100) / 100,
     tip_amount: tip,

@@ -15,7 +15,8 @@ const GA_ID = process.env.NEXT_PUBLIC_GA_ID || (process.env.NEXT_PUBLIC_VERCEL_E
 
 /**
  * Health privacy (V4 §11): Analytics never receives which medicine or search a visitor looked at.
- * Query strings (search terms, WhatsApp texts) are dropped and product URLs are reported as "/product/".
+ * Query strings (search terms, WhatsApp texts) are dropped, except utm_source/medium/campaign with a plain value on the
+ * landing view (so tagged links, such as the Google Maps listing, can be told apart), and product URLs are reported as "/product/".
  * Page views are sent manually with that clean location (send_page_view: false).
  * Owner action pending: turn off "page changes based on browser history" in GA4 enhanced measurement,
  * which would otherwise report the raw URL on client-side navigation.
@@ -71,7 +72,7 @@ export function Analytics() {
     <>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
       <Script id="ga4-init" strategy="afterInteractive">
-        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${GA_ID}',{send_page_view:false,page_location:location.origin+(location.pathname.indexOf('/product/')===0?'/product/':location.pathname),ignore_referrer:/^https:\\/\\/checkout\\.stripe\\.com/.test(document.referrer)?'true':'false'});gtag('event','page_view');`}
+        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;var utm='';try{var q=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign'].forEach(function(k){var v=q.get(k);if(v&&/^[a-zA-Z0-9_-]{1,40}$/.test(v))utm+=(utm?'&':'?')+k+'='+v;});}catch(e){}gtag('js',new Date());gtag('config','${GA_ID}',{send_page_view:false,page_location:location.origin+(location.pathname.indexOf('/product/')===0?'/product/':location.pathname)+utm,ignore_referrer:/^https:\\/\\/checkout\\.stripe\\.com/.test(document.referrer)?'true':'false'});gtag('event','page_view');`}
       </Script>
     </>
   );
