@@ -4,6 +4,7 @@ import { getDrip, ivPrice, IV } from "@/lib/ivtherapy";
 import { bookingPriceCents, digest, folioFromNonce, readBooking, tipCents, validBooking } from "@/lib/pay";
 import { placeLabel, zoneLabel } from "@/lib/booking";
 import { notifyConfigured, notifyTeam } from "@/lib/notify";
+import { cleanSource } from "@/lib/source";
 
 /**
  * POST /api/iv-therapy/checkout — direct pay (owner, 2026-12-07) for drips at the client's location.
@@ -29,12 +30,14 @@ export async function POST(req: Request) {
   const folio = folioFromNonce(b.nonce);
   const priceC = bookingPriceCents(b, IV.payShare);
   const tipC = tipCents(priceC, b.tip, b.tipUsd);
+  const people = b.people ?? 1;
+  const src = cleanSource(fd.get("src"));
   const when = `${b.date} ${b.time === "ASAP" ? "as soon as possible" : b.time} (Cabo time)`;
   const lines = [
-    `Folio: ${folio}`, `Service: ${drip.name} — at the client's location ($${ivPrice(drip, "mobile")} USD)`, `When: ${when}`,
+    `Folio: ${folio}`, `Service: ${drip.name} — at the client's location ($${ivPrice(drip, "mobile")} USD${people > 1 ? ` × ${people} people` : ""})`, `When: ${when}`,
     `Area: ${zoneLabel(b.zone)} · ${placeLabel(b.place)}`, `Address / hotel and room: ${b.loc}`,
     `Customer: ${b.name}`, `Phone: ${b.phone}`, `Email: ${b.email}`,
-    b.notes ? `Notes: ${b.notes}` : "", tipC ? `Tip offered: $${(tipC / 100).toFixed(2)}` : "",
+    b.notes ? `Notes: ${b.notes}` : "", tipC ? `Tip offered: $${(tipC / 100).toFixed(2)}` : "", src ? `Came from: ${src}` : "",
     "Status: request received — the client is being sent to pay in full now. A separate email confirms the payment.",
     "Next: confirm nurse, time and access (front desk / gate) with the client on WhatsApp.",
   ].filter(Boolean);
@@ -42,13 +45,13 @@ export async function POST(req: Request) {
   if (!sent) return back(req, "notify", drip.id);
 
   const origin = new URL(req.url).origin;
-  const line = (name: string, cents: number) => ({ quantity: 1, price_data: { currency: "usd", unit_amount: cents, product_data: { name } } });
+  const line = (name: string, cents: number, quantity = 1) => ({ quantity, price_data: { currency: "usd", unit_amount: cents, product_data: { name } } });
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       customer_email: b.email, // already typed in the wizard: Stripe does not ask again
-      line_items: [line("Health service booking — CMC Pharmacy Cabo", priceC), ...(tipC ? [line("Tip for the care team (optional)", tipC)] : [])],
-      metadata: { folio, brand: "cmc", kind: "iv", service: "iv", zone: b.zone, appt: `${b.date} ${b.time}`, service_usd: (priceC / 100).toFixed(2), tip_usd: (tipC / 100).toFixed(2) },
+      line_items: [line("Health service booking — CMC Pharmacy Cabo", priceC / people, people), ...(tipC ? [line("Tip for the care team (optional)", tipC)] : [])],
+      metadata: { folio, brand: "cmc", kind: "iv", service: "iv", zone: b.zone, appt: `${b.date} ${b.time}`, service_usd: (priceC / 100).toFixed(2), tip_usd: (tipC / 100).toFixed(2), people: String(people), ...(src ? { src } : {}) },
       payment_intent_data: { description: `Health service booking ${folio}`, metadata: { folio, brand: "cmc" } },
       success_url: `${origin}/iv-therapy/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/iv-therapy?cancelled=1#book-${drip.id}`,

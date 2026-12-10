@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { DOCTOR_SERVICES, isDirectPay, PLACES, PREFERRED_HOURS, MAX_DAYS, ZONES, placeLabel, zoneLabel, type DoctorServiceId } from "@/lib/booking";
 import { dlabel, money, newNonce, tlabel } from "@/lib/cabotime";
 import { loadDraft, returnNotice, saveDraft } from "@/lib/draft";
+import { visitSource } from "@/lib/source";
+import { track } from "@/lib/track";
 import { readStay } from "@/lib/stay";
 import { SITE } from "@/lib/site";
 import { DateTimePicker } from "@/components/DateTimePicker";
@@ -143,8 +145,8 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
         )}
 
         {step === 4 && (
-          <form method="post" action="/api/book/request" onSubmit={(e) => { if (e.currentTarget.dataset.busy) { e.preventDefault(); return; } e.currentTarget.dataset.busy = "1"; setBusy(true); }}>
-            {([["service", svc], ["from", from ?? PAGE[svc]], ["zone", zone], ["place", home ? place : ""], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["loc", home ? f.loc : ""], ["notes", f.notes], ["nonce", nonce]] as const)
+          <form method="post" action="/api/book/request" onSubmit={(e) => { if (e.currentTarget.dataset.busy) { e.preventDefault(); return; } e.currentTarget.dataset.busy = "1"; setBusy(true); if (pay) track("begin_checkout", { service: svc, modality: home ? "mobile" : "clinic", zone, value: s.priceUsd }); }}>
+            {([["service", svc], ["from", from ?? PAGE[svc]], ["zone", zone], ["place", home ? place : ""], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["loc", home ? f.loc : ""], ["notes", f.notes], ["nonce", nonce], ["src", visitSource()]] as const)
               .map(([n, v]) => <input key={n} type="hidden" name={n} value={v} />)}
             <Rows rows={[
               ["Service", s.short],
@@ -155,6 +157,11 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
               <div className="flex justify-between text-base"><dt className="font-bold">Total (USD, taxes included)</dt><dd className="font-bold text-brand">{money(s.priceUsd)}</dd></div>
               <p className="mt-1 text-xs text-slate-500">{pay ? "Paid now by card with Stripe. 100% refund if we cannot attend you." : "Nothing is charged now."}</p>
             </dl>
+            {pay && (
+              <p className="mt-4 rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+                <b>Confirmed after you book:</b> the doctor, your exact time{home ? " and access to your hotel or villa" : ""}. If we cannot attend you, we refund 100%. Prefer to check first? <a href={wa} target="_blank" rel="noopener" className="font-semibold underline">Ask on WhatsApp</a>.
+              </p>
+            )}
             <h3 className="mt-5 text-sm font-semibold text-navy">What happens next</h3>
             <ol className="mt-1 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-slate-600">
               {pay ? (<>

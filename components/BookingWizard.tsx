@@ -1,19 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { IV, IV_DRIPS, getDrip, ivPrice, type IvModality } from "@/lib/ivtherapy";
+import { IV, IV_DRIPS, IV_GROUP, getDrip, ivPrice, type IvModality } from "@/lib/ivtherapy";
 import { PLACES, ZONES, placeLabel, zoneLabel } from "@/lib/booking";
 import { dlabel, money, newNonce, tlabel } from "@/lib/cabotime";
+import { GroupQuote, PeoplePicker } from "@/components/IvPeople";
 import { loadDraft, returnNotice, saveDraft } from "@/lib/draft";
+import { groupWaHref } from "@/lib/ivgroup";
+import { IV_DRAFT as KEY, readIvStart } from "@/lib/ivstart";
+import { visitSource } from "@/lib/source";
 import { readStay } from "@/lib/stay";
 import { track } from "@/lib/track";
 import { DateTimePicker } from "@/components/DateTimePicker";
 import { Choice, ERRORS, Rows, Section, StickyActions, WizardHeader, field, ghost, primary } from "@/components/WizardParts";
 
 const TIPS = [0, 10, 15, 20];
-const KEY = "cmc_iv_booking";
+
 type Form = { name: string; phone: string; email: string; loc: string; notes: string };
-type Draft = { k: string; mod: IvModality | ""; zone: string; place: string; date: string; time: string; f: Form; tip: number; custom: boolean; customUsd: string; step: number; nonce: string };
+type Draft = { k: string; mod: IvModality | ""; zone: string; place: string; date: string; time: string; f: Form; tip: number; custom: boolean; customUsd: string; step: number; nonce: string; people?: number };
 const EMPTY: Form = { name: "", phone: "", email: "", loc: "", notes: "" };
 
 /**
@@ -25,16 +29,19 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const [init] = useState(() => {
     const d = loadDraft<Draft>(KEY);
     const r = returnNotice();
-    const same = !!d && d.k === drip;
-    return { d: d ? { ...d, k: getDrip(drip) ? drip : d.k, step: same ? d.step : 1 } : null, r, back: same && !!r.kind };
+    const same = !!d && (!drip || d.k === drip); // opened without a drip: continue the booking in progress
+    const grp = d?.mod === "mobile" && (d.people ?? 1) >= IV_GROUP.min; // groups are not paid online: never past step 1
+    return { d: d ? { ...d, k: getDrip(drip) ? drip : d.k, step: same && !grp ? d.step : 1 } : null, r, back: same && !grp && !!r.kind };
   });
   const d = init.d;
+  const [start] = useState(readIvStart); // area, place and people chosen at the top of /iv-therapy
   const [k, setK] = useState(d?.k ?? (getDrip(drip) ? drip : ""));
   const [step, setStep] = useState(!getDrip(k) ? 0 : init.back ? 4 : Math.min(d?.step ?? 1, 4));
-  const [mod, setMod] = useState<IvModality | "">(d?.mod ?? "");
+  const [mod, setMod] = useState<IvModality | "">(d?.mod || (start ? "mobile" : ""));
+  const [people, setPeople] = useState(d?.people ?? start?.people ?? 1);
   const [stay] = useState(readStay); // hotel chosen on a hotel page: area, place and address come pre-filled
-  const [zone, setZone] = useState(d?.zone || stay?.zone || "");
-  const [place, setPlace] = useState(d?.place || (stay?.slug ? "hotel" : ""));
+  const [zone, setZone] = useState(d?.zone || start?.zone || stay?.zone || "");
+  const [place, setPlace] = useState(d?.place || start?.place || (stay?.slug ? "hotel" : ""));
   const [date, setDate] = useState(d?.date ?? "");
   const [time, setTime] = useState(d?.time ?? "");
   const [f, setF] = useState<Form>(() => { const f0 = d?.f ?? EMPTY; return f0.loc || !stay ? f0 : { ...f0, loc: stay.name }; });
@@ -46,16 +53,19 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const [busy, setBusy] = useState(false);
   const notice = init.back ? ERRORS[init.r.code] ?? ERRORS.invalid : "";
 
-  useEffect(() => { saveDraft<Draft>(KEY, { k, mod, zone, place, date, time, f, tip, custom, customUsd, step, nonce }); },
-    [k, mod, zone, place, date, time, f, tip, custom, customUsd, step, nonce]);
+  useEffect(() => { saveDraft<Draft>(KEY, { k, mod, zone, place, date, time, f, tip, custom, customUsd, step, nonce, people }); },
+    [k, mod, zone, place, date, time, f, tip, custom, customUsd, step, nonce, people]);
   // the browser "back" button can show this page from cache with the button still disabled
   useEffect(() => { const on = () => { setBusy(false); document.querySelectorAll<HTMLFormElement>("form[data-busy]").forEach((x) => delete x.dataset.busy); }; window.addEventListener("pageshow", on); return () => window.removeEventListener("pageshow", on); }, []);
   useEffect(() => { const id = requestAnimationFrame(() => document.getElementById("wiz-h")?.closest("dialog")?.scrollTo({ top: 0 })); return () => cancelAnimationFrame(id); }, [step]); // each step starts at the top
 
   const svc = getDrip(k);
-  const price = svc && mod ? ivPrice(svc, mod) : 0;
+  const n = mod === "mobile" ? people : 1;
+  const group = n >= IV_GROUP.min; // not paid online: confirmed on WhatsApp first
+  const unit = svc && mod ? ivPrice(svc, mod) : 0;
+  const price = unit * n;
   const tipUsd = !price || mod !== "mobile" ? 0 : custom ? Math.min(Math.max(Number(customUsd) || 0, 0), price) : Math.round(price * tip) / 100;
-  const whereOk = mod === "clinic" || (mod === "mobile" && !!zone && !!place);
+  const whereOk = mod === "clinic" || (mod === "mobile" && !!zone && !!place && !group);
 
   const validate = () => {
     if (!f.name.trim()) return "Please enter your name.";
@@ -69,7 +79,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const back = () => { if (step <= 1) return onClose?.(); go(step - 1); };
 
   const waText = svc
-    ? `Hi! I would like to book IV therapy: ${svc.name}${mod ? ` (${mod === "clinic" ? "in clinic" : `at my ${placeLabel(place).toLowerCase() || "location"}${zone ? `, ${zoneLabel(zone)}` : ""}`}, ${money(price)})` : ""}${date ? ` on ${dlabel(date)}${time ? `, ${tlabel(time)}` : ""} (Cabo time)` : ""}.`
+    ? `Hi! I would like to book IV therapy: ${svc.name}${n > 1 ? ` for ${n} people` : ""}${mod ? ` (${mod === "clinic" ? "in clinic" : `at my ${placeLabel(place).toLowerCase() || "location"}${zone ? `, ${zoneLabel(zone)}` : ""}`}, ${money(price)})` : ""}${date ? ` on ${dlabel(date)}${time ? `, ${tlabel(time)}` : ""} (Cabo time)` : ""}.`
     : "Hi! I have a question about IV therapy.";
   const waHref = `https://wa.me/${IV.whatsapp}?text=${encodeURIComponent(waText)}`;
   const titles = ["Choose your drip", "Where & price", "Date & time", "Your details", "Review & pay"];
@@ -115,12 +125,18 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-500">Hotels: the nurse checks in at the front desk with your name and room. Villas and gated communities: we confirm gate access with you on WhatsApp before the visit.</p>
                 </Section>
+                <Section title="People">
+                  <PeoplePicker people={people} onChange={setPeople} />
+                  {people === 2 && <p className="mt-2 text-xs text-slate-500">Same drip for both. For different drips, make one booking per person.</p>}
+                  {group && <div className="mt-3"><GroupQuote people={people} /></div>}
+                </Section>
               </>
             )}
-            <p className="mt-4 text-xs text-slate-500">Groups of 3 or more: $139 per person, <a className="font-semibold text-brand underline" href={`https://wa.me/${IV.whatsapp}?text=${encodeURIComponent("Hi! I'd like to book IV therapy for a group.")}`} target="_blank" rel="noopener">booked on WhatsApp</a>.</p>
             <StickyActions>
               <button type="button" className={ghost} onClick={back}>{onClose ? "Close" : "← Back"}</button>
-              <button type="button" className={`${primary} flex-1`} disabled={!whereOk} onClick={next}>{whereOk ? `Continue · ${money(price)}` : !mod ? "Choose where" : !zone ? "Choose your area" : "Choose the place"}</button>
+              {group
+                ? <a href={groupWaHref(people, place, zone)} target="_blank" rel="noopener" className={`${primary} flex-1 text-center`}>Request on WhatsApp</a>
+                : <button type="button" className={`${primary} flex-1`} disabled={!whereOk} onClick={next}>{whereOk ? `Continue · ${money(price)}` : !mod ? "Choose where" : !zone ? "Choose your area" : "Choose the place"}</button>}
             </StickyActions>
           </>
         )}
@@ -157,18 +173,21 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
           <form method="post" action={mod === "mobile" ? "/api/iv-therapy/checkout" : "/api/book/request"} onSubmit={(e) => {
             if (e.currentTarget.dataset.busy) { e.preventDefault(); return; } e.currentTarget.dataset.busy = "1"; // one tap = one booking
             setBusy(true);
-            if (mod === "mobile") track("begin_checkout", { service: "iv", modality: mod, zone, value: price }); // requests are counted on /book/received
+            track("begin_checkout", { service: mod === "mobile" ? "iv" : "iv-clinic", modality: mod, zone, value: price });
           }}>
             {(mod === "mobile"
-              ? [["drip", k], ["mod", mod], ["zone", zone], ["place", place], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["loc", f.loc], ["notes", f.notes], ["tip", custom ? "" : String(tip)], ["tip_usd", custom ? customUsd : ""], ["nonce", nonce]]
-              : [["service", "iv-clinic"], ["from", "/iv-therapy"], ["drip", k], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["notes", f.notes], ["nonce", nonce]]
+              ? [["drip", k], ["mod", mod], ["zone", zone], ["place", place], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["loc", f.loc], ["notes", f.notes], ["tip", custom ? "" : String(tip)], ["tip_usd", custom ? customUsd : ""], ["people", String(people)], ["nonce", nonce], ["src", visitSource()]]
+              : [["service", "iv-clinic"], ["from", "/iv-therapy"], ["drip", k], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["notes", f.notes], ["nonce", nonce], ["src", visitSource()]]
             ).map(([n, v]) => <input key={n} type="hidden" name={n} value={v} />)}
             <Rows rows={[
-              ["Service", svc.name],
+              ["Service", n > 1 ? `${svc.name} × ${n} people` : svc.name],
               ["Where", mod === "clinic" ? "In clinic · Cabo San Lucas" : `${placeLabel(place)} · ${zoneLabel(zone)}`],
               ["Date", dlabel(date)], ["Time", `${tlabel(time)} (Los Cabos)`], ["Name", f.name],
               ...(mod === "mobile" ? [["Location", f.loc] as [string, string]] : []),
             ]} />
+            <p className="mt-4 rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+              <b>Confirmed after you book:</b> {mod === "mobile" ? "the nurse, your exact time and access to your hotel or villa" : "your exact time and the clinic address"}. If we cannot attend you, we refund 100%. Prefer to check first? <a href={waHref} target="_blank" rel="noopener" className="font-semibold underline">Ask on WhatsApp</a>.
+            </p>
             {mod === "mobile" && (
               <fieldset className="mt-4">
                 <legend className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tip for the care team (optional)</legend>
@@ -183,9 +202,9 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
               </fieldset>
             )}
             <dl className="mt-4 rounded-xl border border-line p-4 text-sm">
-              <div className="flex justify-between py-0.5"><dt>Service</dt><dd className="font-semibold">{money(price)}</dd></div>
+              <div className="flex justify-between py-0.5"><dt>{n > 1 ? `Service (${n} × ${money(unit)})` : "Service"}</dt><dd className="font-semibold">{money(price)}</dd></div>
               {mod === "mobile" && <div className="flex justify-between py-0.5"><dt>Tip</dt><dd className="font-semibold">{money(tipUsd)}</dd></div>}
-              <div className="flex justify-between border-t border-line pt-2 text-base"><dt className="font-bold">"Total today"</dt><dd className="font-bold text-brand">{money(price + tipUsd)} USD</dd></div>
+              <div className="flex justify-between border-t border-line pt-2 text-base"><dt className="font-bold">Total today</dt><dd className="font-bold text-brand">{money(price + tipUsd)} USD</dd></div>
             </dl>
             <h3 className="mt-5 text-sm font-semibold text-navy">What happens next</h3>
             <ol className="mt-1 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-slate-600">

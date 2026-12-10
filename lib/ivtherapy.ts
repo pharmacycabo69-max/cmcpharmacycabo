@@ -204,6 +204,10 @@ export const IV_PRICE_NOTES = {
   // Owner, 2026-12-07: groups of 3+ at $139 per person (published), booked on WhatsApp
   groups: "Groups of 3 or more: $139 per person, booked on WhatsApp.",
 };
+/** Same group rule, for the calculators: from 3 people, per person, confirmed on WhatsApp before any payment. */
+export const IV_GROUP = { min: 3, perPerson: 139, max: 20 } as const;
+/** People one online booking can pay for (each at the list price). */
+export const IV_ONLINE_PEOPLE = 2;
 const PENDING_VALIDATION = new Set(["immune-boost"]); // high-dose vitamin C
 /** Descriptive taglines (master data §4.1: no detox/immunity/cure or results claims without clinical evidence). */
 const TAGLINES: Record<string, string> = {
@@ -243,6 +247,13 @@ export function ivPrice(d: Pick<IvDrip, "id" | "priceUsd">, mod: IvModality): nu
   return d.id === "nad-performance" ? CLINIC_PRICE.nad : MULTIVITAMIN_IDS.has(d.id) ? CLINIC_PRICE.multivitamin : CLINIC_PRICE.iv;
 }
 
+/** Booking questions shown on /iv-therapy before the clinical ones. */
+export const IV_BOOKING_FAQ: { q: string; a: string }[] = [
+  { q: "Do you come to hotels and villas in San José del Cabo?", a: "Yes. The nurse goes to hotels, villas and homes in San José del Cabo, at the same price as in Cabo San Lucas. After you book, we confirm on WhatsApp the nurse, the exact time and how to enter your property. We don't have a clinic in San José: in-clinic IV therapy is in Cabo San Lucas." },
+  { q: "How much is IV therapy for a group?", a: `For 1 or 2 people, each person pays the price of the drip, by card when you book. Groups of ${IV_GROUP.min} or more pay $${IV_GROUP.perPerson} per person (USD, taxes included): nothing is paid when you ask, and we confirm nurses, time and access on WhatsApp first. Ask us about NAD+ and Multivitamin for your group.` },
+  { q: "What should I arrange with the hotel?", a: "Ask reception or your concierge if a visiting nurse can come in and what they need to register the visit. If they need the nurse's name, tell us when you book. At a villa, send us the location pin, the gate instructions and who will meet the nurse." },
+];
+
 export const IV_FAQ: { q: string; a: string }[] = [
   {
     "q": "Is IV therapy safe?",
@@ -262,7 +273,7 @@ export const IV_FAQ: { q: string; a: string }[] = [
   },
   {
     "q": "Who should not do IV therapy?",
-    "a": "IV therapy is safe for the vast majority of healthy adults. However, certain conditions require caution or medical supervision: pregnancy and breastfeeding, advanced kidney or heart disease, known component allergies, hemochromatosis, and G6PD deficiency. Our medical team screens for these during your consultation."
+    "a": "Some conditions require caution or medical supervision: pregnancy and breastfeeding, advanced kidney or heart disease, known component allergies, hemochromatosis, and G6PD deficiency. Our medical team screens for these during your consultation."
   },
   {
     "q": "Can you come to my hotel or villa?",
@@ -274,7 +285,7 @@ export const IV_FAQ: { q: string; a: string }[] = [
   },
   {
     "q": "What if I have a reaction during the drip?",
-    "a": "Reactions are rare, and our nursing staff is trained to manage and stop infusions immediately if needed. For your first IV, you can choose an in-clinic session, where you are monitored on site."
+    "a": "Tell your nurse right away: the nurse monitors you and can stop the infusion at any time. For your first IV, you can choose an in-clinic session, where you are monitored on site."
   }
 ];
 

@@ -3,29 +3,28 @@ import { deliveryAreas, hotelName } from "@/lib/content";
 
 /**
  * CMC's own angle on its medical services (SEO plan 2026-12-06): a hotel concierge that brings the pharmacy, the
- * doctor and the IV nurse to the guest's room. Copy is unique to CMC (not shared with the group's other sites) and
+ * doctor and the IV nurse to where the guest is staying (the property decides how far visitors go in). Copy is unique to CMC (not shared with the group's other sites) and
  * links the hotel delivery pages, the local signal the other brands do not have. No affiliation with any hotel.
  */
 type Topic = "iv" | "doctor" | "hotel-doctor";
 
 const COPY: Record<Topic, { title: string; body: string[] }> = {
   iv: {
-    title: "Your IV, arranged like room service",
+    title: "Staying at a resort? How access works",
     body: [
-      "CMC works as a pharmacy concierge for hotel guests. You send one WhatsApp with your hotel or villa and a preferred time, and we organize the nurse, the drip and anything else you need from the pharmacy, delivered together.",
-      "Many resorts only allow visitors through the front desk or the entrance. We coordinate the hand-over with you so the visit fits your hotel's rules.",
+      "Each resort decides how visitors come in. Many ask them to register at the front desk or the entrance. After you book, we agree with you how the nurse enters and where to meet you. Find your hotel below; we are not affiliated with the hotels listed.",
     ],
   },
   doctor: {
     title: "One concierge for the doctor and the pharmacy",
     body: [
-      "Guests usually need two things when they get sick on vacation: someone to see them and whatever the doctor recommends afterwards. With CMC both go through the same WhatsApp: we book the video call or the visit, and we deliver the pharmacy items to your room.",
+      "Guests usually need two things when they get sick on vacation: someone to see them and whatever the doctor recommends afterwards. With CMC both go through the same WhatsApp: we book the video call or the visit, and we deliver the pharmacy items to your hotel or villa.",
     ],
   },
   "hotel-doctor": {
     title: "Built for hotel guests",
     body: [
-      "CMC is a delivery and concierge service for people staying in Los Cabos hotels and villas. The doctor comes to your room, and pharmacy items can arrive with the visit. Find your resort below for delivery details. We are not affiliated with the hotels listed.",
+      "CMC is a delivery and concierge service for people staying in Los Cabos hotels and villas. The doctor visits you where you are staying, under your property's visitor rules, and our pharmacy can deliver what the doctor prescribes. Find your resort below for delivery details. We are not affiliated with the hotels listed.",
     ],
   },
 };

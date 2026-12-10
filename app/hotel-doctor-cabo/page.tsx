@@ -17,9 +17,9 @@ import { videoPaymentsEnabled } from "@/lib/booking";
  * claims, no named visiting physician (assignment depends on availability).
  */
 export const metadata: Metadata = {
-  title: { absolute: "Hotel Doctor in Cabo San Lucas: House Calls $189" },
+  title: { absolute: "Hotel Doctor in Cabo San Lucas & San José del Cabo | $189" },
   description:
-    "English-speaking doctor at your hotel or villa in Cabo San Lucas, San José del Cabo and the Corridor: $189 house call (USD, taxes included), by appointment.",
+    "Book an English-speaking doctor at your hotel or villa in Cabo San Lucas, San José del Cabo and the Corridor. House call $189 USD, taxes included, by appointment.",
   alternates: { canonical: "/hotel-doctor-cabo" },
   openGraph: { url: "/hotel-doctor-cabo", images: ["/opengraph-image"] },
 };
@@ -29,7 +29,7 @@ const book = `${SITE.whatsapp}?text=${encodeURIComponent("Hi! I have a question 
 /** Areas served at the client's location (same wording as the IV page). The doctor travels: no premises claimed there. */
 const AREAS = [
   { id: "cabo-san-lucas", name: "Cabo San Lucas", d: "Marina, Médano Beach, Pedregal, Centro and the hotels toward the Corridor." },
-  { id: "san-jose-del-cabo", name: "San José del Cabo", d: "The Hotel Zone, the Historic District, and homes and villas in town." },
+  { id: "san-jose-del-cabo", name: "San José del Cabo", d: "Yes, the doctor travels to San José: the Hotel Zone, the Historic District, and homes and villas in town. Same price. We confirm availability for your time on WhatsApp after you book." },
   { id: "tourist-corridor", name: "Tourist Corridor", d: "Resorts, villas and gated communities between both towns." },
 ];
 
@@ -48,6 +48,12 @@ const STEPS = [
   ["Book and pay", `Choose your area, hotel, villa or home and a preferred time, then pay $${MEDICAL_PRICES.hotel} USD by card (Stripe). You get a folio and Stripe emails your receipt.`],
   ["We confirm", "We confirm the doctor, the exact time and access to your room or property on WhatsApp. If we cannot attend you, we refund 100%."],
   ["The doctor visits", "Your doctor comes to you. If you need medicine, our pharmacy delivers it."],
+];
+
+const OPTIONS: [string, number, string, string, string][] = [
+  ["At your hotel or villa", MEDICAL_PRICES.hotel, "An in-person exam without leaving where you stay. Cabo San Lucas, San José del Cabo and the Corridor.", "#book-home-visit", "Book a hotel doctor"],
+  ["Video consultation", MEDICAL_PRICES.video, "Advice from your phone, and a prescription when appropriate. No physical exam.", "/doctor-consultation#book-video", "Request a video visit"],
+  ["At the clinic", MEDICAL_PRICES.clinic, "An in-person exam at our associated clinic in Centro, Cabo San Lucas.", "/doctor-consultation#book-clinic-visit", "Book a clinic visit"],
 ];
 
 const FAQ = [
@@ -79,14 +85,14 @@ export default function HotelDoctor() {
           <div>
             <Breadcrumbs items={[{ name: "Doctor consultation", href: "/doctor-consultation" }, { name: "Hotel doctor", href: "/hotel-doctor-cabo" }]} />
             <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-brand">House calls · Los Cabos</p>
-            <h1 className="mt-2 text-4xl font-extrabold leading-[1.1] tracking-tight md:text-5xl">Hotel doctor &amp; house calls in Cabo San Lucas</h1>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">An English-speaking doctor comes to your hotel, villa or home in Cabo San Lucas, San José del Cabo and the Corridor. By appointment.</p>
+            <h1 className="mt-2 text-4xl font-extrabold leading-[1.1] tracking-tight md:text-5xl">English-speaking hotel doctor in Cabo San Lucas &amp; San José del Cabo</h1>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">A doctor comes to your hotel, villa or home in Cabo San Lucas, San José del Cabo and the Tourist Corridor. By appointment.</p>
             <p className="mt-4 flex items-baseline gap-2"><span className="text-4xl font-extrabold text-brand md:text-5xl">${MEDICAL_PRICES.hotel}</span><span className="text-slate-500">USD · taxes included</span></p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <BookDoctorButton service="home-visit" label="Book a hotel or home visit" className="btn btn-primary !px-6 !py-3.5" from="/hotel-doctor-cabo" videoPay={videoPaymentsEnabled()} />
+              <BookDoctorButton service="home-visit" label="Book a hotel doctor" className="btn btn-primary !px-6 !py-3.5" from="/hotel-doctor-cabo" videoPay={videoPaymentsEnabled()} />
               <a href={book} target="_blank" rel="noopener" className="btn btn-outline !px-5 !py-3.5">Help on WhatsApp</a>
             </div>
-            <p className="mt-3 text-sm text-slate-500">Pay by card when you book; 100% refund if we cannot attend you. Or see <Link href="/doctor-consultation" className="font-medium text-brand">video ${MEDICAL_PRICES.video} · clinic ${MEDICAL_PRICES.clinic}</Link>.</p>
+            <p className="mt-3 text-sm text-slate-500">Pay by card when you book. Then we confirm the doctor, your time and resort access on WhatsApp; if we cannot attend you, we refund 100%. Or see <Link href="/doctor-consultation" className="font-medium text-brand">video ${MEDICAL_PRICES.video} · clinic ${MEDICAL_PRICES.clinic}</Link>.</p>
           </div>
           <figure className="relative mx-auto w-full max-w-sm">
             <Image src={DOCTOR.photo} alt={`${DOCTOR.name}, physician at ${DOCTOR.clinic}`} width={720} height={900} priority sizes="(min-width: 768px) 384px, 90vw" className="aspect-[4/5] w-full rounded-3xl object-cover shadow-xl shadow-navy/15" />
@@ -122,7 +128,7 @@ export default function HotelDoctor() {
 
         <section className="py-12" aria-labelledby="how">
           <h2 id="how" className="text-2xl font-bold tracking-tight md:text-3xl">How it works</h2>
-          <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-6 grid gap-4 md:grid-cols-3">
             {STEPS.map(([t, d], i) => (
               <li key={t} className="rounded-2xl bg-surface p-5">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-bold text-brand shadow-sm">{i + 1}</span>
@@ -131,6 +137,20 @@ export default function HotelDoctor() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="pb-8" aria-labelledby="options">
+          <h2 id="options" className="text-2xl font-bold tracking-tight md:text-3xl">Hotel visit, video or clinic?</h2>
+          <ul className="mt-6 grid gap-4 md:grid-cols-3">
+            {OPTIONS.map(([t, price, d, href, cta]) => (
+              <li key={t} className="flex flex-col rounded-2xl border border-line bg-white p-5">
+                <h3 className="font-semibold">{t}</h3>
+                <p className="mt-1 text-2xl font-bold text-brand">${price} <span className="text-sm font-medium text-slate-500">USD</span></p>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{d}</p>
+                <p className="mt-3 text-sm font-semibold">{href.startsWith("#") ? <a href={href} className="text-brand">{cta}</a> : <Link href={href} className="text-brand">{cta}</Link>}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <HotelConcierge topic="hotel-doctor" inset />
@@ -173,9 +193,9 @@ export default function HotelDoctor() {
 
         <section className="mb-6 rounded-3xl bg-navy px-6 py-10 text-center text-white md:px-12">
           <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">Book a doctor at your hotel</h2>
-          <p className="mx-auto mt-2 max-w-xl text-white/80">Tell us where you are staying and when. We confirm the doctor and the time, then you pay ${MEDICAL_PRICES.hotel} USD securely.</p>
+          <p className="mx-auto mt-2 max-w-xl text-white/80">Tell us where you are staying and when, and pay ${MEDICAL_PRICES.hotel} USD by card. Then we confirm the doctor and the time with you.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a href="#book-home-visit" className="btn bg-white !px-6 !py-3.5 text-brand hover:bg-surface">Book a hotel or home visit</a>
+            <a href="#book-home-visit" className="btn bg-white !px-6 !py-3.5 text-brand hover:bg-surface">Book a hotel doctor</a>
             <a href={book} target="_blank" rel="noopener" className="btn border border-white/40 !px-6 !py-3.5 text-white hover:bg-white/10">Help on WhatsApp</a>
           </div>
         </section>

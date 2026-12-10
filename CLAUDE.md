@@ -19,7 +19,7 @@ patient or insurance data, competitor research or business strategy. Those live 
   `components/InsuranceNotice.tsx`. Never promise coverage, direct billing or reimbursement; never accept Mexican
   national insurance; never collect policy documents through the website.
 
-## Bookings and payments (branch feat/bookings-local-seo, 2026-12-08 — pending owner approval to publish)
+## Bookings and payments (published 2026-12-08)
 - Catalog of bookable services: `lib/booking.ts` (zones CSL/SJD/Corridor, places, doctor services, `PAYABLE`).
   Prices only from `lib/team.ts` (`MEDICAL_PRICES`) and `lib/ivtherapy.ts` (`ivPrice(drip, "mobile" | "clinic")`).
 - **Direct pay (owner, 2026-12-08, same as Cabo Walk-In Clinic):** IV at the client's location (`/api/iv-therapy/checkout`,
@@ -34,6 +34,11 @@ patient or insurance data, competitor research or business strategy. Those live 
 - **Video consultations cannot be paid online** until Stripe confirms telemedicine is allowed: env `CMC_PAY_VIDEO=1`.
 - Idempotency: folio derived from a per-form nonce; Resend `Idempotency-Key` on every team email; Stripe
   `idempotencyKey` per folio; webhook emails once per Checkout Session. One paid booking = one email record.
+- Mobile IV: 1–2 people pay online (same drip, list price each, `people` field); 3+ use the owner group rate (`IV_GROUP`) and are
+  confirmed on WhatsApp before any payment. Area, place and people chosen on `/iv-therapy` travel in `lib/ivstart.ts`.
+- Visit channel (`lib/source.ts`): a label such as `organic/google` goes with the booking to the team email and Stripe
+  metadata (`src`). Never search words, referrers or click ids.
+- Pharmacy requests (`/request`) accept a typed list; still nothing is charged. RMC store links: `lib/rmc.ts`.
 - Stripe metadata: folio, brand `cmc`, generic kind/service id, zone, slot and amounts only. Never names, notes,
   symptoms, drips or medicines.
 - Analytics (`lib/track.ts`): begin_booking, booking_request_sent, begin_checkout, medical_payment_confirmed,

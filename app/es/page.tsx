@@ -27,8 +27,8 @@ const INTENTS = [
 const FAQ = [
   { q: "¿Hay una farmacia cerca de mí en Cabo San Lucas?", a: `Sí. La red ${SITE.parent} tiene ${LOCATIONS.length} farmacias en Cabo San Lucas abiertas todos los días (el horario varía por sucursal; Mercado Marina abre 24 horas), y ${SITE.name}, su servicio a domicilio, entrega en hoteles, villas y casas de 8 am a 11:30 pm.` },
   { q: "¿Cuánto cuesta el envío?", a: `Es gratis en pedidos desde $${SITE.freeDeliveryFrom} USD. En pedidos menores confirmamos el costo de envío junto con el total antes de salir.` },
-  { q: "¿Pago en línea?", a: "No en pedidos de farmacia: envías tu solicitud, un farmacéutico confirma disponibilidad y total, y pagas por el medio que acordemos. La sueroterapia reservada en línea se paga completa con tarjeta al reservar; si no podemos atenderte, te reembolsamos el 100%." },
-  { q: "¿Venden medicamentos con receta?", a: "Solo con receta médica válida, como exige la ley mexicana. Si no tienes una, nuestros médicos te atienden por video, en la clínica o en tu hotel." },
+  { q: "¿Pago en línea?", a: "No en pedidos de farmacia: envías tu solicitud, un farmacéutico confirma disponibilidad y total, y pagas por el medio que acordemos. La sueroterapia, la visita médica a tu hotel y la consulta en clínica se pagan con tarjeta al reservar; si no podemos atenderte, te reembolsamos el 100%. La videoconsulta y los estudios son solicitudes: no se cobra nada al enviarlas." },
+  { q: "¿Venden medicamentos con receta?", a: "Sí. La ley mexicana exige receta para antibióticos y medicamentos controlados; los demás se pueden solicitar sin ella y un farmacéutico confirma cada pedido. Si necesitas receta y no tienes una, nuestros médicos te atienden por video, en la clínica o en tu hotel." },
   { q: "¿Aceptan seguros internacionales?", a: "Aceptamos seguros internacionales de gastos médicos y de viaje de Estados Unidos y Canadá, sujetos a verificación de la póliza y confirmación de cobertura, antes de recibir servicios médicos." },
   { q: "¿Es un servicio de urgencias?", a: "No. En una emergencia llama al 911 o acude al hospital más cercano." },
 ];
@@ -47,6 +47,7 @@ export default function Inicio() {
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               <Link href="/request" className="btn btn-primary !py-3.5">Solicitar disponibilidad de medicamentos</Link>
               <Link href="/doctor-consultation" className="btn btn-navy !py-3.5">Reservar atención médica</Link>
+              <Link href="/iv-therapy#book" className="btn btn-outline !py-3.5">Suero a domicilio</Link>
             </div>
             <p className="mt-4 text-sm text-slate-500">Catálogo, reservas y fichas de producto en inglés por ahora; te atendemos en español por WhatsApp ({SITE.whatsappDisplay}) o teléfono ({SITE.phone}).</p>
           </div>
