@@ -43,7 +43,7 @@ export function compose(type: string, o: StripeObj): { subject: string; text: st
     subject: `CMC paid ${folio}: ${usd(o.amount_total)} ${cur}`,
     text: [
       `Folio: ${folio}`, `Type: ${m.kind || "-"}`, m.service ? `Service id: ${m.service}` : "", `Service: $${m.service_usd || "-"}`, `Tip: $${m.tip_usd || "0.00"}`,
-      Number(m.people) > 1 ? `People: ${m.people}` : "", `Total paid: ${usd(o.amount_total)} ${cur}`, m.src ? `Came from: ${m.src}` : "", "Status: payment received.",
+      Number(m.people) > 1 ? `People: ${m.people}` : "", `Total paid: ${usd(o.amount_total)} ${cur}`, m.src ? `Came from: ${m.src}` : "", m.entry ? `First page: ${m.entry}` : "", m.lang === "es" ? "Language: Spanish (the client booked in Spanish)" : "", "Status: payment received.",
       m.kind === "iv" || m.direct === "1"
         ? `Next: confirm ${m.kind === "iv" ? "nurse" : "doctor"} and exact time with the client on WhatsApp (appointment confirmed once agreed). If we cannot attend, refund 100%.`
         : "The time was confirmed before the link was sent: the appointment is now confirmed.",

@@ -1,31 +1,33 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { photo } from "@/components/PageBanner";
+import { Cover } from "@/components/Cover";
+import { StickyBar } from "@/components/StickyBar";
 import { HotelConcierge } from "@/components/HotelConcierge";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { IvMenu } from "@/components/IvMenu";
-import { IvStart } from "@/components/IvStart";
 import { BookingError } from "@/components/BookingError";
 import { RelatedServices } from "@/components/RelatedServices";
 import { JsonLd, faqSchema, orgId } from "@/lib/seo";
-import { IV, IV_BOOKING_FAQ, IV_DRIPS, IV_FAQ, IV_GROUP, IV_PRICE_NOTES } from "@/lib/ivtherapy";
+import { IV, IV_BOOKING_FAQ, IV_DRIPS, IV_FAQ, IV_GROUP } from "@/lib/ivtherapy";
+import { dripHref } from "@/lib/ivpages";
+import { ES_IV, languages } from "@/lib/lang";
 import { abs } from "@/lib/site";
+import { WA, waHref } from "@/lib/whatsapp";
 import { ivPrice } from "@/lib/ivtherapy";
 import { hlabel } from "@/lib/cabotime";
 
 export const metadata: Metadata = {
-  title: { absolute: "Mobile IV Therapy in Cabo San Lucas & San José del Cabo | CMC" },
-  description: "Book mobile IV therapy at your hotel or villa in Cabo San Lucas, San José del Cabo and the Corridor. Standard IV $159 per person, taxes included. Groups welcome.",
-  alternates: { canonical: "/iv-therapy" },
-  openGraph: { url: "/iv-therapy", images: [IV_DRIPS[0].image] },
+  title: { absolute: "Mobile IV Therapy in Cabo San Lucas | Hotel & Villa Visits" },
+  description: "Choose your IV and book it at your hotel or villa in Cabo San Lucas, San José del Cabo or the Corridor. From $159 USD per person, taxes included.",
+  alternates: { canonical: "/iv-therapy", languages: languages("/iv-therapy") },
+  openGraph: { url: "/iv-therapy", title: "Mobile IV Therapy in Cabo San Lucas | Hotel & Villa Visits" },
 };
 
 const BENEFITS = [
   ["Medical assessment first", "Our team reviews your health history and rules out contraindications before any drip."],
   ["Licensed professionals", "Administered by a licensed nurse who monitors you during the session."],
   ["At your hotel or villa", "We come to you across Cabo San Lucas, San José del Cabo and the Corridor, by appointment."],
-  ["Clear pricing", "At your hotel or villa: IV therapy $159, Multivitamin $189, NAD+ $279. USD, taxes included. You pay by card when you book; if we cannot attend you, we refund 100%."],
+  ["Clear pricing", "At your hotel or villa: IV therapy $159, Total Wellness IV $189, NAD+ $279. USD, taxes included. You pay by card when you book; if we cannot attend you, we refund 100%."],
 ];
 const STEPS = [
   ["Consult", "Short assessment with our medical team by phone or in person. We review your health history and rule out contraindications."],
@@ -45,10 +47,11 @@ const RESORT_STEPS = [
 ];
 const ref = IV_DRIPS.find((d) => d.id === "hydration-boost") ?? IV_DRIPS[0];
 const FACTS: [string, string][] = [
-  ["Price", `Standard IV: $${ivPrice(ref, "mobile")} at your hotel or villa · $${ivPrice(ref, "clinic")} in clinic`],
-  ["Groups", `${IV_GROUP.min} or more people: $${IV_GROUP.perPerson} per person at your hotel or villa`],
+  ["First", "Medical assessment by phone or in person, before any drip"],
+  ["Price", "At your hotel or villa: standard IV $159, Total Wellness IV $189, NAD+ $279 USD. In clinic: $129, $154 and $279."],
+  ["Groups", `${IV_GROUP.min} or more people: standard IV $${IV_GROUP.perPerson} per person at your hotel or villa, arranged on WhatsApp`],
   ["Where", "Cabo San Lucas · San José del Cabo · Tourist Corridor"],
-  ["When", `Start times ${hlabel(IV.hours[0])} – ${hlabel(IV.hours[IV.hours.length - 1])}, Los Cabos time, by appointment`],
+  ["When", `Start times ${hlabel(IV.hours[0])} – ${hlabel(IV.hours[IV.hours.length - 1])}, Los Cabos time, by appointment. Book online any time`],
 ];
 const CARE = [
   ["Who comes to you", "A licensed nurse gives the IV and stays with you during the session. The service is booked and coordinated by CMC Pharmacy Cabo."],
@@ -58,60 +61,50 @@ const CARE = [
 const ALL_FAQ = [...IV_BOOKING_FAQ, ...IV_FAQ];
 
 export default function IvTherapy() {
-  const wa = `https://wa.me/${IV.whatsapp}`;
+  const wa = waHref(WA.iv);
   return (
     <>
       <JsonLd data={[
         faqSchema(ALL_FAQ),
         {
           "@context": "https://schema.org", "@type": "Service", name: "Mobile IV therapy in Los Cabos", serviceType: "IV therapy",
-          provider: { "@id": orgId }, areaServed: ["Cabo San Lucas", "San José del Cabo", "Los Cabos"], url: abs("/iv-therapy"),
-          hasOfferCatalog: { "@type": "OfferCatalog", name: "IV drip menu", itemListElement: IV_DRIPS.map((d) => ({ "@type": "Offer", price: d.priceUsd.toFixed(2), priceCurrency: "USD", itemOffered: { "@type": "Service", name: `${d.name} IV drip`, description: `${d.tagline} Includes: ${d.includes}.` } })) },
+          provider: { "@id": orgId }, areaServed: ["Cabo San Lucas", "San José del Cabo", "Tourist Corridor, Los Cabos"], url: abs("/iv-therapy"),
+          hasOfferCatalog: { "@type": "OfferCatalog", name: "IV drip menu", itemListElement: IV_DRIPS.map((d) => ({ "@type": "Offer", price: d.priceUsd.toFixed(2), priceCurrency: "USD", url: abs(dripHref(d.id)), itemOffered: { "@type": "Service", name: `${d.name} IV drip`, url: abs(dripHref(d.id)), description: `${d.tagline} Includes: ${d.includes}.` } })) },
         },
       ]} />
 
-      <section className="relative overflow-hidden bg-surface">
-        {/* Desktop only: lazy + hidden means phones never download it */}
-        <Image src={photo("bay").src} alt="" fill loading="lazy" quality={60} sizes="(min-width: 1024px) 60vw, 1px" className="hidden object-cover object-[50%_65%] lg:block" />
-        <div className="absolute inset-0 hidden bg-gradient-to-r from-white from-30% via-white/80 via-50% to-transparent to-75% lg:block" aria-hidden />
-        <div className="relative mx-auto grid max-w-[76rem] gap-8 px-4 pb-12 pt-6 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:py-16">
-          <div>
-            <Breadcrumbs items={[{ name: "IV therapy", href: "/iv-therapy" }]} />
-            <h1 className="mt-4 text-3xl font-bold leading-[1.1] tracking-tight md:text-5xl">Mobile IV Therapy at Your Hotel or Villa in Los Cabos</h1>
-            <p className="mt-3 max-w-2xl text-slate-600 md:text-lg">A licensed nurse comes to you in <strong>Cabo San Lucas, San José del Cabo and the Tourist Corridor</strong>.</p>
-            <p className="mt-3"><span className="text-3xl font-extrabold text-brand">${ivPrice(ref, "mobile")}</span> <span className="text-sm text-slate-600">USD per person · Standard IV at your hotel or villa, taxes included</span></p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <a href="#book" className="btn btn-primary w-full !px-6 !py-3.5 sm:w-auto">Book mobile IV therapy</a>
-              <a href={wa} target="_blank" rel="noopener" className="btn btn-outline hidden sm:inline-flex">Ask on WhatsApp</a>
-            </div>
-            <p className="mt-3 max-w-xl text-sm text-slate-600">Choose your area and drip, pick a time and pay by card. Then we confirm the nurse and hotel access on WhatsApp.</p>
-            <dl className="mt-5 hidden gap-2 text-sm lg:grid">
-              {FACTS.map(([t, d]) => <div key={t} className="flex gap-2 rounded-lg border border-line bg-white px-3 py-2"><dt className="w-16 shrink-0 font-semibold text-brand">{t}</dt><dd className="text-slate-700">{d}</dd></div>)}
-            </dl>
-          </div>
-          <div>
-            <IvStart price={ivPrice(ref, "mobile")} />
-            <dl className="mt-5 grid gap-2 text-sm lg:hidden">
-              {FACTS.map(([t, d]) => <div key={t} className="flex gap-2 rounded-lg bg-white px-3 py-2 shadow-sm"><dt className="w-16 shrink-0 font-semibold text-brand">{t}</dt><dd className="text-slate-700">{d}</dd></div>)}
-            </dl>
-          </div>
+      <Cover which="bay" alt="Cabo San Lucas bay and Land’s End in soft evening light">
+        <div className="hidden sm:block"><Breadcrumbs items={[{ name: "IV therapy", href: "/iv-therapy" }]} /></div>
+        <h1 className="text-[1.75rem] font-bold leading-[1.12] tracking-tight text-navy sm:mt-4 md:text-5xl">Mobile IV Therapy at Your Hotel or Villa in Los Cabos</h1>
+        <p className="mt-2 max-w-xl text-[15px] leading-snug text-slate-700 md:mt-4 md:text-lg">IV hydration and vitamin drips, given by a licensed nurse in <strong>Cabo San Lucas, the Tourist Corridor and San José del Cabo</strong>.</p>
+        <p className="mt-2.5 leading-tight md:mt-4"><span className="text-sm text-slate-700">From</span> <span className="text-3xl font-extrabold text-navy md:text-4xl">${ivPrice(ref, "mobile")}</span> <span className="text-sm text-slate-700">USD per person at your hotel or villa</span></p>
+        <div id="cover-cta" className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1 md:mt-6">
+          <a href="#drips" className="btn btn-primary w-full justify-center !px-8 !py-3.5 sm:w-auto">Choose your IV</a>
+          <a href={wa} target="_blank" rel="noopener" className="mx-auto inline-flex min-h-11 items-center text-sm font-semibold text-brand-dark underline underline-offset-2 sm:mx-0">Ask on WhatsApp</a>
+        </div>
+      </Cover>
+      <StickyBar hideFor="#cover-cta, #drips" wa={wa} waLabel="Ask on WhatsApp">
+        <p className="shrink-0 text-xs leading-tight text-slate-600">From<b className="block text-lg leading-tight text-navy">${ivPrice(ref, "mobile")} USD</b></p>
+        <a href="#drips" className="btn btn-primary flex-1">Choose your IV</a>
+      </StickyBar>
+
+      <section id="drips" className="scroll-mt-16 bg-ivory" aria-labelledby="menu">
+        <span id="book" className="block scroll-mt-16" />
+        <div className="section !pb-12 !pt-2 lg:!pt-10">
+          <BookingError />
+          <h2 id="menu" className="h2">Choose your IV</h2>
+          <IvMenu drips={IV_DRIPS} />
         </div>
       </section>
 
       <section className="section" aria-labelledby="why">
-        <h2 id="why" className="h2">Why IV therapy</h2>
+        <h2 id="why" className="h2">IV drip at your hotel: what to expect</h2>
+        <dl className="mt-6 grid gap-2 text-sm">
+          {FACTS.map(([t, d]) => <div key={t} className="flex gap-2 rounded-lg border border-line bg-white px-3 py-2"><dt className="w-16 shrink-0 font-semibold text-brand">{t}</dt><dd className="text-slate-700">{d}</dd></div>)}
+        </dl>
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {BENEFITS.map(([t, d]) => <li key={t} className="rounded-xl border border-line p-5"><h3 className="font-semibold">{t}</h3><p className="mt-2 text-sm text-slate-600">{d}</p></li>)}
         </ul>
-      </section>
-
-      <section id="drips" className="scroll-mt-20 bg-surface" aria-labelledby="menu">
-        <div className="section">
-          <BookingError />
-          <h2 id="menu" className="h2">Our IV drip menu</h2>
-          <p className="mt-3 max-w-2xl text-slate-600">At your hotel or villa: $159 per IV therapy, Multivitamin (Myers) $189, NAD+ $279. Prices in USD, taxes included. {IV_PRICE_NOTES.inClinic} {IV_PRICE_NOTES.groups} Pick a drip and a time, then pay by card to book (optional tip). If we cannot attend you, we refund 100%.</p>
-          <IvMenu drips={IV_DRIPS} />
-        </div>
       </section>
 
       <section className="bg-surface" aria-labelledby="how">
@@ -151,9 +144,9 @@ export default function IvTherapy() {
             <li key={t} className="rounded-xl border border-line p-5"><span className="text-sm font-bold text-brand">{i + 1}</span><p className="mt-1 font-semibold">{t}</p><p className="mt-1 text-sm leading-relaxed text-slate-600">{d}</p></li>
           ))}
         </ol>
-        <p className="mt-6 text-sm text-slate-600">Read more: <Link href="/iv-therapy-at-your-resort-cabo" className="font-semibold text-brand">Can I book IV therapy at my resort?</Link> · <Link href="/mobile-iv-therapy-cost-los-cabos" className="font-semibold text-brand">How much does it cost?</Link> · <Link href="/group-iv-therapy-villa-cabo" className="font-semibold text-brand">Group IV at a villa</Link></p>
+        <p className="mt-6 text-sm text-slate-600">Read more: <Link href="/iv-therapy-at-your-resort-cabo" className="font-semibold text-brand">Can I book IV therapy at my resort?</Link> · <Link href="/mobile-iv-therapy-cost-los-cabos" className="font-semibold text-brand">How much does it cost?</Link> · <Link href="/group-iv-therapy-villa-cabo" className="font-semibold text-brand">Group IV at a villa</Link> · <Link href={dripHref("jet-lag-recovery")} className="font-semibold text-brand">After a long flight</Link> · <Link href={dripHref("athletic-performance")} className="font-semibold text-brand">Muscle and athletic recovery</Link> · <Link href={dripHref("beauty-glow")} className="font-semibold text-brand">Glutathione IV</Link> · <Link href={dripHref("myers-cocktail-classic")} className="font-semibold text-brand">Myers&apos; cocktail</Link></p>
         <p className="mt-4 text-sm text-slate-600">East Cape and other areas: by arrangement, <a href={wa} target="_blank" rel="noopener" className="font-semibold text-brand">ask on WhatsApp</a>.</p>
-        <p lang="es" className="mt-4 rounded-xl bg-surface p-4 text-sm text-slate-700"><strong>¿Vives en Los Cabos?</strong> Sueroterapia a domicilio en Cabo San Lucas, San José del Cabo y el Corredor, o en clínica. Elige tu suero arriba o escríbenos por <a href={wa} target="_blank" rel="noopener" className="font-semibold text-brand">WhatsApp</a>.</p>
+        <p lang="es" className="mt-4 rounded-xl bg-surface p-4 text-sm text-slate-700"><strong>¿Prefieres español?</strong> Precios y reserva en <Link href={ES_IV} hrefLang="es" className="font-semibold text-brand">sueros a domicilio en Los Cabos</Link>.</p>
       </section>
 
       <section className="mx-auto max-w-3xl px-4 pb-4" aria-labelledby="safety">

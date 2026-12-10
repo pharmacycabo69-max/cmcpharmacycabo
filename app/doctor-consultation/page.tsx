@@ -5,65 +5,45 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { InsuranceNotice } from "@/components/InsuranceNotice";
 import { RelatedServices } from "@/components/RelatedServices";
 import { JsonLd, faqSchema, orgId } from "@/lib/seo";
+import Link from "next/link";
 import { SITE, abs } from "@/lib/site";
-import { DOCTOR } from "@/lib/team";
-import { BookDoctorButton } from "@/components/BookDoctorButton";
+import { DOCTOR, MEDICAL_PRICES } from "@/lib/team";
+import { DoctorOptions } from "@/components/DoctorOptions";
+import { StickyBar } from "@/components/StickyBar";
 import { videoPaymentsEnabled, type DoctorServiceId } from "@/lib/booking";
+import { ES_CONSULT, languages } from "@/lib/lang";
+import { WA, waHref } from "@/lib/whatsapp";
 
 /**
  * Medical services (master data §2, D12, D17: USD, taxes included). Replaces the imported page, which showed
- * placeholder doctor/reviews and a 24/7 "AI doctor". Team data: lib/team.ts.
+ * placeholder doctor/reviews and an "AI doctor". Team data: lib/team.ts.
  */
 export const metadata: Metadata = {
-  title: { absolute: "English-Speaking Doctor Cabo San Lucas | Video $59" },
+  title: { absolute: "English-Speaking Doctor in Cabo San Lucas | Hotel, Video, Clinic" },
   description:
-    "English-speaking doctor in Cabo San Lucas: video visit $59, clinic visit $99, hotel or villa visit $189 (USD, taxes included). By appointment.",
-  alternates: { canonical: "/doctor-consultation" },
-  openGraph: { url: "/doctor-consultation", images: ["/opengraph-image"] },
+    "Compare three ways to see an English-speaking doctor in Los Cabos: at your hotel $189, video $59 or clinic $99 USD, taxes included. Book online, by appointment.",
+  alternates: { canonical: "/doctor-consultation", languages: languages("/doctor-consultation") },
+  openGraph: { url: "/doctor-consultation", title: "English-Speaking Doctor in Cabo San Lucas | Hotel, Video, Clinic" },
 };
 
-const wa = (text: string) => `${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
-
-const SERVICES: { id: DoctorServiceId; name: string; price: number; where: string; detail: string; cta: string; msg: string }[] = [
-  {
-    id: "video",
-    name: "Video consultation",
-    price: 59,
-    where: "From your phone or laptop, wherever you are staying.",
-    detail: "Advice, prescriptions when appropriate and referrals, without leaving your room.",
-    cta: "Book a video consultation",
-    msg: "Hi! I have a question about a video consultation with a doctor.",
-  },
-  {
-    id: "clinic-visit",
-    name: "Clinic visit",
-    price: 99,
-    where: `At ${DOCTOR.clinic}, our associated clinic in Centro, Cabo San Lucas (${SITE.street.split(",")[0]}). Every day 9:00 am – 11:00 pm.`,
-    detail: "In-person consultation and physical examination.",
-    cta: "Book a clinic visit",
-    msg: "Hi! I have a question about a clinic visit with a doctor.",
-  },
-  {
-    id: "home-visit",
-    name: "Doctor at your hotel or villa",
-    price: 189,
-    where: "At your hotel, villa or home in Cabo San Lucas, San José del Cabo and the Corridor.",
-    detail: "The doctor comes to you; we coordinate access with your hotel.",
-    cta: "Book a hotel or home visit",
-    msg: "Hi! I have a question about a doctor visit at my hotel or villa.",
-  },
+const SERVICES: { id: DoctorServiceId; name: string; price: number; url: string }[] = [
+  { id: "home-visit", name: "Doctor at your hotel or villa", price: MEDICAL_PRICES.hotel, url: "/hotel-doctor-cabo" },
+  { id: "video", name: "Video consultation", price: MEDICAL_PRICES.video, url: "/doctor-consultation" },
+  { id: "clinic-visit", name: "Clinic visit", price: MEDICAL_PRICES.clinic, url: "/doctor-consultation" },
 ];
 
-const STEPS = [
-  ["Book online", "Choose the service and a preferred time (Los Cabos time). Hotel and clinic visits are paid by card when you book; video consultations are a request, nothing charged online."],
+const steps = (videoPay: boolean) => [
+  ["Book online", `Choose the service and a preferred time (Los Cabos time). ${videoPay ? "You pay by card when you book." : "Hotel and clinic visits are paid by card when you book; video consultations are a request, nothing charged online."}`],
   ["We confirm", "We confirm the doctor and the exact time on WhatsApp. If we cannot attend you, we refund 100%."],
   ["Consultation", "The doctor assesses you and, when appropriate, gives you a prescription valid in Mexico."],
   ["Medicine delivered", "If you need medicine, our pharmacy delivers it to you, every day 8:00 am – 11:30 pm."],
 ];
 
 const FAQ = [
-  { q: "How much does a doctor visit cost in Cabo?", a: "Video consultation $59, clinic visit $99 and a doctor at your hotel or villa $189. Prices are in US dollars and include taxes." },
-  { q: "Are you available after hours?", a: "The clinic is open every day from 9:00 am to 11:00 pm." },
+  { q: "How much does a doctor visit cost in Cabo?", a: "A doctor at your hotel or villa is $189, a video consultation $59 and a clinic visit $99. Prices are in US dollars and include taxes. Medicine and tests are quoted separately." },
+  { q: "Can I see a doctor online in Cabo?", a: "Yes, by video call from your phone or laptop, in English or Spanish. There is no physical exam, so the doctor may tell you that you need to be seen in person." },
+  { q: "Where is the clinic?", a: `At ${DOCTOR.clinic}, our associated clinic at ${SITE.street.split(",")[0]}, Centro, Cabo San Lucas. Open every day from 9:00 am to 11:00 pm.` },
+  { q: "Are you available after hours?", a: "You can book online at any time of day. The clinic is open every day from 9:00 am to 11:00 pm; hotel visits and video consultations are by appointment and we confirm the time with you." },
   { q: "Is this an emergency service?", a: "No. We provide general medical consultations by appointment. In an emergency, call 911 or go to the nearest hospital." },
   { q: "Can the doctor give me a prescription?", a: "Yes, when it is medically appropriate after the consultation. Prescription medicines can then be dispensed by our pharmacy and delivered to you." },
   { q: "Do you accept travel insurance?", a: "We accept international health and travel insurance from the United States and Canada, subject to policy verification and coverage confirmation. Contact our team before the visit to verify your eligibility and payment arrangements." },
@@ -78,7 +58,7 @@ export default function DoctorConsultation() {
     itemListElement: SERVICES.map((s, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      item: { "@type": "Service", name: s.name, provider: { "@id": orgId }, areaServed: "Los Cabos", offers: { "@type": "Offer", price: s.price.toFixed(2), priceCurrency: "USD", url: abs("/doctor-consultation") } },
+      item: { "@type": "Service", name: s.name, provider: { "@id": orgId }, areaServed: "Los Cabos", offers: { "@type": "Offer", price: s.price.toFixed(2), priceCurrency: "USD", url: abs(s.url) } },
     })),
   };
   const physician = {
@@ -93,40 +73,27 @@ export default function DoctorConsultation() {
     image: abs(DOCTOR.photo),
   };
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-5 md:py-10">
       <JsonLd data={[offers, faqSchema(FAQ), physician]} />
       <Breadcrumbs items={[{ name: "Doctor consultation", href: "/doctor-consultation" }]} />
-      <h1 className="mt-5 text-3xl font-bold tracking-tight md:text-4xl">English-speaking doctor in Cabo San Lucas</h1>
-      <p className="mt-4 max-w-2xl text-slate-600">
-        Bilingual general medical consultations by video, at our associated clinic or at your hotel or villa, by appointment. Prices in US dollars, taxes included.
+      <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight md:text-4xl">English-speaking doctor in Cabo San Lucas</h1>
+      <p className="mb-4 mt-2 max-w-2xl text-slate-600">
+        See a doctor at your hotel, by video or at the clinic, by appointment. USD, taxes included.
       </p>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <BookDoctorButton service="video" label={`Book a video consultation · $${SERVICES[0].price}`} className="btn btn-primary !px-6 !py-3.5" from="/doctor-consultation" videoPay={videoPay} />
-        <a href={wa(SERVICES[0].msg)} target="_blank" rel="noopener" className="btn btn-outline !px-5 !py-3.5">Help on WhatsApp</a>
-      </div>
-
-      <ul className="mt-8 grid gap-5 md:grid-cols-3">
-        {SERVICES.map((s) => (
-          <li key={s.name} className="flex flex-col rounded-2xl border border-line bg-white p-6">
-            <h2 className="text-lg font-semibold">{s.name}</h2>
-            <p className="mt-1 text-3xl font-bold text-brand">${s.price}<span className="ml-1 text-sm font-medium text-slate-500">USD</span></p>
-            <p className="mt-3 text-sm text-slate-700">{s.where}</p>
-            <p className="mt-2 text-sm text-slate-600">{s.detail}</p>
-            <div className="mt-auto pt-5">
-              {s.id === "video"
-                ? <a href="#book-video" className="btn btn-primary w-full justify-center">{s.cta}</a>
-                : <BookDoctorButton service={s.id} label={s.cta} className="btn btn-primary w-full justify-center" from="/doctor-consultation" videoPay={videoPay} />}
-              <a href={wa(s.msg)} target="_blank" rel="noopener" className="mt-2 block text-center text-sm font-semibold text-brand">Questions? WhatsApp</a>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <DoctorOptions from="/doctor-consultation" videoPay={videoPay} />
+      <StickyBar hideFor="#doctor-options" wa={waHref(WA.doctor)} waLabel="Ask on WhatsApp">
+        <p className="shrink-0 text-xs leading-tight text-slate-600">From<b className="block text-lg leading-tight text-navy">${MEDICAL_PRICES.video} USD</b></p>
+        <a href="#doctor-options" className="btn btn-primary flex-1 !px-3">Hotel, video or clinic</a>
+      </StickyBar>
+      <p className="mt-4 text-sm text-slate-600">
+        Staying at a hotel or villa? <Link href="/hotel-doctor-cabo" className="font-semibold text-brand underline">How a hotel doctor visit works</Link>. Not sure which one? <a href={waHref(WA.doctor)} target="_blank" rel="noopener" className="font-semibold text-brand underline">Ask on WhatsApp</a>. <span lang="es">En español: <Link href={ES_CONSULT} hrefLang="es" className="font-semibold text-brand underline">consulta médica</Link>.</span>
+      </p>
 
       <section className="mt-10 grid items-center gap-6 rounded-2xl border border-line bg-white p-6 md:grid-cols-[240px_1fr]" aria-labelledby="doctor">
         {/* Photo supplied and assigned by the owner (24 Nov 2026) */}
-        <Image src={DOCTOR.photo} alt={`${DOCTOR.name}, physician at ${DOCTOR.clinic}`} width={720} height={900} sizes="(min-width: 768px) 240px, 100vw" className="mx-auto w-full max-w-[280px] rounded-xl object-cover shadow-sm" />
+        <Image src={DOCTOR.photo} alt={`${DOCTOR.name}, physician at ${DOCTOR.clinic}`} width={720} height={900} sizes="(min-width: 768px) 240px, 280px" loading="eager" className="mx-auto aspect-square w-full max-w-[240px] rounded-xl object-cover object-top shadow-sm" />
         <div>
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Your doctor</p>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Our doctor</p>
         <h2 id="doctor" className="mt-1 text-xl font-semibold">{DOCTOR.name}</h2>
         <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
           <div><dt className="text-slate-500">Degree</dt><dd className="font-medium">{DOCTOR.degree}</dd></div>
@@ -146,7 +113,7 @@ export default function DoctorConsultation() {
       <section className="mt-12" aria-labelledby="how">
         <h2 id="how" className="text-xl font-semibold">How it works</h2>
         <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map(([t, d], i) => (
+          {steps(videoPay).map(([t, d], i) => (
             <li key={t} className="rounded-2xl bg-brand-soft p-5">
               <p className="text-sm font-bold text-brand">Step {i + 1}</p>
               <p className="mt-1 font-semibold">{t}</p>

@@ -45,6 +45,17 @@ export const NAV = [
   { href: "/doctor-consultation", label: "Doctors" },
   { href: "/iv-therapy", label: "IV Therapy" },
 ];
+/** Spanish pages (/es…): the same menu, to the Spanish version of each service when there is one. */
+export const NAV_ES = [
+  { href: "/shop", label: "Farmacia" },
+  { href: "/es/consulta-medica", label: "Médicos" },
+  { href: "/es/sueros-a-domicilio", label: "Sueros" },
+];
+export const MORE_SERVICES_ES: { title: string; links: [string, string][] }[] = [
+  { title: "Atención médica", links: [["/es/medico-a-domicilio", "Médico a domicilio"], ["/es/consulta-medica", "Consulta médica y video"], ["/es/sueros-a-domicilio", "Sueros a domicilio"], ["/lab-tests-imaging", "Laboratorio e imagen (inglés)"]] },
+  { title: "Farmacia", links: [["/es", "Farmacia a domicilio"], ["/price-list", "Lista de precios (inglés)"], ["/delivery-areas", "Hoteles y zonas (inglés)"], ["/locations", "Nuestras 5 farmacias (inglés)"]] },
+  { title: "Ayuda", links: [["/international-insurance", "Seguro internacional (inglés)"], ["/contact-us", "Contacto (inglés)"], ["/", "English"]] },
+];
 export const MORE_SERVICES: { title: string; links: [string, string][] }[] = [
   { title: "Medical care", links: [["/hotel-doctor-cabo", "Doctor at your hotel"], ["/lab-tests-imaging", "Lab tests, X-ray & ultrasound"], ["/aesthetic-medicine", "Aesthetic medicine"], ["/prescription-requirements", "Prescriptions in Mexico"]] },
   { title: "Pharmacy", links: [["/price-list", "Price list"], ["/delivery-areas", "Hotels & delivery areas"], ["/locations", "Our 5 pharmacies"], ["/for-concierges", "For hotels & concierges"]] },

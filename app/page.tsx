@@ -9,6 +9,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { RmcStoreLinks } from "@/components/RmcStores";
 import { StoreCard } from "@/components/StoreCard";
 import { categoryContent } from "@/lib/category-content";
+import { videoPaymentsEnabled } from "@/lib/booking";
 import { deliveryAreas, hotelName, posts } from "@/lib/content";
 import { LOCATIONS } from "@/lib/locations";
 import { categoryBySlug, products } from "@/lib/products";
@@ -34,7 +35,7 @@ type Icon = ComponentType<{ className?: string }>;
 const INTENTS: { icon: Icon; t: string; d: string; href: string; cta: string }[] = [
   { icon: IconPill, t: "I need medication", d: "Build a request; a pharmacist confirms availability and total.", href: "/shop", cta: "Order medicine" },
   { icon: IconStethoscope, t: "I need a doctor", d: `Video $${MEDICAL_PRICES.video}, clinic $${MEDICAL_PRICES.clinic}, at your hotel $${MEDICAL_PRICES.hotel}.`, href: "/doctor-consultation", cta: "Book medical care" },
-  { icon: IconDrip, t: "I need IV therapy", d: "From $159 at your hotel or villa, after a medical assessment.", href: "/iv-therapy#book", cta: "Book mobile IV therapy" },
+  { icon: IconDrip, t: "I need IV therapy", d: "From $159 at your hotel or villa, after a medical assessment.", href: "/iv-therapy", cta: "Book mobile IV therapy" },
   { icon: IconFlask, t: "I need a medical test", d: "Lab tests, X-ray and ultrasound, coordinated by our doctors.", href: "/lab-tests-imaging", cta: "Request a quote" },
   { icon: IconCard, t: "I have travel insurance", d: "US & Canadian policies, verified before your visit.", href: "/international-insurance", cta: "Verify my insurance" },
   { icon: IconSparkle, t: "Aesthetic medicine", d: "Lip fillers, botulinum toxin, rejuvenation, brightening.", href: "/aesthetic-medicine", cta: "See treatments" },
@@ -49,7 +50,7 @@ const STEPS = [
 const FAQ = [
   { q: "Is there a pharmacy near me in Cabo San Lucas?", a: `Yes. The ${SITE.parent} network has ${LOCATIONS.length} pharmacies in Cabo San Lucas open every day (hours vary by store; Mercado Marina is open 24 hours), and ${SITE.name}, its delivery service, brings medicine to your hotel, villa or home from 8 am to 11:30 pm.` },
   { q: "Do you deliver to my hotel?", a: "We deliver to hotels, resorts, villas and vacation rentals in Cabo San Lucas, San José del Cabo and the Corridor. Some hotels only accept deliveries at the front desk or the entrance; we coordinate the hand-over with you." },
-  { q: "Do I pay online?", a: "Not for pharmacy orders. You send a request, a pharmacist confirms availability and the total, and you pay through the channel we agree on. IV therapy, hotel doctor visits and clinic visits are paid by card when you book; if we cannot attend you, we refund 100%. Video consultations and tests are requests: nothing is charged when you send them." },
+  { q: "Do I pay online?", a: `Not for pharmacy orders. You send a request, a pharmacist confirms availability and the total, and you pay through the channel we agree on. IV therapy, hotel doctor visits${videoPaymentsEnabled() ? ", video consultations" : ""} and clinic visits are paid by card when you book; if we cannot attend you, we refund 100%. ${videoPaymentsEnabled() ? "Tests are requests" : "Video consultations and tests are requests"}: nothing is charged when you send them.` },
   { q: "Do I need a prescription?", a: "A prescription is needed only for antibiotics and controlled medicines, as Mexican law requires. Other medicines can be requested without one; a pharmacist confirms every request before delivery. If you need a prescription and don't have one, our English-speaking doctors can see you by video, at the clinic or at your hotel." },
   { q: "Do you accept travel insurance?", a: "We accept international health and travel insurance from the United States and Canada, subject to policy verification and coverage confirmation. Contact our team to verify your eligibility and payment arrangements before receiving medical services." },
   { q: "Is this an emergency service?", a: "No. In an emergency, call 911 or go to the nearest hospital." },
@@ -83,8 +84,8 @@ export default function Home() {
             <h1 className="mt-5 font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-tight text-navy sm:text-6xl">Pharmacy delivery to your hotel in Cabo San Lucas</h1>
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">Medical care and pharmacy delivery in Los Cabos. English-speaking pharmacists and doctors, to your hotel, villa or home.</p>
             <div className="mt-5 grid grid-cols-2 gap-2.5">
-              <Link href="/iv-therapy#book" className="btn btn-navy !px-3 !py-3.5 text-center">Book mobile IV therapy</Link>
-              <Link href="/hotel-doctor-cabo" className="btn btn-navy !px-3 !py-3.5 text-center">Book a hotel doctor</Link>
+              <Link href="/iv-therapy" className="btn btn-navy !px-3 !py-3.5 text-center">Mobile IV Therapy</Link>
+              <Link href="/hotel-doctor-cabo" className="btn btn-navy !px-3 !py-3.5 text-center">Hotel Doctor</Link>
               <Link href="/request" className="btn btn-primary col-span-2 !py-3.5">Request pharmacy delivery</Link>
             </div>
             <HeroSearch />

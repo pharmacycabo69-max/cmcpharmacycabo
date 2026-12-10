@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { JsonLd, breadcrumbSchema, type Crumb } from "@/lib/seo";
 
-export function Breadcrumbs({ items }: { items: Crumb[] }) {
-  const all = [{ name: "Home", href: "/" }, ...items];
+export function Breadcrumbs({ items, home = { name: "Home", href: "/" } }: { items: Crumb[]; home?: Crumb }) {
+  const all = [home, ...items];
   return (
     <>
       <JsonLd data={breadcrumbSchema(all)} />

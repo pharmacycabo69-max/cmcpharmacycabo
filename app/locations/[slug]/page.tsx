@@ -85,7 +85,7 @@ export default async function LocationPage({ params }: Props) {
       <section className="mt-12" aria-labelledby="svc">
         <h2 id="svc" className="h2">Services</h2>
         <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-          {[["/iv-therapy", "IV therapy at your hotel or villa"], ["/doctor-consultation", "Doctor consultation"], ["/delivery-areas", "Pharmacy delivery"]].map(([href, label]) => (
+          {[["/iv-therapy", "IV therapy at your hotel or villa"], ["/iv-therapy/jet-lag-recovery", "IV after a long flight"], ["/hotel-doctor-cabo", "Doctor at your hotel"], ["/delivery-areas", "Pharmacy delivery"]].map(([href, label]) => (
             <li key={href}><Link href={href} className="block h-full rounded-xl border border-line p-4 text-sm font-medium transition hover:border-brand hover:text-brand">{label}</Link></li>
           ))}
         </ul>

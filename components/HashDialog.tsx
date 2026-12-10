@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { track, type TrackParams } from "@/lib/track";
+import { trackOnce, type TrackParams } from "@/lib/track";
 
 /**
  * Button + native <dialog> (focus trap, Esc, backdrop) deep-linked by #<hashId>.
@@ -22,12 +22,15 @@ export function HashDialog({ hashId, label, className, ariaLabel, track: trackPa
       if (!el || el.open) return;
       setOpen(true); el.showModal(); el.scrollTop = 0; document.body.style.overflow = "hidden";
       if (location.hash !== `#${hashId}`) history.replaceState(history.state, "", `${location.pathname}${location.search}#${hashId}`);
-      track("begin_booking", trackParams);
+      trackOnce(`begin-${trackParams?.service ?? hashId}`, "begin_booking", trackParams); // once per service and tab: coming back from Stripe is the same booking
     };
     showRef.current = show;
     const onClose = () => {
       setOpen(false); document.body.style.overflow = "";
-      if (location.hash === `#${hashId}`) history.replaceState(history.state, "", location.pathname + location.search);
+      // "?cancelled=1" / "?error=" belong to the booking just closed: another one must not start with that notice
+      const q = new URLSearchParams(location.search);
+      q.delete("cancelled"); q.delete("error");
+      if (location.hash === `#${hashId}`) history.replaceState(history.state, "", location.pathname + (q.size ? `?${q}` : ""));
     };
     const onHash = () => { if (location.hash === `#${hashId}`) show(); };
     el?.addEventListener("close", onClose);

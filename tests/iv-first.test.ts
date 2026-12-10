@@ -10,9 +10,9 @@ const src = (p: string) => readFileSync(new URL("../" + p, import.meta.url), "ut
 
 test("IV page: agreed title, H1 and main button", () => {
   const s = src("app/iv-therapy/page.tsx");
-  assert.ok(s.includes("Mobile IV Therapy in Cabo San Lucas & San José del Cabo | CMC"));
+  assert.ok(s.includes("Mobile IV Therapy in Cabo San Lucas | Hotel & Villa Visits"));
   assert.ok(s.includes(">Mobile IV Therapy at Your Hotel or Villa in Los Cabos</h1>"));
-  assert.ok(s.includes(">Book mobile IV therapy</a>"));
+  assert.ok(s.includes(">Choose your IV</a>"));
   assert.doesNotMatch(s, /pharmaceutical-grade|Cabo-trusted/i, "unverified claims stay out");
 });
 
@@ -45,7 +45,7 @@ test("pharmacy request: accepts a typed list and never charges", () => {
 });
 
 test("a paid booking is counted with its real service, after the payment is verified", () => {
-  const s = src("app/book/paid/page.tsx");
+  const s = src("components/PaidSummary.tsx");
   assert.ok(s.includes("{ours && <TrackOnLoad"));
   assert.ok(s.includes("service: m.service"));
 });

@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { QUIET_PATHS } from "@/components/WhatsAppFab";
 
+const SERVICE = /^\/(iv-therapy|hotel-doctor-cabo|doctor-consultation|es\/.+)(\/|$)/;
+
 declare global {
   interface Window { FaqBotApi?: { refresh: () => void } }
 }
@@ -19,6 +21,8 @@ export function FaqBot() {
   const pathname = usePathname();
   // Client-side navigation: switch EN/ES (/es) and hide on checkout pages
   useEffect(() => { window.FaqBotApi?.refresh(); }, [pathname]);
+  // Phones, pages where people choose and pay for a service: no round button over the cards (see globals.css)
+  useEffect(() => { document.documentElement.toggleAttribute("data-service", SERVICE.test(pathname ?? "")); }, [pathname]);
   // Phones: the round button steps aside while reading (see globals.css) and comes back on scrolling up
   useEffect(() => {
     let last = window.scrollY;

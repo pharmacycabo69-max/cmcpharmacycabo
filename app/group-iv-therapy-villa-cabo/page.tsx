@@ -3,6 +3,7 @@ import Link from "next/link";
 import { GuidePage } from "@/components/GuidePage";
 import { groupWaHref } from "@/lib/ivgroup";
 import { IV_GROUP } from "@/lib/ivtherapy";
+import { dripHref } from "@/lib/ivpages";
 import { SITE } from "@/lib/site";
 
 /** Guide: logistics of a group IV at a villa. Group rate from lib/ivtherapy; the team confirms everything before any payment. */
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 const FAQ = [
-  { q: "How much is group IV therapy at a villa in Cabo?", a: `$${IV_GROUP.perPerson} USD per person from ${IV_GROUP.min} people, taxes included. Ask us about NAD+ and Multivitamin for your group.` },
+  { q: "How much is group IV therapy at a villa in Cabo?", a: `$${IV_GROUP.perPerson} USD per person from ${IV_GROUP.min} people, taxes included. Ask us about NAD+ and Total Wellness IV for your group.` },
   { q: "Do we pay when we request it?", a: "No. First we confirm nurses, time and access on WhatsApp. Then we tell you how to pay." },
   { q: "Can everyone choose a different drip?", a: "Tell us how many people want each drip when you write. Each person also needs their own medical assessment before the drip." },
 ];
@@ -39,13 +40,13 @@ export default function IvGroupGuide() {
       sections={[
         { id: "send", h: "1. What one person sends us", body: (
           <ul>
-            <li>How many people, and how many of each drip. You can look at the <Link href="/iv-therapy#drips">drip menu</Link> together first.</li>
+            <li>How many people, and how many of each drip. In the <Link href="/iv-therapy#group-iv">drip menu</Link> you can mark who wants what, for example <Link href={dripHref("jet-lag-recovery")}>after a flight</Link>, <Link href={dripHref("athletic-performance")}>after golf</Link> or <Link href={dripHref("hydration-boost")}>hydration</Link>.</li>
             <li>The date and the time you prefer, plus a second option.</li>
             <li>The location pin of the villa and the gate instructions.</li>
           </ul>
         ) },
         { id: "price", h: "2. The price", body: (
-          <p>{[3, 4, 6].map((n) => `${n} people: $${n * IV_GROUP.perPerson} USD`).join(" · ")}. Taxes included. These totals are for standard drips; we quote NAD+ and Multivitamin with your group.</p>
+          <p>{[3, 4, 6].map((n) => `${n} people: $${n * IV_GROUP.perPerson} USD`).join(" · ")}. Taxes included. These totals are for standard drips; we quote NAD+ and Total Wellness IV with your group.</p>
         ) },
         { id: "assess", h: "3. Each person has their own assessment", body: (
           <p>Our medical team reviews the health history of every person before the drip. If IV therapy is not suitable for someone, that person does not get it. Please don&apos;t send other people&apos;s health details in the group message.</p>
