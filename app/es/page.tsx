@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { HeroSearch } from "@/components/HeroSearch";
 import { IconArrow, IconCard, IconDrip, IconFlask, IconPill, IconSparkle, IconStethoscope } from "@/components/Icons";
+import { ES_DOCTOR, ES_IV } from "@/lib/lang";
 import { LOCATIONS } from "@/lib/locations";
 import { JsonLd, faqSchema } from "@/lib/seo";
 import { SITE } from "@/lib/site";
@@ -17,8 +18,8 @@ export const metadata: Metadata = {
 
 const INTENTS = [
   { icon: IconPill, t: "Necesito medicamentos", d: "Arma tu solicitud; un farmacéutico confirma disponibilidad y total.", href: "/shop" },
-  { icon: IconStethoscope, t: "Necesito un médico", d: `Video $${MEDICAL_PRICES.video}, clínica $${MEDICAL_PRICES.clinic}, en tu hotel $${MEDICAL_PRICES.hotel} USD.`, href: "/doctor-consultation" },
-  { icon: IconDrip, t: "Necesito sueroterapia", d: "En tu hotel o villa, después de una valoración médica.", href: "/iv-therapy" },
+  { icon: IconStethoscope, t: "Necesito un médico", d: `Video $${MEDICAL_PRICES.video}, clínica $${MEDICAL_PRICES.clinic}, en tu hotel $${MEDICAL_PRICES.hotel} USD.`, href: ES_DOCTOR },
+  { icon: IconDrip, t: "Necesito sueroterapia", d: "En tu hotel, villa o casa desde $159 USD, después de una valoración médica.", href: ES_IV },
   { icon: IconFlask, t: "Necesito un estudio", d: "Laboratorio, rayos X y ultrasonido, coordinados por nuestros médicos.", href: "/lab-tests-imaging" },
   { icon: IconCard, t: "Tengo seguro de viaje", d: "Pólizas de EE. UU. y Canadá, verificadas antes de la consulta.", href: "/international-insurance" },
   { icon: IconSparkle, t: "Medicina estética", d: "Labios, toxina botulínica, rejuvenecimiento y luminosidad facial.", href: "/aesthetic-medicine" },
@@ -46,10 +47,10 @@ export default function Inicio() {
             <HeroSearch lang="es" />
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               <Link href="/request" className="btn btn-primary !py-3.5">Solicitar disponibilidad de medicamentos</Link>
-              <Link href="/doctor-consultation" className="btn btn-navy !py-3.5">Reservar atención médica</Link>
-              <Link href="/iv-therapy#book" className="btn btn-outline !py-3.5">Suero a domicilio</Link>
+              <Link href={ES_DOCTOR} className="btn btn-navy !py-3.5">Reservar atención médica</Link>
+              <Link href={`${ES_IV}#book`} className="btn btn-outline !py-3.5">Suero a domicilio</Link>
             </div>
-            <p className="mt-4 text-sm text-slate-500">Catálogo, reservas y fichas de producto en inglés por ahora; te atendemos en español por WhatsApp ({SITE.whatsappDisplay}) o teléfono ({SITE.phone}).</p>
+            <p className="mt-4 text-sm text-slate-500">El catálogo de farmacia está en inglés por ahora; las reservas de médico y suero ya están en español. También te atendemos en español por WhatsApp ({SITE.whatsappDisplay}) o teléfono ({SITE.phone}).</p>
           </div>
           <div className="relative aspect-[4/3.4] overflow-hidden rounded-[2rem] shadow-2xl shadow-navy/20">
             <Image src="/locations/plaza-gali/05-counter-team.jpg" alt="Farmacéutica en el mostrador de nuestra farmacia Plaza Gali en Cabo San Lucas" fill priority sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
@@ -92,7 +93,7 @@ export default function Inicio() {
               <li key={String(k)} className="card p-4 text-center"><p className="font-display text-2xl font-extrabold text-brand">${v}</p><p className="text-sm text-slate-600">{k}</p></li>
             ))}
           </ul>
-          <Link href="/doctor-consultation" className="mt-6 inline-flex items-center gap-1.5 font-semibold text-brand">Reservar una consulta<IconArrow /></Link>
+          <Link href={ES_DOCTOR} className="mt-6 inline-flex items-center gap-1.5 font-semibold text-brand">Reservar una consulta<IconArrow /></Link>
         </div>
       </section>
 

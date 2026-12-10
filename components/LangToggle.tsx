@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { langOf, otherLang } from "@/lib/lang";
 
-/** EN/ES switch. Only the home page has a Spanish version so far; other pages link to it. */
+/** EN/ES switch: the same page in the other language when it exists (lib/lang.ts), otherwise the closest one. */
 export function LangToggle({ className = "", long = false }: { className?: string; long?: boolean }) {
-  const es = usePathname()?.startsWith("/es") ?? false;
-  const href = es ? "/" : "/es";
+  const path = usePathname() ?? "/";
+  const es = langOf(path) === "es";
+  const href = otherLang(path);
   if (long) return <Link href={href} hrefLang={es ? "en" : "es"} className={className}>{es ? "English" : "Español"}</Link>;
   return (
     <Link href={href} hrefLang={es ? "en" : "es"} aria-label={es ? "English version" : "Versión en español"}

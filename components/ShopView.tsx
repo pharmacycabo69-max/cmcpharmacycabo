@@ -95,7 +95,7 @@ export function ShopView({ base, params, category }: { base: string; params: Par
             ))}
           </ol>
           <p className="mt-5 text-sm text-slate-600">
-            Looking for prices? See the <Link href="/price-list" className="font-medium text-brand">Cabo pharmacy price list</Link>. Need a prescription? <Link href="/doctor-consultation" className="font-medium text-brand">See an English-speaking doctor</Link> by appointment, or find <Link href="/locations" className="font-medium text-brand">a pharmacy near you</Link>.
+            Looking for prices? See the <Link href="/price-list" className="font-medium text-brand">Cabo pharmacy price list</Link>. Need a prescription or a consultation first? <Link href="/hotel-doctor-cabo" className="font-medium text-brand">Doctor at your hotel</Link> or <Link href="/doctor-consultation#book-video" className="font-medium text-brand">by video</Link>, by appointment, or find <Link href="/locations" className="font-medium text-brand">a pharmacy near you</Link>.
           </p>
         </section>
       )}

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { allPages } from "@/lib/content";
 import { LOCATIONS } from "@/lib/locations";
 import { categories, isIndexableCategory, products } from "@/lib/products";
+import { ES_DOCTOR, ES_IV } from "@/lib/lang";
 import { SITE } from "@/lib/site";
 
 const CHUNK = 1000;
@@ -38,6 +39,8 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
       { url: u("/locations"), priority: 0.8 },
       { url: u("/international-insurance"), priority: 0.7, changeFrequency: "monthly" },
       { url: u("/es"), priority: 0.8, changeFrequency: "weekly" },
+      { url: u(ES_DOCTOR), priority: 0.8, changeFrequency: "monthly" },
+      { url: u(ES_IV), priority: 0.8, changeFrequency: "monthly" },
       ...LOCATIONS.map((l) => ({ url: u(`/locations/${l.slug}`), priority: 0.8 })),
       ...allPages().map((p) => ({ url: u(`/${p.slug}`), lastModified: p.date ?? undefined, priority: p.type === "post" ? 0.5 : 0.7 })),
     ];

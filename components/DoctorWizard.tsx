@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { DOCTOR_SERVICES, isDirectPay, PLACES, PREFERRED_HOURS, MAX_DAYS, ZONES, placeLabel, zoneLabel, type DoctorServiceId } from "@/lib/booking";
 import { dlabel, money, newNonce, tlabel } from "@/lib/cabotime";
 import { loadDraft, returnNotice, saveDraft } from "@/lib/draft";
-import { visitSource } from "@/lib/source";
+import { visitEntry, visitSource } from "@/lib/source";
 import { track } from "@/lib/track";
 import { readStay } from "@/lib/stay";
-import { SITE } from "@/lib/site";
+import { waHref } from "@/lib/whatsapp";
+import { useT } from "@/lib/use-t";
 import { DateTimePicker } from "@/components/DateTimePicker";
 import { Choice, ERRORS, Rows, Section, StickyActions, WizardHeader, field, ghost, primary } from "@/components/WizardParts";
 
@@ -23,6 +24,7 @@ const PAGE: Record<DoctorServiceId, string> = { "home-visit": "/hotel-doctor-cab
  * 100% refund if we cannot attend. Video: a request, nothing charged (/book/received).
  */
 export function DoctorWizard({ service, from, videoPay, onClose }: { service: DoctorServiceId; from?: string; videoPay: boolean; onClose?: () => void }) {
+  const { t, es, lang } = useT();
   const [init] = useState(() => {
     const d = loadDraft<Draft>(KEY);
     const r = returnNotice();
@@ -61,7 +63,10 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
   const next = () => { if (step === 3) { const e = validate(); if (e) return setErr(e); } go(Math.min(4, step + 1)); };
   const back = () => { if (step <= 1) return onClose?.(); go(step - 1); };
 
-  const wa = `${SITE.whatsapp}?text=${encodeURIComponent(`Hi! I'd like to book: ${s.short}${zone ? ` (${zoneLabel(zone)})` : ""}${date ? ` on ${dlabel(date)}${time ? `, ${tlabel(time)}` : ""} (Cabo time)` : ""}.`)}`;
+  const where = zone ? ` (${t(zoneLabel(zone))})` : "";
+  const wa = waHref(es
+    ? `¡Hola! Quiero reservar: ${t(s.short)}${where}${date ? ` el ${dlabel(date, true)}${time ? `, ${tlabel(time, true)}` : ""} (hora de Los Cabos)` : ""}.`
+    : `Hi! I'd like to book: ${s.short}${where}${date ? ` on ${dlabel(date)}${time ? `, ${tlabel(time)}` : ""} (Cabo time)` : ""}.`);
   const pay = isDirectPay(svc);
   const titles = ["", home ? "Where is the visit?" : "Your consultation", "Preferred date & time", "Your details", pay ? "Review & pay" : "Review & send"];
   const payLine = videoPay
@@ -70,48 +75,48 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
 
   return (
     <section aria-labelledby="wiz-h" className="bg-white">
-      <WizardHeader eyebrow="CMC Pharmacy Cabo · Doctor" title={titles[step]} step={step} total={4} onClose={onClose} />
+      <WizardHeader eyebrow={t("CMC Pharmacy Cabo · Doctor")} title={t(titles[step])} step={step} total={4} onClose={onClose} />
       <div className="p-6">
-        {notice && <p role="alert" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{notice}</p>}
+        {notice && <p role="alert" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{t(notice)}</p>}
 
         {step === 1 && (
           <>
-            <Section title="Service">
+            <Section title={t("Service")}>
               <div className="grid gap-2.5">
                 {(Object.keys(DOCTOR_SERVICES) as DoctorServiceId[]).map((id) => (
-                  <Choice key={id} pressed={svc === id} onClick={() => setSvc(id)} title={DOCTOR_SERVICES[id].short}
-                    sub={id === "home-visit" ? "An English-speaking doctor comes to you" : id === "video" ? "From anywhere, by video call" : "Cabo Walk-In Clinic, Centro, Cabo San Lucas"}
+                  <Choice key={id} pressed={svc === id} onClick={() => setSvc(id)} title={t(DOCTOR_SERVICES[id].short)}
+                    sub={t(id === "home-visit" ? "An English-speaking doctor comes to you" : id === "video" ? "From anywhere, by video call" : "Cabo Walk-In Clinic, Centro, Cabo San Lucas")}
                     right={money(DOCTOR_SERVICES[id].priceUsd)} />
                 ))}
               </div>
             </Section>
             {home && (
               <>
-                <Section title="Area">
+                <Section title={t("Area")}>
                   <div className="grid grid-cols-3 gap-2">
-                    {ZONES.map((z) => <button key={z.id} type="button" aria-pressed={zone === z.id} onClick={() => setZone(z.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${zone === z.id ? "border-brand bg-brand-soft" : "border-line"}`}>{z.label}</button>)}
+                    {ZONES.map((z) => <button key={z.id} type="button" aria-pressed={zone === z.id} onClick={() => setZone(z.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${zone === z.id ? "border-brand bg-brand-soft" : "border-line"}`}>{t(z.label)}</button>)}
                   </div>
-                  <p className="mt-2 text-xs text-slate-500">East Cape or elsewhere? <a className="font-semibold text-brand underline" href={wa} target="_blank" rel="noopener">Ask on WhatsApp</a>.</p>
+                  <p className="mt-2 text-xs text-slate-500">{t("East Cape or elsewhere?")} <a className="font-semibold text-brand underline" href={wa} target="_blank" rel="noopener">{t("Ask on WhatsApp")}</a>.</p>
                 </Section>
-                <Section title="Place">
+                <Section title={t("Place")}>
                   <div className="grid grid-cols-3 gap-2">
-                    {PLACES.map((p) => <button key={p.id} type="button" aria-pressed={place === p.id} onClick={() => setPlace(p.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${place === p.id ? "border-brand bg-brand-soft" : "border-line"}`}>{p.label}</button>)}
+                    {PLACES.map((p) => <button key={p.id} type="button" aria-pressed={place === p.id} onClick={() => setPlace(p.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${place === p.id ? "border-brand bg-brand-soft" : "border-line"}`}>{t(p.label)}</button>)}
                   </div>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-500">How access works: at a hotel the doctor checks in at the front desk with your name and room. At a villa, home or gated community we confirm gate access and a contact on WhatsApp before the visit.</p>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-500">{t("How access works: at a hotel the doctor checks in at the front desk with your name and room. At a villa, home or gated community we confirm gate access and a contact on WhatsApp before the visit.")}</p>
                 </Section>
               </>
             )}
             {svc === "video" && (
-              <Section title="Where are you? (optional)">
+              <Section title={t("Where are you? (optional)")}>
                 <div className="grid grid-cols-3 gap-2">
-                  {ZONES.map((z) => <button key={z.id} type="button" aria-pressed={zone === z.id} onClick={() => setZone(zone === z.id ? "" : z.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${zone === z.id ? "border-brand bg-brand-soft" : "border-line"}`}>{z.label}</button>)}
+                  {ZONES.map((z) => <button key={z.id} type="button" aria-pressed={zone === z.id} onClick={() => setZone(zone === z.id ? "" : z.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${zone === z.id ? "border-brand bg-brand-soft" : "border-line"}`}>{t(z.label)}</button>)}
                 </div>
-                <p className="mt-2 text-xs text-slate-500">Helps us if a prescription or medicine delivery follows. Not for emergencies.</p>
+                <p className="mt-2 text-xs text-slate-500">{t("Helps us if a prescription or medicine delivery follows. Not for emergencies.")}</p>
               </Section>
             )}
             <StickyActions>
-              <button type="button" className={ghost} onClick={back}>{onClose ? "Close" : "← Back"}</button>
-              <button type="button" className={`${primary} flex-1`} disabled={!whereOk} onClick={next}>{whereOk ? `Continue · ${money(s.priceUsd)}` : !zone ? "Choose your area" : "Choose the place"}</button>
+              <button type="button" className={ghost} onClick={back}>{t(onClose ? "Close" : "← Back")}</button>
+              <button type="button" className={`${primary} flex-1`} disabled={!whereOk} onClick={next}>{whereOk ? t("Continue · {p}", { p: money(s.priceUsd) }) : t(!zone ? "Choose your area" : "Choose the place")}</button>
             </StickyActions>
           </>
         )}
@@ -119,10 +124,10 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
         {step === 2 && (
           <>
             <DateTimePicker date={date} time={time} onDate={setDate} onTime={setTime} hours={PREFERRED_HOURS} maxDays={MAX_DAYS} />
-            <p className="mt-4 text-xs text-slate-500">This is your preferred time in Los Cabos time. We confirm the doctor and the exact time with you on WhatsApp{pay ? " after you book; if we cannot attend you, we refund 100%" : ""}.</p>
+            <p className="mt-4 text-xs text-slate-500">{t(pay ? "This is your preferred time in Los Cabos time. We confirm the doctor and the exact time with you on WhatsApp after you book; if we cannot attend you, we refund 100%." : "This is your preferred time in Los Cabos time. We confirm the doctor and the exact time with you on WhatsApp.")}</p>
             <StickyActions>
-              <button type="button" className={ghost} onClick={back}>← Back</button>
-              <button type="button" className={`${primary} flex-1`} disabled={!date || !time} onClick={next}>{date && time ? "Continue" : date ? "Choose a time" : "Choose a date"}</button>
+              <button type="button" className={ghost} onClick={back}>{t("← Back")}</button>
+              <button type="button" className={`${primary} flex-1`} disabled={!date || !time} onClick={next}>{t(date && time ? "Continue" : date ? "Choose a time" : "Choose a date")}</button>
             </StickyActions>
           </>
         )}
@@ -130,55 +135,55 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
         {step === 3 && (
           <>
             <div className="space-y-3 text-sm font-medium">
-              <label className="block">Full name *<input className={field} autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-              <label className="block">WhatsApp / phone *<input className={field} type="tel" autoComplete="tel" placeholder="+1 555 000 0000" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
-              <label className="block">Email *<input className={field} type="email" autoComplete="email" placeholder="you@email.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
-              {home && <label className="block">{place === "hotel" ? "Hotel name and room *" : "Address or villa name *"}<input className={field} autoComplete="street-address" value={f.loc} onChange={(e) => setF({ ...f, loc: e.target.value })} /></label>}
-              <label className="block">Anything the doctor should know (optional)<textarea className={field} rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
+              <label className="block">{t("Full name *")}<input className={field} autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
+              <label className="block">{t("WhatsApp / phone *")}<input className={field} type="tel" autoComplete="tel" placeholder="+1 555 000 0000" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
+              <label className="block">{t("Email *")}<input className={field} type="email" autoComplete="email" placeholder={t("you@email.com")} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+              {home && <label className="block">{t(place === "hotel" ? "Hotel name and room *" : "Address or villa name *")}<input className={field} autoComplete="street-address" value={f.loc} onChange={(e) => setF({ ...f, loc: e.target.value })} /></label>}
+              <label className="block">{t("Anything the doctor should know (optional)")}<textarea className={field} rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
             </div>
-            {err && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{err}</p>}
+            {err && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{t(err)}</p>}
             <StickyActions>
-              <button type="button" className={ghost} onClick={back}>← Back</button>
-              <button type="button" className={`${primary} flex-1`} onClick={next}>Review</button>
+              <button type="button" className={ghost} onClick={back}>{t("← Back")}</button>
+              <button type="button" className={`${primary} flex-1`} onClick={next}>{t("Review")}</button>
             </StickyActions>
           </>
         )}
 
         {step === 4 && (
           <form method="post" action="/api/book/request" onSubmit={(e) => { if (e.currentTarget.dataset.busy) { e.preventDefault(); return; } e.currentTarget.dataset.busy = "1"; setBusy(true); if (pay) track("begin_checkout", { service: svc, modality: home ? "mobile" : "clinic", zone, value: s.priceUsd }); }}>
-            {([["service", svc], ["from", from ?? PAGE[svc]], ["zone", zone], ["place", home ? place : ""], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["loc", home ? f.loc : ""], ["notes", f.notes], ["nonce", nonce], ["src", visitSource()]] as const)
+            {([["service", svc], ["from", from ?? PAGE[svc]], ["zone", zone], ["place", home ? place : ""], ["date", date], ["time", time], ["name", f.name], ["phone", f.phone], ["email", f.email], ["loc", home ? f.loc : ""], ["notes", f.notes], ["nonce", nonce], ["src", visitSource()], ["entry", visitEntry()], ["lang", lang]] as const)
               .map(([n, v]) => <input key={n} type="hidden" name={n} value={v} />)}
             <Rows rows={[
-              ["Service", s.short],
-              ...(home ? [["Where", `${placeLabel(place)} · ${zoneLabel(zone)}`] as [string, string], ["Address", f.loc] as [string, string]] : zone ? [["City", zoneLabel(zone)] as [string, string]] : []),
-              ["Preferred", `${dlabel(date)}, ${tlabel(time)} (Los Cabos)`], ["Name", f.name],
+              [t("Service"), t(s.short)],
+              ...(home ? [[t("Where"), `${t(placeLabel(place))} · ${t(zoneLabel(zone))}`] as [string, string], [t("Address"), f.loc] as [string, string]] : zone ? [[t("City"), t(zoneLabel(zone))] as [string, string]] : []),
+              [t("Preferred"), `${dlabel(date, es)}, ${tlabel(time, es)} (Los Cabos)`], [t("Name"), f.name],
             ]} />
             <dl className="mt-4 rounded-xl border border-line p-4 text-sm">
-              <div className="flex justify-between text-base"><dt className="font-bold">Total (USD, taxes included)</dt><dd className="font-bold text-brand">{money(s.priceUsd)}</dd></div>
-              <p className="mt-1 text-xs text-slate-500">{pay ? "Paid now by card with Stripe. 100% refund if we cannot attend you." : "Nothing is charged now."}</p>
+              <div className="flex justify-between text-base"><dt className="font-bold">{t("Total (USD, taxes included)")}</dt><dd className="font-bold text-brand">{money(s.priceUsd)}</dd></div>
+              <p className="mt-1 text-xs text-slate-500">{t(pay ? "Paid now by card with Stripe. 100% refund if we cannot attend you." : "Nothing is charged now.")}</p>
             </dl>
             {pay && (
               <p className="mt-4 rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
-                <b>Confirmed after you book:</b> the doctor, your exact time{home ? " and access to your hotel or villa" : ""}. If we cannot attend you, we refund 100%. Prefer to check first? <a href={wa} target="_blank" rel="noopener" className="font-semibold underline">Ask on WhatsApp</a>.
+                <b>{t("Confirmed after you book:")}</b> {t(home ? "the doctor, your exact time and access to your hotel or villa. If we cannot attend you, we refund 100%. Prefer to check first?" : "the doctor and your exact time. If we cannot attend you, we refund 100%. Prefer to check first?")} <a href={wa} target="_blank" rel="noopener" className="font-semibold underline">{t("Ask on WhatsApp")}</a>.
               </p>
             )}
-            <h3 className="mt-5 text-sm font-semibold text-navy">What happens next</h3>
+            <h3 className="mt-5 text-sm font-semibold text-navy">{t("What happens next")}</h3>
             <ol className="mt-1 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-slate-600">
               {pay ? (<>
-                <li>You pay 100% now by card with Stripe (USD, taxes included). Stripe emails you the receipt.</li>
-                <li>We confirm the doctor and the exact time with you on WhatsApp{home ? ", plus access to your room or property" : ""}.</li>
-                <li>Your appointment is confirmed at that moment. If we cannot attend you, we refund 100%.</li>
+                <li>{t("You pay 100% now by card with Stripe (USD, taxes included). Stripe emails you the receipt.")}</li>
+                <li>{t(home ? "We confirm the doctor and the exact time with you on WhatsApp, plus access to your room or property." : "We confirm the doctor and the exact time with you on WhatsApp.")}</li>
+                <li>{t("Your appointment is confirmed at that moment. If we cannot attend you, we refund 100%.")}</li>
               </>) : (<>
-              <li>Request received: you get a folio on the next screen.</li>
-              <li>We confirm the doctor and the exact time with you on WhatsApp{home ? ", plus access to your room or property" : ""}.</li>
-              <li>{payLine}</li>
-              <li>Your appointment is confirmed as soon as the payment is received.</li>
+              <li>{t("Request received: you get a folio on the next screen.")}</li>
+              <li>{t(home ? "We confirm the doctor and the exact time with you on WhatsApp, plus access to your room or property." : "We confirm the doctor and the exact time with you on WhatsApp.")}</li>
+              <li>{t(payLine)}</li>
+              <li>{t("Your appointment is confirmed as soon as the payment is received.")}</li>
               </>)}
             </ol>
-            <p className="mt-3 text-xs text-slate-500">Not for emergencies — call 911. <a href={wa} target="_blank" rel="noopener" className="font-semibold text-brand underline">Questions? Ask on WhatsApp</a></p>
+            <p className="mt-3 text-xs text-slate-500">{t("Not for emergencies — call 911.")} <a href={wa} target="_blank" rel="noopener" className="font-semibold text-brand underline">{t("Questions? Ask on WhatsApp")}</a></p>
             <StickyActions>
-              <button type="button" className={ghost} onClick={back}>← Edit</button>
-              <button type="submit" className={`${primary} flex-1`} disabled={busy} aria-busy={busy}>{busy ? (pay ? "Opening secure payment…" : "Sending…") : pay ? `Pay ${money(s.priceUsd)} and book` : "Send booking request"}</button>
+              <button type="button" className={ghost} onClick={back}>{t("← Edit")}</button>
+              <button type="submit" className={`${primary} flex-1`} disabled={busy} aria-busy={busy}>{busy ? t(pay ? "Opening secure payment…" : "Sending…") : pay ? t("Pay {p} and book", { p: money(s.priceUsd) }) : t("Send booking request")}</button>
             </StickyActions>
           </form>
         )}

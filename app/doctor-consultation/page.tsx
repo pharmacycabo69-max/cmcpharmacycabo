@@ -32,7 +32,7 @@ const SERVICES: { id: DoctorServiceId; name: string; price: number; where: strin
     where: "From your phone or laptop, wherever you are staying.",
     detail: "Advice, prescriptions when appropriate and referrals, without leaving your room.",
     cta: "Book a video consultation",
-    msg: "Hi! I have a question about a video consultation with a doctor.",
+    msg: "Hi! I'd like to check availability for a video consultation with a doctor.",
   },
   {
     id: "clinic-visit",
@@ -41,7 +41,7 @@ const SERVICES: { id: DoctorServiceId; name: string; price: number; where: strin
     where: `At ${DOCTOR.clinic}, our associated clinic in Centro, Cabo San Lucas (${SITE.street.split(",")[0]}). Every day 9:00 am – 11:00 pm.`,
     detail: "In-person consultation and physical examination.",
     cta: "Book a clinic visit",
-    msg: "Hi! I have a question about a clinic visit with a doctor.",
+    msg: "Hi! I'd like to check availability for a clinic visit with a doctor.",
   },
   {
     id: "home-visit",
@@ -50,7 +50,7 @@ const SERVICES: { id: DoctorServiceId; name: string; price: number; where: strin
     where: "At your hotel, villa or home in Cabo San Lucas, San José del Cabo and the Corridor.",
     detail: "The doctor comes to you; we coordinate access with your hotel.",
     cta: "Book a hotel or home visit",
-    msg: "Hi! I have a question about a doctor visit at my hotel or villa.",
+    msg: "Hi! I'd like to check availability for a doctor at my hotel.",
   },
 ];
 
@@ -63,7 +63,7 @@ const STEPS = [
 
 const FAQ = [
   { q: "How much does a doctor visit cost in Cabo?", a: "Video consultation $59, clinic visit $99 and a doctor at your hotel or villa $189. Prices are in US dollars and include taxes." },
-  { q: "Are you available after hours?", a: "The clinic is open every day from 9:00 am to 11:00 pm." },
+  { q: "Are you available after hours?", a: "You can book online at any time of day. The clinic is open every day from 9:00 am to 11:00 pm; hotel visits and video consultations are by appointment and we confirm the time with you." },
   { q: "Is this an emergency service?", a: "No. We provide general medical consultations by appointment. In an emergency, call 911 or go to the nearest hospital." },
   { q: "Can the doctor give me a prescription?", a: "Yes, when it is medically appropriate after the consultation. Prescription medicines can then be dispensed by our pharmacy and delivered to you." },
   { q: "Do you accept travel insurance?", a: "We accept international health and travel insurance from the United States and Canada, subject to policy verification and coverage confirmation. Contact our team before the visit to verify your eligibility and payment arrangements." },
@@ -102,7 +102,8 @@ export default function DoctorConsultation() {
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <BookDoctorButton service="video" label={`Book a video consultation · $${SERVICES[0].price}`} className="btn btn-primary !px-6 !py-3.5" from="/doctor-consultation" videoPay={videoPay} />
-        <a href={wa(SERVICES[0].msg)} target="_blank" rel="noopener" className="btn btn-outline !px-5 !py-3.5">Help on WhatsApp</a>
+        <a href="#book-home-visit" className="btn btn-outline !px-5 !py-3.5">Doctor at your hotel · ${SERVICES[2].price}</a>
+        <a href={wa("Hi! I'd like to check availability for a doctor consultation.")} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-semibold text-brand underline">Help on WhatsApp</a>
       </div>
 
       <ul className="mt-8 grid gap-5 md:grid-cols-3">

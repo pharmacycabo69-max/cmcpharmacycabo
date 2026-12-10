@@ -6,6 +6,7 @@ import { MAX_QTY, clearRequest, newRequestId, setQty, useRequest, type RequestIt
 import { trackOnce } from "@/lib/track";
 import { readStay } from "@/lib/stay";
 import { zoneLabel } from "@/lib/booking";
+import { DoctorFirst } from "@/components/DoctorFirst";
 
 const WA_NUMBER = "5216242261023"; // bot line (V4 §4)
 const AREAS = ["Cabo San Lucas", "Tourist Corridor", "San José del Cabo", "Other / not sure"];
@@ -110,6 +111,7 @@ export function RequestView() {
           <a href={href} target="_blank" rel="noopener" onClick={() => save({ ...sent, opened: true })} className="btn btn-wa mt-6 w-full !py-4 text-base sm:w-auto">
             {sent.opened ? "Open WhatsApp again" : "Send request on WhatsApp"}
           </a>
+          {sent.contact.rx === "need" && <DoctorFirst className="mt-6" newTab title="Next: book the doctor" text="You told us you need a consultation for your prescription items. Book it now; your pharmacy request stays saved here." />}
           <ol className="mt-8 space-y-0">
             {steps.map(([t, d, done], i) => (
               <li key={t} className="relative flex gap-4 pb-6 last:pb-0">
@@ -148,7 +150,8 @@ export function RequestView() {
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_24rem]">
       {items.length === 0 ? (
-        <section aria-labelledby="req-list" className="card h-fit p-6">
+        <div className="h-fit space-y-5">
+        <section aria-labelledby="req-list" className="card p-6">
           <h2 id="req-list" className="mb-4 font-semibold text-navy">What do you need?</h2>
           {listField}
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
@@ -156,6 +159,8 @@ export function RequestView() {
             <a href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent("Hi! I'd like to check availability of some medicines.")}`} target="_blank" rel="noopener" className="text-brand hover:underline">Send a photo on WhatsApp</a>
           </div>
         </section>
+        <DoctorFirst newTab />
+        </div>
       ) : (
       <section aria-labelledby="req-items" className="card overflow-hidden">
         <h2 id="req-items" className="border-b border-line px-6 py-4 font-semibold text-navy">{count} item{count === 1 ? "" : "s"} in your request</h2>
@@ -203,6 +208,7 @@ export function RequestView() {
             {([["have", "I have a valid prescription"], ["need", "I need a doctor consultation"]] as const).map(([v, l]) => (
               <label key={v} className="mt-2 flex items-center gap-2 text-sm text-amber-950"><input type="radio" name="rx" checked={c.rx === v} onChange={() => setC({ ...c, rx: v })} />{l}</label>
             ))}
+            {c.rx === "need" && <p className="mt-2 text-xs font-medium text-amber-950">Send this request first. On the next screen you can book the doctor: at your hotel, or by video.</p>}
           </fieldset>
         )}
         <div><label htmlFor="r-ins" className="text-sm font-medium text-navy">Delivery instructions <span className="font-normal text-slate-500">(optional)</span></label><input id="r-ins" className="field mt-1" placeholder="e.g. call on arrival, gate code" value={c.instructions} onChange={(e) => setC({ ...c, instructions: e.target.value })} /><p className="mt-1 text-xs text-slate-500">Please don&apos;t include symptoms or health details here.</p></div>

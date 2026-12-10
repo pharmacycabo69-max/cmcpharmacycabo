@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { DoctorFirst } from "@/components/DoctorFirst";
 import { HotelFinder } from "@/components/HotelFinder";
 import { IconBox, IconBuilding, IconClock, IconGlobe } from "@/components/Icons";
 import { PageBanner } from "@/components/PageBanner";
@@ -81,6 +82,8 @@ export default function DeliveryAreas() {
             );
           })}
         </ul>
+
+        <DoctorFirst className="mt-8" />
 
         <section className="mt-12" aria-labelledby="find">
           <h2 id="find" className="text-2xl font-bold tracking-tight">Find your hotel</h2>

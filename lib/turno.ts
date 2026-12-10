@@ -39,7 +39,7 @@ export function turnoPayload(o: StripeObj, org: string) {
     tip_amount: tip,
     total_amount: total,
     stripe_url: o.payment_intent ? `https://dashboard.stripe.com/payments/${o.payment_intent}` : "",
-    lang: "en",
+    lang: m.lang === "es" ? "es" : "en",
   };
 }
 

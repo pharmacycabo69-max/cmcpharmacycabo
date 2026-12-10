@@ -190,7 +190,7 @@ const IV_MENU: IvDrip[] = [
 /**
  * Owner-confirmed pricing (24 Nov 2026; RMC repo docs/decisions.md D13–D17), USD with taxes included.
  * Mobile (hotel/villa/home) prices are what this page books and the checkout charges:
- *   IV therapy $159 · Multivitamin (Myers) $189 · NAD+ $279.
+ *   IV therapy $159 · Total Wellness IV (Myers) $189 · NAD+ $279.
  * In-clinic and group prices are shown as information and booked through WhatsApp (IV_PRICE_NOTES).
  * Special infusions (high-dose vitamin C, iron, custom) need medical and price validation before they are sold,
  * so they are kept here but not offered. The checkout re-reads this list server-side.
@@ -199,8 +199,10 @@ const PRICE_IV = 159;
 const PRICE_NAD = 279;
 const PRICE_MULTIVITAMIN = 189;
 const MULTIVITAMIN_IDS = new Set(["myers-cocktail-classic"]);
+/** Commercial name set by the owner: the $189 drip is sold as "Total Wellness IV" (the same Myers cocktail as before). */
+const NAMES: Record<string, string> = { "myers-cocktail-classic": "Total Wellness IV (Myers)" };
 export const IV_PRICE_NOTES = {
-  inClinic: "In clinic: IV therapy $129, Multivitamin $154, NAD+ $279.",
+  inClinic: "In clinic: IV therapy $129, Total Wellness IV $154, NAD+ $279.",
   // Owner, 2026-12-07: groups of 3+ at $139 per person (published), booked on WhatsApp
   groups: "Groups of 3 or more: $139 per person, booked on WhatsApp.",
 };
@@ -223,6 +225,7 @@ const TAGLINES: Record<string, string> = {
 };
 export const IV_DRIPS: IvDrip[] = IV_MENU.filter((d) => !PENDING_VALIDATION.has(d.id)).map((d) => ({
   ...d,
+  name: NAMES[d.id] ?? d.name,
   priceUsd: d.id === "nad-performance" ? PRICE_NAD : MULTIVITAMIN_IDS.has(d.id) ? PRICE_MULTIVITAMIN : PRICE_IV,
   from: false,
   category: d.category === "Longevity" || d.category === "Immunity" ? "Wellness" : d.category,
@@ -249,8 +252,10 @@ export function ivPrice(d: Pick<IvDrip, "id" | "priceUsd">, mod: IvModality): nu
 
 /** Booking questions shown on /iv-therapy before the clinical ones. */
 export const IV_BOOKING_FAQ: { q: string; a: string }[] = [
+  { q: "Can I get an IV drip at my hotel in Cabo?", a: `Yes. A licensed nurse brings the IV drip to your hotel, villa or home in Cabo San Lucas, San José del Cabo or the Tourist Corridor. IV hydration is a standard IV: $${PRICE_IV} USD per person, taxes included. A medical assessment comes first, and our team decides if the drip is suitable for you.` },
+  { q: "What hours is mobile IV therapy available?", a: "You can book online at any time of day. Sessions are by appointment and start between 9 AM and 9 PM, Los Cabos time; we confirm the nurse and the exact time with you on WhatsApp." },
   { q: "Do you come to hotels and villas in San José del Cabo?", a: "Yes. The nurse goes to hotels, villas and homes in San José del Cabo, at the same price as in Cabo San Lucas. After you book, we confirm on WhatsApp the nurse, the exact time and how to enter your property. We don't have a clinic in San José: in-clinic IV therapy is in Cabo San Lucas." },
-  { q: "How much is IV therapy for a group?", a: `For 1 or 2 people, each person pays the price of the drip, by card when you book. Groups of ${IV_GROUP.min} or more pay $${IV_GROUP.perPerson} per person (USD, taxes included): nothing is paid when you ask, and we confirm nurses, time and access on WhatsApp first. Ask us about NAD+ and Multivitamin for your group.` },
+  { q: "How much is IV therapy for a group?", a: `For 1 or 2 people, each person pays the price of the drip, by card when you book. Groups of ${IV_GROUP.min} or more pay $${IV_GROUP.perPerson} per person (USD, taxes included): nothing is paid when you ask, and we confirm nurses, time and access on WhatsApp first. Ask us about NAD+ and Total Wellness IV for your group.` },
   { q: "What should I arrange with the hotel?", a: "Ask reception or your concierge if a visiting nurse can come in and what they need to register the visit. If they need the nurse's name, tell us when you book. At a villa, send us the location pin, the gate instructions and who will meet the nurse." },
 ];
 

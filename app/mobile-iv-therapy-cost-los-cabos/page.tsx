@@ -9,7 +9,7 @@ const PATH = "/mobile-iv-therapy-cost-los-cabos";
 const get = (id: string) => IV_DRIPS.find((d) => d.id === id)!;
 const std = get("hydration-boost"), myers = get("myers-cocktail-classic"), nad = get("nad-performance");
 const m = ivPrice(std, "mobile");
-const DESCRIPTION = `Mobile IV therapy in Los Cabos costs $${m} USD per person for a standard IV, taxes included. Multivitamin $${ivPrice(myers, "mobile")}, NAD+ $${ivPrice(nad, "mobile")}. Group and clinic prices.`;
+const DESCRIPTION = `Mobile IV therapy in Los Cabos costs $${m} USD per person for a standard IV, taxes included. Total Wellness IV $${ivPrice(myers, "mobile")}, NAD+ $${ivPrice(nad, "mobile")}. Group and clinic prices.`;
 
 export const metadata: Metadata = {
   title: { absolute: "How Much Does Mobile IV Therapy Cost in Los Cabos? | CMC" },
@@ -19,12 +19,12 @@ export const metadata: Metadata = {
 };
 
 const FAQ = [
-  { q: "How much does mobile IV therapy cost in Los Cabos?", a: `At CMC Pharmacy Cabo, a standard IV at your hotel, villa or home is $${m} USD per person, taxes included. Multivitamin (Myers) is $${ivPrice(myers, "mobile")} and NAD+ is $${ivPrice(nad, "mobile")}.` },
+  { q: "How much does mobile IV therapy cost in Los Cabos?", a: `At CMC Pharmacy Cabo, a standard IV at your hotel, villa or home is $${m} USD per person, taxes included. Total Wellness IV (Myers) is $${ivPrice(myers, "mobile")} and NAD+ is $${ivPrice(nad, "mobile")}.` },
   { q: "Is it more expensive in San José del Cabo?", a: "No. The price is the same in Cabo San Lucas, San José del Cabo and the Tourist Corridor." },
   { q: "Do I have to tip?", a: "No. The booking form suggests a tip for the nurse, and you can change it to 0% before you pay." },
 ];
 
-const ROWS: [string, number, number][] = [["Standard IV", m, ivPrice(std, "clinic")], ["Multivitamin (Myers)", ivPrice(myers, "mobile"), ivPrice(myers, "clinic")], ["NAD+", ivPrice(nad, "mobile"), ivPrice(nad, "clinic")]];
+const ROWS: [string, number, number][] = [["Standard IV", m, ivPrice(std, "clinic")], ["Total Wellness IV (Myers)", ivPrice(myers, "mobile"), ivPrice(myers, "clinic")], ["NAD+", ivPrice(nad, "mobile"), ivPrice(nad, "clinic")]];
 
 export default function IvCostGuide() {
   const wa = `https://wa.me/${IV.whatsapp}?text=${encodeURIComponent("Hi! I have a question about IV therapy prices.")}`;
@@ -61,7 +61,7 @@ export default function IvCostGuide() {
         ) },
         { id: "extra", h: "What can change the total", body: (
           <ul>
-            <li><strong>The drip.</strong> Multivitamin and NAD+ cost more than a standard IV.</li>
+            <li><strong>The drip.</strong> Total Wellness IV and NAD+ cost more than a standard IV.</li>
             <li><strong>Where.</strong> Going to the clinic costs less, except for NAD+, which is the same.</li>
             <li><strong>Your property.</strong> If your resort charges a visitor fee, it is separate. Ask reception: <Link href="/iv-therapy-at-your-resort-cabo">can I book IV therapy at my resort?</Link></li>
             <li><strong>Areas outside Los Cabos, such as East Cape.</strong> By arrangement: ask us first.</li>

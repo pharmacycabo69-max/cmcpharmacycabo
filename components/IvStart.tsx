@@ -8,6 +8,7 @@ import { PLACES, ZONES, type PlaceId, type ZoneId } from "@/lib/booking";
 import { groupWaHref } from "@/lib/ivgroup";
 import { saveIvStart } from "@/lib/ivstart";
 import { IV_GROUP } from "@/lib/ivtherapy";
+import { useT } from "@/lib/use-t";
 
 const chip = (on: boolean) => `rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${on ? "border-brand bg-brand-soft" : "border-line bg-white"}`;
 const legend = "mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500";
@@ -17,6 +18,7 @@ const legend = "mb-2 text-xs font-semibold uppercase tracking-wide text-slate-50
  * Everything chosen here is already filled in when the booking (drip, date, details, payment) opens.
  */
 export function IvStart({ price }: { price: number }) {
+  const { t, es } = useT();
   const [zone, setZone] = useState<ZoneId | "">("");
   const [place, setPlace] = useState<PlaceId | "">("");
   const [people, setPeople] = useState(1);
@@ -38,31 +40,31 @@ export function IvStart({ price }: { price: number }) {
   return (
     <section id="book" className="scroll-mt-20 rounded-2xl border border-line bg-white p-5 shadow-sm" aria-labelledby="iv-start">
       <span id="group-iv" className="block scroll-mt-24" />
-      <h2 id="iv-start" className="text-lg font-bold">Where should the nurse go?</h2>
+      <h2 id="iv-start" className="text-lg font-bold">{t("Where should the nurse go?")}</h2>
       <fieldset className="mt-4">
-        <legend className={legend}>Area</legend>
-        <div className="grid grid-cols-3 gap-2">{ZONES.map((z) => <button key={z.id} type="button" aria-pressed={zone === z.id} onClick={() => pick({ zone: z.id })} className={chip(zone === z.id)}>{z.label}</button>)}</div>
+        <legend className={legend}>{t("Area")}</legend>
+        <div className="grid grid-cols-3 gap-2">{ZONES.map((z) => <button key={z.id} type="button" aria-pressed={zone === z.id} onClick={() => pick({ zone: z.id })} className={chip(zone === z.id)}>{t(z.label)}</button>)}</div>
       </fieldset>
       <fieldset className="mt-4">
-        <legend className={legend}>Place</legend>
-        <div className="grid grid-cols-3 gap-2">{PLACES.map((p) => <button key={p.id} type="button" aria-pressed={place === p.id} onClick={() => pick({ place: p.id })} className={chip(place === p.id)}>{p.label}</button>)}</div>
+        <legend className={legend}>{t("Place")}</legend>
+        <div className="grid grid-cols-3 gap-2">{PLACES.map((p) => <button key={p.id} type="button" aria-pressed={place === p.id} onClick={() => pick({ place: p.id })} className={chip(place === p.id)}>{t(p.label)}</button>)}</div>
       </fieldset>
       <fieldset className="mt-4">
-        <legend className={legend}>People</legend>
+        <legend className={legend}>{t("People")}</legend>
         <PeoplePicker people={people} onChange={(n) => pick({ people: n })} />
       </fieldset>
       <div className="mt-4">
         {group ? <GroupQuote people={people} /> : (
           <div className="rounded-xl bg-surface p-4 text-sm" aria-live="polite">
-            <div className="flex justify-between text-base"><span className="font-bold">{people === 1 ? "Standard IV" : `Standard IV × ${people}`}</span><span className="font-bold text-brand">${price * people} USD</span></div>
-            <p className="mt-1 text-xs leading-relaxed text-slate-600">${price} per person, taxes included, paid by card when you book (tip optional). Then our team confirms the nurse, your time and hotel access on WhatsApp. If we cannot attend you, we refund 100%.</p>
+            <div className="flex justify-between text-base"><span className="font-bold">{t("Standard IV")}{people > 1 ? ` × ${people}` : ""}</span><span className="font-bold text-brand">${price * people} USD</span></div>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600">{t("${p} per person, taxes included, paid by card when you book (tip optional). A medical assessment comes first. Then our team confirms the nurse, your time and hotel access on WhatsApp. If we cannot attend you, we refund 100%.", { p: price })}</p>
           </div>
         )}
       </div>
       <div className="mt-4 flex flex-col gap-2">
         {group
-          ? <a href={groupWaHref(people, place, zone)} target="_blank" rel="noopener" className="btn btn-primary w-full">Request group IV on WhatsApp</a>
-          : <HashDialog hashId="book-iv" label="Choose drip & time" className="btn btn-primary w-full" ariaLabel="Book IV therapy online" track={{ service: "iv", modality: "mobile" }}>{(close) => <BookingWizard drip="" onClose={close} />}</HashDialog>}
+          ? <a href={groupWaHref(people, place, zone, es)} target="_blank" rel="noopener" className="btn btn-primary w-full">{t("Request group IV on WhatsApp")}</a>
+          : <HashDialog hashId="book-iv" label={t("Choose drip & time")} className="btn btn-primary w-full" ariaLabel={t("Book IV therapy online")} track={{ service: "iv", modality: "mobile" }}>{(close) => <BookingWizard drip="" onClose={close} />}</HashDialog>}
       </div>
     </section>
   );

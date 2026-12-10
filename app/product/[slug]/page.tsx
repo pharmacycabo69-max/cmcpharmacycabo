@@ -120,6 +120,7 @@ export default async function Product({ params }: Props) {
                 )}
                 <Link href="/doctor-consultation" className="btn btn-outline">No prescription? See a doctor</Link>
               </div>
+              <p className="mt-2 text-sm text-slate-600">English-speaking doctor <Link href="/hotel-doctor-cabo#book-home-visit" className="font-semibold text-brand hover:underline">at your hotel</Link> or <Link href="/doctor-consultation#book-video" className="font-semibold text-brand hover:underline">by video</Link>. The doctor decides whether to prescribe.</p>
             </>
           ) : (
             <div className="mt-6 space-y-3">

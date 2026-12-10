@@ -3,6 +3,7 @@
 // Kept in sessionStorage for this tab (survives the round trip to Stripe) and sent with a booking:
 // the team email and Stripe metadata show e.g. "organic/google".
 const KEY = "cmc_src";
+const ENTRY = "cmc_entry";
 export const SOURCE_RE = /^(?:(?:organic|ai|ads)\/[a-z]{2,12}|maps|campaign|referral|direct)$/;
 
 const ENGINES: [RegExp, string][] = [
@@ -33,9 +34,20 @@ export function classifySource(search: string, referrer: string, host: string): 
   return en ? `organic/${en[1]}` : "referral";
 }
 
-/** Remembers the first channel of this tab. */
+/** Kind of page where the visit started (never the page itself): tells apart pharmacy visitors who book a doctor or an IV. */
+export const ENTRY_RE = /^(?:home|pharmacy|doctor|iv|other)$/;
+export function classifyEntry(path: string): string {
+  if (path === "/" || path === "/es") return "home";
+  if (/iv-therapy|sueros-a-domicilio/.test(path)) return "iv";
+  if (/doctor|medico-a-domicilio/.test(path)) return "doctor";
+  if (/^\/(?:shop|request|product|price-list|delivery-areas|locations)(?:[/-]|$)|pharmacy|farmacia/.test(path)) return "pharmacy";
+  return "other";
+}
+
+/** Remembers the first channel and the first kind of page of this tab. */
 export function rememberSource() {
   try {
+    if (!sessionStorage.getItem(ENTRY)) sessionStorage.setItem(ENTRY, classifyEntry(location.pathname));
     if (!sessionStorage.getItem(KEY)) sessionStorage.setItem(KEY, classifySource(location.search, document.referrer, location.hostname));
   } catch { /* storage blocked: the booking goes without a channel */ }
 }
@@ -44,5 +56,10 @@ export function visitSource(): string {
   try { const v = sessionStorage.getItem(KEY) ?? ""; return SOURCE_RE.test(v) ? v : ""; } catch { return ""; }
 }
 
+export function visitEntry(): string {
+  try { const v = sessionStorage.getItem(ENTRY) ?? ""; return ENTRY_RE.test(v) ? v : ""; } catch { return ""; }
+}
+
 /** Server side: only a known label is stored. */
+export const cleanEntry = (v: unknown) => (typeof v === "string" && ENTRY_RE.test(v) ? v : "");
 export const cleanSource = (v: unknown) => (typeof v === "string" && SOURCE_RE.test(v) ? v : "");

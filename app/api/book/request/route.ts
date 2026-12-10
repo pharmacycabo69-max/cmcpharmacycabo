@@ -3,7 +3,8 @@ import { DOCTOR_SERVICES, isDirectPay, isDoctorService, PLACES, placeLabel, ZONE
 import { getDrip, ivPrice } from "@/lib/ivtherapy";
 import { digest, folioFromNonce } from "@/lib/pay";
 import { notifyConfigured, notifyTeam } from "@/lib/notify";
-import { cleanSource } from "@/lib/source";
+import { asLang, ES_DOCTOR, ES_IV } from "@/lib/lang";
+import { cleanEntry, cleanSource } from "@/lib/source";
 import { getStripe } from "@/lib/stripe";
 
 /**
@@ -16,7 +17,7 @@ import { getStripe } from "@/lib/stripe";
  * Video consultations are not charged online (telemedicine needs Stripe approval): they stay a request, nothing charged.
  * A double tap or resubmit (same nonce) gives the same folio, one email and the same Stripe session.
  */
-const PAGES = new Set(["/hotel-doctor-cabo", "/doctor-consultation", "/iv-therapy"]);
+const PAGES = new Set(["/hotel-doctor-cabo", "/doctor-consultation", "/iv-therapy", ES_DOCTOR, ES_IV]);
 
 export async function POST(req: Request) {
   let fd: FormData;
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
   const stripe = direct ? getStripe() : null;
   if (!notifyConfigured() || (direct && !stripe)) return back("config");
 
-  const src = cleanSource(fd.get("src"));
+  const src = cleanSource(fd.get("src")), entry = cleanEntry(fd.get("entry")), es = asLang(fd.get("lang")) === "es";
   const folio = folioFromNonce(nonce);
   const title = doctor ? doctor.name : `IV therapy in clinic — ${drip!.name}`;
   const price = doctor ? doctor.priceUsd : ivPrice(drip!, "clinic");
@@ -51,7 +52,7 @@ export async function POST(req: Request) {
     `Folio: ${folio}`, `Service: ${title} ($${price} USD)`, `Preferred: ${when}`,
     zone ? `Area: ${zoneLabel(zone)}${place ? ` · ${placeLabel(place)}` : ""}` : "", loc ? `Address / hotel and room: ${loc}` : "",
     `Customer: ${name}`, `Phone: ${phone}`, `Email: ${email}`, notes ? `Notes from the client: ${notes}` : "",
-    src ? `Came from: ${src}` : "",
+    src ? `Came from: ${src}` : "", entry ? `First page: ${entry}` : "", es ? "Language: Spanish (reply in Spanish)" : "",
     ...(direct
       ? ["Status: booking received — the client is being sent to pay 100% now. A separate email confirms the payment.",
         `Next: confirm ${doctor ? "the doctor" : "the nurse"}, the exact time${atClient ? " and access (front desk / gate)" : " and the clinic address"} with the client on WhatsApp. If we cannot attend, refund 100% in Stripe.`]
@@ -65,6 +66,7 @@ export async function POST(req: Request) {
   if (!direct || !stripe) {
     const q = new URLSearchParams({ f: folio, s: service });
     if (zone) q.set("z", zone);
+    if (es) q.set("lang", "es");
     return NextResponse.redirect(new URL(`/book/received?${q}`, req.url), 303);
   }
 
@@ -75,12 +77,13 @@ export async function POST(req: Request) {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
       customer_email: email, // already typed in the wizard: Stripe does not ask again
-      line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: priceC, product_data: { name: "Health service booking — CMC Pharmacy Cabo" } } }],
-      metadata: { folio, brand: "cmc", kind, service: drip ? "iv-clinic" : service, direct: "1", zone, appt: `${date} ${time}`, service_usd: price.toFixed(2), tip_usd: "0.00", ...(src ? { src } : {}) },
+      line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: priceC, product_data: { name: es ? "Reserva de servicio de salud — CMC Pharmacy Cabo" : "Health service booking — CMC Pharmacy Cabo" } } }],
+      ...(es ? { locale: "es-419" as const } : {}),
+      metadata: { folio, brand: "cmc", kind, service: drip ? "iv-clinic" : service, direct: "1", zone, appt: `${date} ${time}`, service_usd: price.toFixed(2), tip_usd: "0.00", ...(src ? { src } : {}), ...(entry ? { entry } : {}), ...(es ? { lang: "es" } : {}) },
       payment_intent_data: { description: `Health service booking ${folio}`, metadata: { folio, brand: "cmc" } },
-      success_url: `${origin}/book/paid?session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${origin}/book/paid?session_id={CHECKOUT_SESSION_ID}${es ? "&lang=es" : ""}`,
       cancel_url: `${origin}${from}?cancelled=1${hash}`,
-    }, { idempotencyKey: `cmc-${folio}-${digest(email, priceC, service, zone, date, time)}` });
+    }, { idempotencyKey: `cmc-${folio}-${digest(email, priceC, service, zone, date, time, from)}` });
     if (!session.url) return back("stripe");
     return NextResponse.redirect(session.url, 303);
   } catch (e) {

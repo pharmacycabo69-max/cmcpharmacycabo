@@ -6,7 +6,9 @@ import Image from "next/image";
 import { InsuranceNotice } from "@/components/InsuranceNotice";
 import { RelatedServices } from "@/components/RelatedServices";
 import { JsonLd, faqSchema, orgId } from "@/lib/seo";
-import { SITE, abs } from "@/lib/site";
+import { ES_DOCTOR, languages } from "@/lib/lang";
+import { abs } from "@/lib/site";
+import { WA, waHref } from "@/lib/whatsapp";
 import { DOCTOR, MEDICAL_PRICES } from "@/lib/team";
 import { BookDoctorButton } from "@/components/BookDoctorButton";
 import { videoPaymentsEnabled } from "@/lib/booking";
@@ -20,11 +22,11 @@ export const metadata: Metadata = {
   title: { absolute: "Hotel Doctor in Cabo San Lucas & San José del Cabo | $189" },
   description:
     "Book an English-speaking doctor at your hotel or villa in Cabo San Lucas, San José del Cabo or the Corridor. House call $189 USD, taxes included. By appointment.",
-  alternates: { canonical: "/hotel-doctor-cabo" },
+  alternates: { canonical: "/hotel-doctor-cabo", languages: languages("/hotel-doctor-cabo") },
   openGraph: { url: "/hotel-doctor-cabo", images: ["/opengraph-image"] },
 };
 
-const book = `${SITE.whatsapp}?text=${encodeURIComponent("Hi! I have a question about a doctor visit at my hotel or villa.")}`;
+const book = waHref(WA.hotelDoctor);
 
 /** Areas served at the client's location (same wording as the IV page). The doctor travels: no premises claimed there. */
 const AREAS = [
@@ -61,6 +63,8 @@ const FAQ = [
   { q: "Where do you make house calls?", a: "In Cabo San Lucas, San José del Cabo and the Tourist Corridor: hotels, resorts, villas, vacation rentals and homes. Some properties ask visitors to register at the gate or front desk; we coordinate it with you." },
   { q: "What if my hotel or villa won't let the doctor in?", a: `Tell us when you book. If reception needs the doctor's name for access, we give it to you when we confirm the visit. If the property does not allow medical visitors, we can see you by video ($${MEDICAL_PRICES.video}) or at the clinic ($${MEDICAL_PRICES.clinic}).` },
   { q: "Can the doctor come right now?", a: "Visits are by appointment. We confirm the doctor's availability and the time when you contact us. If it's an emergency, call 911." },
+  { q: "What hours can I book a doctor visit?", a: "You can book online at any time of day. The visit itself is by appointment: you choose a preferred start time between 9 AM and 9 PM, Los Cabos time, and we confirm the doctor and the exact time on WhatsApp." },
+  { q: "Is there a home doctor in Cabo for villas and residents?", a: `Yes. The same home doctor visit is available at villas, vacation rentals and private homes in Cabo San Lucas, San José del Cabo and the Corridor, for $${MEDICAL_PRICES.hotel} USD, taxes included.` },
   { q: "Is this an emergency service?", a: "No. For chest pain, trouble breathing, severe bleeding, loss of consciousness or any emergency, call 911 or go to the nearest hospital." },
   { q: "Can I get a prescription?", a: "Yes, when it is medically appropriate after the consultation. Our pharmacy can then deliver the medicine to your hotel." },
   { q: "Do you accept travel insurance?", a: "We accept international health and travel insurance from the United States and Canada, subject to policy verification and coverage confirmation. Contact our team before the visit to verify your eligibility and payment arrangements." },
@@ -161,7 +165,7 @@ export default function HotelDoctor() {
             Staying in the San José hotel zone, downtown Cabo San Lucas or along the Tourist Corridor? Send us your hotel name or location pin and your preferred time. If reception needs the doctor&apos;s name for access, let us know. We&apos;ll confirm the visit time and total with you.
           </p>
           <p className="mt-2 max-w-3xl text-sm text-slate-600">
-            Step by step: <Link href="/how-to-book-a-doctor-at-your-hotel-san-jose-del-cabo" className="font-medium text-brand">how to book a doctor at your hotel or villa in San José del Cabo</Link>. Need medicine afterwards? See our <Link href="/delivery-areas" className="font-medium text-brand">delivery areas</Link>. We are an independent service, not affiliated with any hotel.
+            Step by step: <Link href="/how-to-book-a-doctor-at-your-hotel-san-jose-del-cabo" className="font-medium text-brand">how to book a doctor at your hotel or villa in San José del Cabo</Link>. Need medicine afterwards? See our <Link href="/delivery-areas" className="font-medium text-brand">delivery areas</Link>. <span lang="es">En español: <Link href={ES_DOCTOR} hrefLang="es" className="font-medium text-brand">médico a domicilio en Los Cabos</Link>.</span> We are an independent service, not affiliated with any hotel.
           </p>
           <ul className="mt-5 grid gap-4 md:grid-cols-3">
             {AREAS.map((a) => (
