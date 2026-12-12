@@ -58,7 +58,7 @@ export const MORE_SERVICES_ES: { title: string; links: [string, string][] }[] = 
 ];
 export const MORE_SERVICES: { title: string; links: [string, string][] }[] = [
   { title: "Medical care", links: [["/hotel-doctor-cabo", "Doctor at your hotel"], ["/lab-tests-imaging", "Lab tests, X-ray & ultrasound"], ["/aesthetic-medicine", "Aesthetic medicine"], ["/prescription-requirements", "Prescriptions in Mexico"]] },
-  { title: "Pharmacy", links: [["/price-list", "Price list"], ["/delivery-areas", "Hotels & delivery areas"], ["/locations", "Our 5 pharmacies"], ["/for-concierges", "For hotels & concierges"]] },
+  { title: "Pharmacy", links: [["/pharmacy-delivery-cabo-san-lucas", "Pharmacy delivery"], ["/price-list", "Price list"], ["/delivery-areas", "Hotels & delivery areas"], ["/locations", "Our 5 pharmacies"], ["/for-concierges", "For hotels & concierges"]] },
   { title: "Help", links: [["/faq", "FAQ"], ["/blog", "Travel health guides"], ["/contact-us", "Contact"], ["/es", "Español"]] },
 ];
 

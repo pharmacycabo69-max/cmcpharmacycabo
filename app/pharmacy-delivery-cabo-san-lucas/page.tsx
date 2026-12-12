@@ -1,0 +1,162 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { HeroSearch } from "@/components/HeroSearch";
+import { HotelFinder } from "@/components/HotelFinder";
+import { IconArrow, IconPill } from "@/components/Icons";
+import { ProductCard } from "@/components/ProductCard";
+import { StickyBar } from "@/components/StickyBar";
+import { categoryContent } from "@/lib/category-content";
+import { deliveryAreas, hotelName } from "@/lib/content";
+import { hotelZone } from "@/lib/hotels";
+import { LOCATIONS } from "@/lib/locations";
+import { categoryBySlug, products } from "@/lib/products";
+import { JsonLd, faqSchema, orgId } from "@/lib/seo";
+import { SITE, abs } from "@/lib/site";
+import { MEDICAL_PRICES } from "@/lib/team";
+
+/**
+ * Sales landing for pharmacy delivery (owner brief V3, 11 Dec 2026). The home page stays as it is; this page answers
+ * "pharmacy delivery Cabo San Lucas / San José del Cabo / hotel pharmacy delivery" with the same request flow
+ * (/shop → /request): a pharmacist confirms availability, prescription and total before anything is charged.
+ */
+const PATH = "/pharmacy-delivery-cabo-san-lucas";
+const TITLE = "Pharmacy Delivery in Cabo San Lucas & San José del Cabo";
+const DESCRIPTION = `Medicine delivered to your hotel, villa or home in Cabo San Lucas & San José del Cabo, 8 am–11:30 pm. A pharmacist confirms before you pay. Free from $${SITE.freeDeliveryFrom}.`;
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: PATH },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: PATH, images: ["/opengraph-image"] },
+};
+
+const CATS = ["pain-fever-relief", "digestive-gi-care", "allergy-otc", "cold-flu", "sun-care", "hydration-electrolytes", "insect-repellents", "wound-care-first-aid"];
+/** Picture for a category tile: a product of that category, chosen by hand (categories without a product photo get an icon). */
+const CAT_PIC: Record<string, number> = { "sun-care": 10303, "hydration-electrolytes": 5310, "insect-repellents": 9251, "wound-care-first-aid": 5937 };
+const FEATURED_IDS = [5032, 5114, 3220, 2324, 2968, 4324, 3180, 2678];
+
+const STEPS = [
+  { t: "Tell us what you need", d: "Add products to your request, type the name of a medicine, or send a photo of the box or prescription label on WhatsApp." },
+  { t: "A pharmacist confirms", d: "Availability, whether a Mexican prescription is needed, the total and the delivery time. Nothing is charged before this." },
+  { t: "We deliver to you", d: `To your hotel, villa or home, ${SITE.deliveryHours.label}. Free on orders of $${SITE.freeDeliveryFrom} or more.` },
+];
+
+const FAQ = [
+  { q: "Do you deliver medicine to hotels in Cabo San Lucas?", a: `Yes. ${SITE.name} delivers to hotels, resorts, villas and homes in Cabo San Lucas, the Tourist Corridor and San José del Cabo, ${SITE.deliveryHours.label}. Some resorts only accept deliveries at the front desk or the entrance; we agree the hand-over with you.` },
+  { q: "Do you deliver to San José del Cabo?", a: "Yes. We don't have a store in San José del Cabo: a driver brings your order from Cabo San Lucas, and we confirm the delivery time before you pay." },
+  { q: "When do I pay?", a: "After a pharmacist confirms availability, prescription requirements and the total. Then we tell you how to pay. Pharmacy orders are not charged online when you send the request." },
+  { q: "How much is delivery?", a: `Delivery is free on orders of $${SITE.freeDeliveryFrom} USD or more. For smaller orders the pharmacist tells you the delivery fee with the total, before you pay.` },
+  { q: "Can I order with a photo?", a: "Yes. Send a photo of the box, the label or your prescription on WhatsApp, or type the name. Please don't send card numbers or medical documents in the first message." },
+  { q: "Do I need a prescription?", a: `Only for antibiotics and controlled medicines, as Mexican law requires. If you need one, an English-speaking doctor can see you by video ($${MEDICAL_PRICES.video}) or at your hotel ($${MEDICAL_PRICES.hotel}); the doctor decides what is appropriate.` },
+  { q: "Is this an emergency service?", a: "No. In an emergency, call 911 or go to the nearest hospital." },
+];
+
+export default function PharmacyDelivery() {
+  const hotels = deliveryAreas().map((p) => ({ slug: p.slug, name: hotelName(p.title), zone: hotelZone(p.slug) })).sort((a, b) => a.name.localeCompare(b.name));
+  const featured = FEATURED_IDS.map((id) => products.find((p) => p.id === id)).filter((p): p is NonNullable<typeof p> => !!p && !!p.img);
+  const cats = CATS.map((s) => {
+    const c = categoryBySlug(s);
+    const pic = products.find((p) => p.id === CAT_PIC[s] && p.img);
+    return c && c.count > 0 ? { slug: s, name: (categoryContent(s)?.h1 ?? c.name).replace(/ in Cabo$/, ""), img: pic?.img ?? null } : null;
+  }).filter((x): x is NonNullable<typeof x> => !!x);
+  const wa = `${SITE.whatsapp}?text=${encodeURIComponent("Hi! I'd like a pharmacy delivery to my hotel. Here is what I need:")}`;
+  const service = {
+    "@context": "https://schema.org", "@type": "Service", name: "Pharmacy delivery in Cabo San Lucas & San José del Cabo",
+    serviceType: "Pharmacy delivery", url: abs(PATH), provider: { "@id": orgId },
+    areaServed: ["Cabo San Lucas", "San José del Cabo", "Tourist Corridor, Los Cabos"].map((name) => ({ "@type": "City", name })),
+    hoursAvailable: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: SITE.deliveryHours.opens, closes: SITE.deliveryHours.closes },
+    description: DESCRIPTION,
+  };
+  return (
+    <>
+      <JsonLd data={[service, faqSchema(FAQ)]} />
+      <section className="bg-ivory">
+        <div className="mx-auto grid max-w-6xl lg:grid-cols-2">
+          <div className="relative aspect-[2/1] lg:order-2 lg:aspect-auto lg:min-h-[30rem]">
+            <Image src="/locations/ocean/05-sun-care-shelves.jpg" alt="Sun care shelves at our Ocean pharmacy at the Cabo San Lucas marina" fill priority sizes="(min-width: 1024px) 576px, 100vw" className="object-cover" />
+          </div>
+          <div className="px-4 pb-8 pt-4 lg:py-12 lg:pr-10">
+            <div className="hidden lg:block"><Breadcrumbs items={[{ name: "Pharmacy delivery", href: PATH }]} /></div>
+            <h1 className="mt-1 font-display text-[1.9rem] font-extrabold leading-[1.1] tracking-tight text-navy md:text-5xl">Pharmacy Delivery in Cabo San Lucas &amp; San José del Cabo</h1>
+            <p className="mt-3 text-[15px] leading-snug text-slate-700 md:text-lg">Medicine and pharmacy products to your <strong>hotel, villa or home</strong>, {SITE.deliveryHours.label}. A pharmacist confirms availability and the total <strong>before you pay</strong>.</p>
+            <p className="mt-3 text-navy"><span className="text-2xl font-extrabold">Free delivery</span> <span className="text-sm text-slate-600">on orders of ${SITE.freeDeliveryFrom} USD or more</span></p>
+            <div id="cover-cta" className="mt-4 grid grid-cols-1 gap-2 sm:flex">
+              <Link href="/shop" className="btn btn-primary justify-center !py-3.5 sm:!px-8">Order medicine</Link>
+              <a href={wa} target="_blank" rel="noopener" className="btn btn-outline justify-center !py-3.5">Send a photo on WhatsApp</a>
+            </div>
+            <div className="mt-4"><HeroSearch /></div>
+          </div>
+        </div>
+      </section>
+
+      <StickyBar hideFor="#cover-cta" wa={wa} waLabel="Send a photo on WhatsApp">
+        <p className="min-w-0 flex-1 text-xs leading-tight min-[360px]:text-sm"><b className="block whitespace-nowrap text-navy">Free from ${SITE.freeDeliveryFrom}</b><span className="whitespace-nowrap text-slate-600">8 am–11:30 pm</span></p>
+        <Link href="/shop" className="btn btn-primary !px-5">Order medicine</Link>
+      </StickyBar>
+
+      <section className="section !pt-10" aria-labelledby="cats">
+        <h2 id="cats" className="h2">What travelers usually need</h2>
+        <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {cats.map((c) => (
+            <li key={c.slug}>
+              <Link href={`/product-category/${c.slug}`} className="card card-hover group flex h-full flex-col items-start gap-2 p-3 min-[400px]:flex-row min-[400px]:items-center min-[400px]:gap-3">
+                <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-surface min-[400px]:h-14 min-[400px]:w-14">
+                  {c.img ? <Image src={c.img} alt="" fill sizes="56px" className="object-contain p-1 transition group-hover:scale-105" /> : <IconPill className="absolute inset-0 m-auto h-6 w-6 text-brand" />}
+                </span>
+                <span className="min-w-0 text-sm font-semibold leading-tight text-navy [overflow-wrap:anywhere]">{c.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-10 flex items-end justify-between gap-4">
+          <h2 className="h2">Travel essentials</h2>
+          <Link href="/shop" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand">Full catalog<IconArrow /></Link>
+        </div>
+        <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+          {featured.map((p) => <li key={p.id}><ProductCard p={p} /></li>)}
+        </ul>
+        <p className="mt-3 text-xs text-slate-500">Prices in USD. Availability is confirmed by a pharmacist when you send your request.</p>
+        <div className="mt-6 rounded-2xl border border-line bg-white p-5 md:flex md:items-center md:justify-between md:gap-6">
+          <div><h3 className="font-semibold text-navy">Can&apos;t find it?</h3><p className="mt-1 text-sm text-slate-600">Send the name of the medicine or a photo of the box. The pharmacist tells you if we have it or an equivalent, and the price.</p></div>
+          <a href={wa} target="_blank" rel="noopener" className="btn btn-outline mt-4 shrink-0 md:mt-0">Ask by name or photo</a>
+        </div>
+      </section>
+
+      <section className="bg-sand" aria-labelledby="hotel">
+        <div className="section grid gap-10 lg:grid-cols-2">
+          <div>
+            <h2 id="hotel" className="h2">Where are you staying?</h2>
+            <p className="mt-3 text-slate-700">Choose your hotel and we remember it for your order. If it is not listed, type its name: we deliver to hotels, resorts, villas and homes in <strong>Cabo San Lucas</strong>, along the <strong>Tourist Corridor</strong> and in <strong>San José del Cabo</strong>.</p>
+            <div className="mt-5"><HotelFinder hotels={hotels} whatsapp={SITE.whatsapp} limit={4} /></div>
+            <p className="mt-4 text-sm text-slate-600">Some resorts only accept deliveries at the front desk or the entrance: <Link href="/pharmacy-delivery-to-your-resort-cabo" className="font-semibold text-brand underline">how resort delivery works</Link>. We are not affiliated with the hotels listed.</p>
+          </div>
+          <div>
+            <h2 className="h2">How it works</h2>
+            <ol className="mt-6 space-y-5">
+              {STEPS.map((s, i) => (
+                <li key={s.t} className="flex gap-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy font-display font-bold text-white">{i + 1}</span>
+                  <div><h3 className="font-semibold text-navy">{s.t}</h3><p className="mt-1 text-sm leading-relaxed text-slate-700">{s.d}</p></div>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
+              <p className="card p-4"><b className="block text-navy">Cabo San Lucas &amp; the Corridor</b>Delivered from our {LOCATIONS.length} pharmacies in Cabo San Lucas (<Link href="/locations" className="text-brand underline">addresses</Link>).</p>
+              <p className="card p-4"><b className="block text-navy">San José del Cabo</b>No store there: a driver brings your order (<Link href="/pharmacy-delivery-san-jose-del-cabo-2" className="text-brand underline">San José delivery</Link>).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 py-12" aria-labelledby="faq">
+        <h2 id="faq" className="h2">Pharmacy delivery questions</h2>
+        <dl className="mt-6 divide-y divide-line">
+          {FAQ.map((f) => <div key={f.q} className="py-4"><dt className="font-semibold text-navy">{f.q}</dt><dd className="mt-1.5 text-sm leading-relaxed text-slate-700">{f.a}</dd></div>)}
+        </dl>
+        <p className="mt-6 text-sm text-slate-600">Need a doctor too? <Link href="/hotel-doctor-cabo" className="font-semibold text-brand underline">English-speaking doctor at your hotel</Link> · <Link href="/iv-therapy" className="font-semibold text-brand underline">Mobile IV therapy</Link></p>
+      </section>
+    </>
+  );
+}

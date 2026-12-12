@@ -55,7 +55,7 @@ export function DripPage({ page, es = false }: { page: IvPage; es?: boolean }) {
       <JsonLd data={[
         faqSchema(faq),
         {
-          "@context": "https://schema.org", "@type": "Service", name: t(`${d.name} in Los Cabos`, `${d.name} en Los Cabos`), serviceType: t("IV therapy", "Sueroterapia"), description: c.desc, url: abs(url),
+          "@context": "https://schema.org", "@type": "Service", name: t(`${d.name} in Los Cabos`, `${d.name} en Los Cabos`), serviceType: t("IV therapy", "Sueroterapia"), description: c.desc, url: abs(url), ...(isPhoto(d.id) ? { image: abs(img.src) } : {}),
           provider: { "@id": orgId }, areaServed: ["Cabo San Lucas", "San José del Cabo", t("Tourist Corridor, Los Cabos", "Corredor Turístico, Los Cabos")],
           offers: [[t("At your hotel, villa or home", "En tu hotel, villa o casa"), home], [t("In clinic, Cabo San Lucas", "En clínica, Cabo San Lucas"), clinic]].map(([name, price]) => ({ "@type": "Offer", name, price: Number(price).toFixed(2), priceCurrency: "USD", url: abs(url) })),
         },
@@ -66,7 +66,7 @@ export function DripPage({ page, es = false }: { page: IvPage; es?: boolean }) {
           <div className="md:hidden"><BackToCatalog id={d.id} root={root} label={t("All IVs", "Todos los sueros")} /></div>
           <BookingError />
           <div className="grid gap-4 md:mt-5 md:grid-cols-2 md:gap-12">
-            <div className="relative -mx-4 aspect-[2/1] overflow-hidden bg-sand md:mx-0 md:aspect-auto md:min-h-[34rem] md:rounded-3xl">
+            <div className={`relative -mx-4 overflow-hidden bg-sand md:mx-0 md:rounded-3xl ${isPhoto(d.id) ? "aspect-square" : "aspect-[2/1] md:aspect-auto md:min-h-[34rem]"}`}>
               <Image src={img.src} alt={img.alt} fill priority sizes="(min-width: 1152px) 550px, (min-width: 768px) 50vw, 100vw" className={`object-cover ${isPhoto(d.id) ? "" : "object-[50%_30%]"}`} />
               {!isPhoto(d.id) && <p className="absolute bottom-2 right-2 rounded bg-white/75 px-1.5 py-0.5 text-[11px] text-slate-700">{t("Illustration", "Ilustración")}</p>}
             </div>

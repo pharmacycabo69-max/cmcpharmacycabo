@@ -27,6 +27,7 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
       { url: u("/contact-us"), priority: 0.6, changeFrequency: "monthly" },
       { url: u("/faq"), priority: 0.6, changeFrequency: "monthly" },
       { url: u("/blog"), priority: 0.6, changeFrequency: "weekly" },
+      { url: u("/pharmacy-delivery-cabo-san-lucas"), priority: 0.9, changeFrequency: "monthly" },
       { url: u("/delivery-areas"), priority: 0.8 },
       { url: u("/pharmacy-delivery-san-jose-del-cabo-2"), priority: 0.8 },
       { url: u("/pharmacy-delivery-to-your-resort-cabo"), priority: 0.6 },

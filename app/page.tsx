@@ -196,7 +196,7 @@ export default function Home() {
                 <li key={p.slug}><Link href={`/${p.slug}`} className="inline-block rounded-full border border-line bg-white px-3 py-1.5 text-sm text-navy transition hover:border-brand hover:text-brand">{hotelName(p.title)}</Link></li>
               ))}
             </ul>
-            <Link href="/delivery-areas" className="btn btn-outline mt-6">Find your hotel</Link>
+            <div className="mt-6 flex flex-wrap gap-2"><Link href="/delivery-areas" className="btn btn-outline">Find your hotel</Link><Link href="/pharmacy-delivery-cabo-san-lucas" className="btn btn-outline">How pharmacy delivery works</Link></div>
           </div>
         </div>
       </section>

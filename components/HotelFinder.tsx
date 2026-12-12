@@ -14,7 +14,8 @@ const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
  * Choose a city or search a hotel, then go to the catalog with the hotel remembered (lib/stay), so the pharmacy
  * request is already filled in. A hotel that is not listed can be typed in; WhatsApp stays as a fallback.
  */
-export function HotelFinder({ hotels, whatsapp }: { hotels: Hotel[]; whatsapp: string }) {
+/** `limit`: hotels shown before the guest searches or picks an area (the rest are one search away). */
+export function HotelFinder({ hotels, whatsapp, limit }: { hotels: Hotel[]; whatsapp: string; limit?: number }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [zone, setZone] = useState<ZoneId | "">("");
@@ -24,6 +25,7 @@ export function HotelFinder({ hotels, whatsapp }: { hotels: Hotel[]; whatsapp: s
     return hotels.filter((h) => (!zone || h.zone === zone) && (!n || fold(h.name).includes(n)));
   }, [q, zone, hotels]);
   const typed = q.trim();
+  const cut = limit && !typed && !zone ? list.slice(0, limit) : list;
   const order = (name: string, z: ZoneId | "", slug?: string) => { saveStay({ name, zone: z, slug }); router.push("/shop"); };
   const msg = `${whatsapp}?text=${encodeURIComponent(`Hi! I need a pharmacy delivery to ${typed || "my hotel"} in Cabo.`)}`;
   const chip = (on: boolean) => `rounded-full border-2 px-3.5 py-2 text-sm font-semibold transition ${on ? "border-brand bg-brand-soft text-brand-dark" : "border-line bg-white text-slate-700 hover:border-brand"}`;
@@ -40,11 +42,11 @@ export function HotelFinder({ hotels, whatsapp }: { hotels: Hotel[]; whatsapp: s
         <input id="hotel-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type your hotel, villa or area…" autoComplete="off"
           className="w-full rounded-2xl border border-slate-300 bg-white py-4 pl-12 pr-4 text-base shadow-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-teal-100" />
       </div>
-      <p className="mt-2 text-sm text-slate-500" aria-live="polite">{list.length} of {hotels.length} hotel pages shown</p>
+      <p className="mt-2 text-sm text-slate-500" aria-live="polite">{cut.length < list.length ? `${cut.length} of ${hotels.length} hotels shown: search yours or pick an area` : `${list.length} of ${hotels.length} hotel pages shown`}</p>
 
-      {list.length > 0 && (
+      {cut.length > 0 && (
         <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((h) => (
+          {cut.map((h) => (
             <li key={h.slug} className="flex h-full flex-col rounded-2xl border border-line bg-white p-4">
               <Link href={`/${h.slug}`} className="font-semibold hover:text-brand">{h.name}</Link>
               <span className="mt-0.5 text-xs text-slate-500">{ZONES.find((z) => z.id === h.zone)?.label}</span>

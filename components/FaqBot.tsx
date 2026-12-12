@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { QUIET_PATHS } from "@/components/WhatsAppFab";
 
-const SERVICE = /^\/(iv-therapy|hotel-doctor-cabo|doctor-consultation|es\/.+)(\/|$)/;
+const SERVICE = /^\/(iv-therapy|hotel-doctor-cabo|doctor-consultation|pharmacy-delivery-cabo-san-lucas|es\/.+)(\/|$)/;
 
 declare global {
   interface Window { FaqBotApi?: { refresh: () => void } }
