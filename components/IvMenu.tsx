@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { BookDripButton } from "@/components/BookDripButton";
@@ -24,6 +24,9 @@ const seg = (on: boolean) => `min-h-11 rounded-lg px-3 text-sm font-semibold ${o
 const step = "h-11 w-11 rounded-lg border border-line bg-white text-lg disabled:opacity-40";
 
 // When the browser's "back" button was pressed: only then does the catalog return to the card that was open
+/** Catalog order (owner, 11 Dec 2026). */
+const ORDER = ["hydration-boost", "hangover-recovery", "jet-lag-recovery", "athletic-performance", "b-complex-energy", "myers-cocktail-classic", "beauty-glow", "detox-and-reset", "nad-performance"];
+const rank = (id: string) => { const i = ORDER.indexOf(id); return i < 0 ? ORDER.length : i; };
 let wentBack = 0;
 if (typeof window !== "undefined") window.addEventListener("popstate", () => { wentBack = Date.now(); });
 
@@ -33,6 +36,18 @@ export function IvMenu({ drips }: { drips: IvDrip[] }) {
   const [mod, setMod] = useState<IvModality>("mobile");
   const [people, setPeople] = useState(1);
   const [mix, setMix] = useState<Record<string, number>>({}); // group of 3+: how many of each drip
+  const [cmp, setCmp] = useState<string[]>([]); // drips ticked to compare (up to 3)
+  const box = useRef<HTMLDialogElement>(null);
+  const [inCat, setInCat] = useState(false); // #drips always exists here (it wraps the grid). The compare bar only lives inside the catalog, so it never meets the page's own bar
+  useEffect(() => {
+    const el = document.getElementById("drips");
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInCat(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const toggleCmp = (id: string) => setCmp((c) => c.includes(id) ? c.filter((x) => x !== id) : [...c, id].slice(-3));
+  const compared = cmp.map((id) => drips.find((d) => d.id === id)).filter((d): d is IvDrip => !!d);
 
   const choose = (n: { mod?: IvModality; people?: number }) => {
     const s = { mod: n.mod ?? mod, people: n.people ?? people };
@@ -65,7 +80,7 @@ export function IvMenu({ drips }: { drips: IvDrip[] }) {
 
   const shown = useMemo(() => {
     const n = NEEDS.find((x) => x.id === need);
-    return n ? n.ids.map((id) => drips.find((d) => d.id === id)).filter((d): d is IvDrip => !!d) : drips;
+    return n ? n.ids.map((id) => drips.find((d) => d.id === id)).filter((d): d is IvDrip => !!d) : [...drips].sort((a, b) => rank(a.id) - rank(b.id));
   }, [drips, need]);
 
   const n = mod === "mobile" ? people : 1;
@@ -84,10 +99,10 @@ export function IvMenu({ drips }: { drips: IvDrip[] }) {
 
   return (
     <div>
-      <div className="mt-3 flex flex-wrap gap-1.5 sm:gap-2" role="group" aria-label={t("Show")}>
+      <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={t("Show")}>
         {[{ id: "", label: "All IVs" }, ...NEEDS].map((c) => (
           <button key={c.id} type="button" onClick={() => filter(c.id)} aria-pressed={need === c.id}
-            className={`min-h-11 rounded-full border px-3 text-[13px] font-medium sm:px-4 sm:text-sm ${need === c.id ? "border-brand bg-brand text-white" : "border-line bg-white text-navy"}`}>{t(c.label)}</button>
+            className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium sm:px-4 sm:text-sm ${need === c.id ? "border-brand bg-brand text-white" : "border-line bg-white text-navy"}`}>{t(c.label)}</button>
         ))}
       </div>
 
@@ -124,17 +139,17 @@ export function IvMenu({ drips }: { drips: IvDrip[] }) {
         </StickyBar>
       )}
 
-      <ul className="mt-4 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-7">
+      <ul className="mt-4 grid grid-cols-2 gap-2.5 min-[360px]:gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
         {shown.map((d) => {
           const unit = ivPrice(d, mod), ask = group && groupQuoted(d), each = group ? IV_GROUP.perPerson : unit, c = mix[d.id] ?? 0, href = dripHref(d.id, es), img = dripImage(d, es);
           return (
-            <li key={d.id} id={`iv-${d.id}`} className="flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition hover:shadow-lg hover:shadow-navy/10">
-              <Link href={href} onClick={() => markSeen(d.id)} tabIndex={-1} aria-hidden className="relative block aspect-[4/3] overflow-hidden bg-sand">
-                <Image src={img.src} alt={img.alt} fill loading="lazy" sizes="(min-width: 1024px) 380px, 50vw" className={`object-cover ${isPhoto(d.id) ? "" : "object-top"}`} />
+            <li key={d.id} id={`iv-${d.id}`} className="group flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-navy/10">
+              <Link href={href} onClick={() => markSeen(d.id)} tabIndex={-1} aria-hidden className="relative block aspect-square overflow-hidden bg-sand">
+                <Image src={img.src} alt={img.alt} fill loading="lazy" sizes="(min-width: 1152px) 280px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" className={`object-cover transition duration-500 group-hover:scale-[1.03] ${isPhoto(d.id) ? "" : "object-top"}`} />
               </Link>
-              <div className="flex flex-1 flex-col p-3 sm:p-5">
-                <h3 className="text-base font-bold leading-tight text-navy sm:text-xl"><Link href={href} onClick={() => markSeen(d.id)} className="hover:text-brand">{d.short}</Link></h3>
-                <p className="mt-1.5 text-[13px] leading-snug text-slate-600 sm:text-[15px]">{d.tagline}</p>
+              <div className="flex flex-1 flex-col p-2.5 min-[360px]:p-3 sm:p-4">
+                <h3 className="text-[15px] font-bold leading-tight text-navy min-[360px]:text-base sm:text-lg"><Link href={href} onClick={() => markSeen(d.id)} className="hover:text-brand">{d.short}</Link></h3>
+                <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-slate-600 sm:text-sm">{d.tagline}</p>
                 <p className="mt-2.5 text-navy" aria-live="polite">
                   {ask ? <span className="text-sm font-semibold">{t("Group price on request")}</span> : <>
                     <span className="text-xl font-extrabold sm:text-2xl">${each}</span> <span className="text-xs text-slate-600">{t(n > 1 ? "USD per person" : mod === "clinic" ? "USD in clinic" : "USD")}</span>
@@ -151,22 +166,53 @@ export function IvMenu({ drips }: { drips: IvDrip[] }) {
                         <button type="button" aria-label={t("One more {x}", { x: d.short })} disabled={assigned >= IV_GROUP.max} onClick={() => setCount(d.id, c + 1)} className={step}>+</button>
                       </span>
                     </div>
-                  ) : <BookDripButton id={d.id} label={<><span className="sm:hidden" aria-hidden>{t("Book")}</span><span className="max-sm:sr-only">{t("Book {x}", { x: d.short })}</span></>} className="btn btn-primary w-full !px-2" />}
+                  ) : <BookDripButton id={d.id} label={<><span aria-hidden>{t("Book")}</span><span className="sr-only">{t("Book {x}", { x: d.short })}</span></>} className="btn btn-primary w-full !px-2" />}
                   <Link href={href} onClick={() => markSeen(d.id)} className="mt-1 flex min-h-11 items-center justify-center text-sm font-semibold text-brand underline underline-offset-2">{t("View details")}<span className="sr-only">: {d.short}</span></Link>
+                  <label className="flex min-h-9 cursor-pointer items-center justify-center gap-2 text-[13px] text-slate-700">
+                    <input type="checkbox" checked={cmp.includes(d.id)} onChange={() => toggleCmp(d.id)} className="h-4 w-4 accent-[#3d7a7d]" />{t("Compare")}<span className="sr-only">{d.short}</span>
+                  </label>
                 </div>
               </div>
             </li>
           );
         })}
         {/* Two columns and an odd number of cards: the empty place tells about groups (three columns fit the nine cards) */}
-        {!group && shown.length % 2 === 1 && (
-          <li className="hidden flex-col justify-center rounded-2xl bg-navy p-4 text-white min-[360px]:flex lg:hidden">
+        {!group && (shown.length % 2 || shown.length % 3 || shown.length % 4) > 0 && (
+          <li className={`flex-col justify-center rounded-2xl bg-navy p-4 text-white ${shown.length % 2 ? "flex" : "hidden"} ${["md:hidden", "md:flex md:col-span-2 md:self-center", "md:flex md:col-span-1"][shown.length % 3]} ${["lg:hidden", "lg:flex lg:col-span-3 lg:self-center", "lg:flex lg:col-span-2 lg:self-center", "lg:flex lg:col-span-1"][shown.length % 4]}`}>
             <p className="font-display text-base font-bold leading-tight sm:text-xl">{t("3 or more people?")}</p>
             <p className="mt-2 text-[13px] leading-snug text-white/85 sm:text-[15px]">{t("${p} USD per person, and each one can choose a different IV.", { p: IV_GROUP.perPerson })}</p>
             <button type="button" className="btn mt-4 bg-white !px-2 text-navy" onClick={() => { choose({ mod: "mobile", people: IV_GROUP.min }); document.getElementById("group-iv")?.scrollIntoView(); }}>{t("Plan for a group")}</button>
           </li>
         )}
       </ul>
+      {compared.length > 0 && !group && inCat && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:inset-x-auto lg:bottom-6 lg:left-1/2 lg:-translate-x-1/2 lg:rounded-2xl lg:border lg:shadow-xl">
+          <div className="mx-auto flex max-w-lg items-center gap-2.5 px-4 py-2.5">
+            <p className="min-w-0 flex-1 text-sm leading-tight text-navy"><b>{t("{n} to compare", { n: compared.length })}</b><span className="block truncate text-slate-600">{compared.map((d) => d.short).join(" · ")}</span></p>
+            <button type="button" onClick={() => setCmp([])} className="min-h-11 px-2 text-sm font-semibold text-slate-600 underline">{t("Clear")}</button>
+            <button type="button" disabled={compared.length < 2} onClick={() => box.current?.showModal()} className="btn btn-primary !px-4 disabled:opacity-50">{t("Compare")}</button>
+          </div>
+        </div>
+      )}
+      <dialog ref={box} aria-labelledby="cmp-title" className="m-auto w-[min(100vw-1.5rem,56rem)] rounded-2xl p-0 backdrop:bg-navy/50" onClick={(e) => { if (e.target === box.current) box.current?.close(); }}>
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <h3 id="cmp-title" className="font-display text-lg font-bold text-navy">{t("Compare IVs")}</h3>
+          <button type="button" onClick={() => box.current?.close()} aria-label={t("Close")} className="h-10 w-10 rounded-full text-xl text-slate-600">×</button>
+        </div>
+        <div className="overflow-x-auto p-4">
+          <table className="w-full min-w-[30rem] border-collapse text-left text-sm">
+            <thead><tr><th className="w-32" />{compared.map((d) => <th key={d.id} scope="col" className="px-2 pb-2 align-bottom font-display text-base text-navy">{d.short}</th>)}</tr></thead>
+            <tbody className="align-top [&_td]:border-t [&_td]:border-line [&_td]:px-2 [&_td]:py-2 [&_th]:border-t [&_th]:border-line [&_th]:py-2 [&_th]:pr-2 [&_th]:font-semibold [&_th]:text-slate-600">
+              <tr><th scope="row">{t("At your hotel or villa")}</th>{compared.map((d) => <td key={d.id} className="font-bold text-navy">${ivPrice(d, "mobile")} USD</td>)}</tr>
+              <tr><th scope="row">{t("In clinic")}</th>{compared.map((d) => <td key={d.id} className="font-bold text-navy">${ivPrice(d, "clinic")} USD</td>)}</tr>
+              <tr><th scope="row">{t("What it is")}</th>{compared.map((d) => <td key={d.id}>{d.tagline}</td>)}</tr>
+              <tr><th scope="row">{t("Includes")}</th>{compared.map((d) => <td key={d.id}>{d.includes}</td>)}</tr>
+              <tr><th scope="row" />{compared.map((d) => <td key={d.id}><BookDripButton id={d.id} label={<><span aria-hidden>{t("Book")}</span><span className="sr-only">{t("Book {x}", { x: d.short })}</span></>} className="btn btn-primary w-full !px-2" /><Link href={dripHref(d.id, es)} className="mt-1 flex min-h-10 items-center justify-center text-sm font-semibold text-brand underline">{t("View details")}</Link></td>)}</tr>
+            </tbody>
+          </table>
+          <p className="mt-3 text-xs text-slate-500">{t("Per person, taxes included. Our medical team confirms the drip is right for you before the session.")}</p>
+        </div>
+      </dialog>
       {need && <button type="button" onClick={() => filter("")} className="btn btn-outline mt-5 w-full justify-center sm:w-auto">{t("All IVs")}</button>}
       {drips.some(hasGlutathione) && (
         <p className="mt-5 text-sm leading-relaxed text-slate-700"><strong>{t("Looking for glutathione?")}</strong> {t("It is an ingredient of these drips, included in the price:")} {drips.filter(hasGlutathione).map((d, i) => <span key={d.id}>{i ? " · " : ""}<Link href={dripHref(d.id, es)} className="font-semibold text-brand underline">{d.short}</Link></span>)}</p>
@@ -175,7 +221,7 @@ export function IvMenu({ drips }: { drips: IvDrip[] }) {
         {["Medical assessment before the session", "Given and monitored by a licensed nurse", "Session length confirmed by the nurse", "100% refund if we cannot attend you"].map((b) => <li key={b} className="flex gap-2"><span aria-hidden className="font-bold text-brand">✓</span>{t(b)}</li>)}
       </ul>
       <p className="mt-3 text-sm text-slate-600">{t("Feeling sick?")} <Link href={es ? ES_DOCTOR : "/hotel-doctor-cabo"} className="font-semibold text-brand underline">{t("See a doctor at your hotel first")}</Link></p>
-      {hasIllustrations(drips.map((d) => d.id)) && <p className="mt-2 text-xs text-slate-500">{t("Images are illustrations.")}</p>}
+      <p className="mt-2 text-xs text-slate-500">{t(hasIllustrations(drips.map((d) => d.id)) ? "Images are illustrative; some are illustrations." : "Images are illustrative.")}</p>
     </div>
   );
 }

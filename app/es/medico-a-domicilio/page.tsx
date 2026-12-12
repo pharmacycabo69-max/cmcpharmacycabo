@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Cover } from "@/components/Cover";
+import { DoctorHero, PD, PD_BUTTON, PdMark } from "@/components/DoctorHero";
 import { StickyBar } from "@/components/StickyBar";
 import { BookDoctorButton } from "@/components/BookDoctorButton";
-import { DoctorCard } from "@/components/DoctorCard";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { videoPaymentsEnabled } from "@/lib/booking";
 import { IV_DRIPS, ivPrice } from "@/lib/ivtherapy";
@@ -11,7 +10,7 @@ import { ES_CONSULT, ES_DOCTOR, ES_IV, languages, tr } from "@/lib/lang";
 import { VISIT_POLICY } from "@/lib/policy";
 import { JsonLd, faqSchema, orgId } from "@/lib/seo";
 import { SITE, abs } from "@/lib/site";
-import { MEDICAL_PRICES } from "@/lib/team";
+import { DOCTOR, MEDICAL_PRICES } from "@/lib/team";
 import { WA_ES, waHref } from "@/lib/whatsapp";
 
 /**
@@ -20,9 +19,9 @@ import { WA_ES, waHref } from "@/lib/whatsapp";
  */
 export const metadata: Metadata = {
   title: { absolute: "Médico a domicilio en Cabo San Lucas | Hotel, villa o casa" },
-  description: `Médico a domicilio en tu hotel, villa o casa en Cabo San Lucas, San José del Cabo y el Corredor. Visita $${MEDICAL_PRICES.hotel} USD, impuestos incluidos. Reserva en línea, con cita.`,
+  description: `Médico a domicilio de PharmacyDoctors en tu hotel, villa o casa en Cabo San Lucas, San José del Cabo y el Corredor. Visita $${MEDICAL_PRICES.hotel} USD. Reserva en línea.`,
   alternates: { canonical: ES_DOCTOR, languages: languages(ES_DOCTOR) },
-  openGraph: { url: ES_DOCTOR, locale: "es_MX", title: "Médico a domicilio en Cabo San Lucas | Hotel, villa o casa" },
+  openGraph: { url: ES_DOCTOR, locale: "es_MX", title: "Médico a domicilio en Cabo San Lucas | Hotel, villa o casa", images: [DOCTOR.photo] },
 };
 
 const P = MEDICAL_PRICES;
@@ -58,6 +57,8 @@ const FAQ = [
   { q: "¿Qué pasa si mi hotel o privada no permite la visita?", a: `Si tu hotel o propiedad no deja entrar al médico y no podemos atenderte, te reembolsamos el 100%. También puedes elegir videoconsulta ($${P.video} USD) o la clínica ($${P.clinic} USD).` },
   { q: "¿Puedo cancelar?", a: "Sí. La cancelación es gratis con al menos 24 horas de anticipación: escríbenos por WhatsApp con tu folio." },
   { q: "¿A qué horas hay visitas?", a: "Puedes reservar en línea a cualquier hora. Las visitas son con cita y puedes elegir una hora de inicio de 9 am a 9 pm, hora de Los Cabos; confirmamos contigo el médico y la hora exacta." },
+  { q: "¿Hay un médico que hable inglés cerca de mí en Cabo?", a: `Sí. Estés donde estés en Cabo San Lucas, San José del Cabo o el Corredor Turístico, un médico de PharmacyDoctors puede ir a tu hotel, villa o casa con cita ($${MEDICAL_PRICES.hotel} USD). También puedes ver a un médico por videoconsulta ($${MEDICAL_PRICES.video}) o en la clínica del Centro de Cabo San Lucas ($${MEDICAL_PRICES.clinic}).` },
+  { q: "¿Quiénes son PharmacyDoctors?", a: "PharmacyDoctors es el equipo médico de nuestra red en Los Cabos. Sus médicos te atienden en tu hotel, villa o casa, y CMC Pharmacy Cabo te lleva los medicamentos que te receten. Reservas y pagas en esta página." },
   { q: "¿Es un servicio de urgencias?", a: "No. Si hay dolor de pecho, dificultad para respirar, sangrado abundante, pérdida del conocimiento o cualquier emergencia, llama al 911 o acude al hospital más cercano." },
   { q: "¿Me pueden dar receta?", a: "Sí, cuando el médico lo considere adecuado después de la consulta. Nuestra farmacia puede llevarte el medicamento." },
   { q: "¿Aceptan seguro de viaje?", a: "Aceptamos seguros internacionales de gastos médicos y de viaje de Estados Unidos y Canadá, sujetos a verificación de la póliza y confirmación de cobertura. Escríbenos antes de la visita." },
@@ -76,27 +77,26 @@ export default function MedicoADomicilio() {
       <JsonLd data={[
         {
           "@context": "https://schema.org", "@type": "Service", name: "Médico a domicilio en Los Cabos", serviceType: "Médico a domicilio", inLanguage: "es",
-          provider: { "@id": orgId }, areaServed: ["Cabo San Lucas", "San José del Cabo", "Los Cabos"],
+          provider: [{ "@id": orgId }, { "@type": "MedicalOrganization", name: PD.name, url: PD.url }], areaServed: ["Cabo San Lucas", "San José del Cabo", "Los Cabos"], image: abs(DOCTOR.photo),
           offers: { "@type": "Offer", price: P.hotel.toFixed(2), priceCurrency: "USD", url: abs(ES_DOCTOR) },
         },
         faqSchema(FAQ),
       ]} />
 
-      <Cover which="arco" position="object-[50%_45%]" alt="El Arco de Cabo San Lucas al atardecer">
-        <div className="hidden sm:block"><Breadcrumbs home={{ name: "Inicio", href: "/es" }} items={[{ name: "Médico a domicilio", href: ES_DOCTOR }]} /></div>
-        <h1 className="text-[1.75rem] font-extrabold leading-[1.12] tracking-tight text-navy sm:mt-4 md:text-5xl">Médico a domicilio en Los Cabos: en tu hotel, villa o casa</h1>
-        <p className="mt-2 max-w-xl text-[15px] leading-snug text-slate-700 md:mt-4 md:text-lg">Un médico va a donde estás en <strong>Cabo San Lucas, el Corredor Turístico y San José del Cabo</strong>, en español o inglés.</p>
-        <p className="mt-2.5 flex items-baseline gap-2 md:mt-4"><span className="text-4xl font-extrabold text-navy md:text-5xl">${P.hotel}</span><span className="text-sm text-slate-700">USD por visita, impuestos incluidos</span></p>
-        <div id="hero-cta" className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 md:mt-5">
-          <BookDoctorButton service="home-visit" label="Reservar visita a hotel" className="btn btn-primary w-full justify-center !px-8 !py-3.5 sm:w-auto" from={ES_DOCTOR} videoPay={videoPay} />
-        </div>
-        <DoctorCard es className="mt-3 max-w-xl" />
-        <p className="mt-3 max-w-xl text-sm leading-snug text-slate-700"><strong>Acceso y hora:</strong> en un hotel, el médico se registra en recepción con tu nombre y habitación (en una villa acordamos la entrada), y confirmamos la hora exacta por WhatsApp después de reservar.</p>
-        <p className="mt-1"><a href={wa} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-dark underline underline-offset-2">Preguntar por WhatsApp</a></p>
-      </Cover>
+      <DoctorHero es
+        crumbs={<Breadcrumbs home={{ name: "Inicio", href: "/es" }} items={[{ name: "Médico a domicilio", href: ES_DOCTOR }]} />}
+        h1="Médico a domicilio en Los Cabos: en tu hotel, villa o casa"
+        lead={<>Un médico de PharmacyDoctors va a donde estás en <strong>Cabo San Lucas, el Corredor Turístico y San José del Cabo</strong>, en español o inglés. Reservas en línea, eliges tu hora y pagas aquí.</>}
+        price={P.hotel}
+        priceNote="USD por visita, impuestos incluidos"
+        cta={<BookDoctorButton service="home-visit" label="Reservar visita a hotel" className={`${PD_BUTTON} w-full justify-center !px-8 !py-3.5 sm:w-auto`} from={ES_DOCTOR} videoPay={videoPay} />}
+        chips={["Español e inglés", "Médico con cédula en México", "Receta si se necesita"]}
+        note={<p><strong>Acceso y hora:</strong> en un hotel, el médico se registra en recepción con tu nombre y habitación (en una villa acordamos la entrada), y confirmamos la hora exacta por WhatsApp después de reservar.</p>}
+        ask={<a href={wa} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#0f766e] underline underline-offset-2">Preguntar por WhatsApp</a>}
+      />
       <StickyBar hideFor="#hero-cta, #end-cta" wa={wa} waLabel="Preguntar por WhatsApp">
         <p className="shrink-0 text-xs leading-tight text-slate-600"><b className="block text-lg leading-tight text-navy">${P.hotel} USD</b>por visita</p>
-        <a href="#book-home-visit" className="btn btn-primary flex-1 !px-3">Reservar visita a hotel</a>
+        <a href="#book-home-visit" className={`${PD_BUTTON} flex-1 !px-3`}>Reservar visita a hotel</a>
       </StickyBar>
 
       <div className="mx-auto max-w-6xl px-4 pt-6">
@@ -109,7 +109,7 @@ export default function MedicoADomicilio() {
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {INCLUDED.map(([t, d]) => (
               <li key={t} className="rounded-2xl border border-line bg-white p-5 shadow-sm">
-                <p className="font-semibold"><span aria-hidden className="mr-2 text-brand">✓</span>{t}</p>
+                <p className="font-semibold"><span aria-hidden className="mr-2 text-[#15803d]">✓</span>{t}</p>
                 <p className="mt-1 text-sm leading-relaxed text-slate-600">{d}</p>
               </li>
             ))}
@@ -178,8 +178,9 @@ export default function MedicoADomicilio() {
           </div>
         </section>
 
-        <section className="mb-14 rounded-3xl bg-navy px-6 py-10 text-center text-white md:px-12">
-          <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">Reserva un médico en tu hotel o casa</h2>
+        <section className="mb-14 rounded-3xl bg-[linear-gradient(135deg,#152E43,#0f4f4a)] px-6 py-10 text-center text-white md:px-12">
+          <PdMark className="mx-auto mb-3 h-11 w-11" />
+          <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">Reserva un médico de PharmacyDoctors en tu hotel o casa</h2>
           <p className="mx-auto mt-2 max-w-xl text-white/80">Dinos dónde estás y cuándo. ${P.hotel} USD con tarjeta; después confirmamos contigo el médico y la hora.</p>
           <div id="end-cta" className="mt-6 flex flex-wrap justify-center gap-3">
             <a href="#book-home-visit" className="btn bg-white !px-6 !py-3.5 text-brand hover:bg-surface">Reservar visita a hotel</a>

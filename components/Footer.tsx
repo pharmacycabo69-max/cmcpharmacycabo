@@ -34,7 +34,7 @@ export function Footer() {
         ) : (
           <>
             <FooterCol title="Care" links={[["/doctor-consultation", "Doctor consultation"], ["/hotel-doctor-cabo", "Doctor at your hotel"], ["/iv-therapy", "IV therapy"], ["/lab-tests-imaging", "Lab tests & imaging"], ["/aesthetic-medicine", "Aesthetic medicine"], ["/international-insurance", "International insurance"]]} />
-            <FooterCol title="Pharmacy" links={[["/shop", "Shop the catalog"], ["/request", "My request"], ["/price-list", "Price list"], ["/prescription-requirements", "Prescriptions in Mexico"], ["/delivery-areas", "Hotels & delivery areas"], ["/for-concierges", "For hotels & concierges"]]} />
+            <FooterCol title="Pharmacy" links={[["/pharmacy-delivery-cabo-san-lucas", "Pharmacy delivery"], ["/shop", "Shop the catalog"], ["/request", "My request"], ["/price-list", "Price list"], ["/prescription-requirements", "Prescriptions in Mexico"], ["/delivery-areas", "Hotels & delivery areas"], ["/for-concierges", "For hotels & concierges"]]} />
             <FooterCol title="Company" links={[["/locations", "Our pharmacies"], ["/about-us-pharmacy-delivery", "About us"], ["/blog", "Travel health guides"], ["/faq", "FAQ"], ["/contact-us", "Contact"], [other, "Español"]]} />
           </>
         )}

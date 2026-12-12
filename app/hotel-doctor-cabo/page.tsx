@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { HotelConcierge } from "@/components/HotelConcierge";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Cover } from "@/components/Cover";
+import { DoctorHero, PD, PD_BUTTON, PdMark } from "@/components/DoctorHero";
 import { StickyBar } from "@/components/StickyBar";
 import { InsuranceNotice } from "@/components/InsuranceNotice";
 import { RelatedServices } from "@/components/RelatedServices";
@@ -10,9 +10,8 @@ import { JsonLd, faqSchema, orgId } from "@/lib/seo";
 import { ES_DOCTOR, languages } from "@/lib/lang";
 import { abs } from "@/lib/site";
 import { WA, waHref } from "@/lib/whatsapp";
-import { MEDICAL_PRICES } from "@/lib/team";
+import { DOCTOR, MEDICAL_PRICES } from "@/lib/team";
 import { BookDoctorButton } from "@/components/BookDoctorButton";
-import { DoctorCard } from "@/components/DoctorCard";
 import { VISIT_POLICY } from "@/lib/policy";
 import { videoPaymentsEnabled } from "@/lib/booking";
 import { IV_DRIPS, ivPrice } from "@/lib/ivtherapy";
@@ -20,14 +19,15 @@ import { IV_DRIPS, ivPrice } from "@/lib/ivtherapy";
 /**
  * Hotel doctor / house calls (master data §2: house call $189 USD, taxes included; D12/D17).
  * Distinct service and price from /doctor-consultation. No promise of immediate availability, no emergency
- * claims, no named visiting physician (assignment depends on availability).
+ * claims, no named visiting physician (assignment depends on availability). Medical care branded PharmacyDoctors
+ * (owner, 11 Dec 2026); booking and payment stay here.
  */
 export const metadata: Metadata = {
   title: { absolute: "Hotel Doctor in Cabo San Lucas | English-Speaking House Calls" },
   description:
-    "Book an English-speaking doctor at your hotel or villa in Cabo San Lucas, San José del Cabo or the Corridor. House call $189 USD, taxes included. By appointment.",
+    "English-speaking doctor at your hotel, villa or home in Cabo San Lucas, San José del Cabo and the Corridor, by PharmacyDoctors. House call $189 USD. Book online.",
   alternates: { canonical: "/hotel-doctor-cabo", languages: languages("/hotel-doctor-cabo") },
-  openGraph: { url: "/hotel-doctor-cabo", title: "Hotel Doctor in Cabo San Lucas | English-Speaking House Calls" },
+  openGraph: { url: "/hotel-doctor-cabo", title: "Hotel Doctor in Cabo San Lucas | English-Speaking House Calls", images: [DOCTOR.photo] },
 };
 
 const book = waHref(WA.hotelDoctor);
@@ -82,6 +82,8 @@ const FAQ = [
   { q: "Can the doctor come right now?", a: "Visits are by appointment. We confirm the doctor's availability and the time when you contact us. If it's an emergency, call 911." },
   { q: "What hours can I book a doctor visit?", a: "You can book online at any time of day. The visit itself is by appointment: you choose a preferred start time between 9 AM and 9 PM, Los Cabos time, and we confirm the doctor and the exact time on WhatsApp." },
   { q: "Is there a home doctor in Cabo for villas and residents?", a: `Yes. The same home doctor visit is available at villas, vacation rentals and private homes in Cabo San Lucas, San José del Cabo and the Corridor, for $${MEDICAL_PRICES.hotel} USD, taxes included.` },
+  { q: "Is there an English-speaking doctor near me in Cabo?", a: `Yes. Wherever you are staying in Cabo San Lucas, San José del Cabo or the Tourist Corridor, a PharmacyDoctors physician can come to your hotel, villa or home by appointment ($${MEDICAL_PRICES.hotel} USD). If you prefer, see a doctor by video ($${MEDICAL_PRICES.video}) or at the clinic in Centro, Cabo San Lucas ($${MEDICAL_PRICES.clinic}).` },
+  { q: "Who are PharmacyDoctors?", a: "PharmacyDoctors is the medical team of our network in Los Cabos. Its doctors see you at your hotel, villa or home, and CMC Pharmacy Cabo delivers any medicine they prescribe. You book and pay on this page." },
   { q: "Is this an emergency service?", a: "No. For chest pain, trouble breathing, severe bleeding, loss of consciousness or any emergency, call 911 or go to the nearest hospital." },
   { q: "Can I get a prescription?", a: "Yes, when it is medically appropriate after the consultation. Our pharmacy can then deliver the medicine to your hotel." },
   { q: "Do you accept travel insurance?", a: "We accept international health and travel insurance from the United States and Canada, subject to policy verification and coverage confirmation. Contact our team before the visit to verify your eligibility and payment arrangements." },
@@ -93,29 +95,34 @@ export default function HotelDoctor() {
     "@type": "Service",
     name: "Doctor visit at your hotel or villa in Los Cabos",
     serviceType: "House call doctor",
-    provider: { "@id": orgId },
+    provider: [{ "@id": orgId }, { "@type": "MedicalOrganization", name: PD.name, url: PD.url }],
+    availableChannel: { "@type": "ServiceChannel", serviceUrl: abs("/hotel-doctor-cabo") },
+    image: abs(DOCTOR.photo),
     areaServed: [{ "@type": "City", name: "Cabo San Lucas" }, { "@type": "City", name: "San José del Cabo" }, { "@type": "AdministrativeArea", name: "Los Cabos" }],
     offers: { "@type": "Offer", price: MEDICAL_PRICES.hotel.toFixed(2), priceCurrency: "USD", url: abs("/hotel-doctor-cabo") },
   };
+  const doctor = {
+    "@context": "https://schema.org", "@type": "Person", name: DOCTOR.name, jobTitle: "Physician and Surgeon", image: abs(DOCTOR.photo),
+    knowsLanguage: ["en", "es"], alumniOf: { "@type": "CollegeOrUniversity", name: DOCTOR.school }, worksFor: { "@type": "MedicalOrganization", name: PD.name, url: PD.url },
+  };
   return (
     <>
-      <JsonLd data={[service, faqSchema(FAQ)]} />
+      <JsonLd data={[service, doctor, faqSchema(FAQ)]} />
 
-      <Cover which="arco" position="object-[50%_45%]" alt="El Arco in Cabo San Lucas at golden hour">
-        <div className="hidden sm:block"><Breadcrumbs items={[{ name: "Doctor consultation", href: "/doctor-consultation" }, { name: "Hotel doctor", href: "/hotel-doctor-cabo" }]} /></div>
-        <h1 className="text-[1.75rem] font-extrabold leading-[1.12] tracking-tight text-navy sm:mt-4 md:text-5xl">English-Speaking Doctor at Your Hotel in Cabo</h1>
-        <p className="mt-2 max-w-xl text-[15px] leading-snug text-slate-700 md:mt-4 md:text-lg">A doctor comes to your hotel, villa or home in <strong>Cabo San Lucas, the Tourist Corridor and San José del Cabo</strong>.</p>
-        <p className="mt-2.5 flex items-baseline gap-2 md:mt-4"><span className="text-4xl font-extrabold text-navy md:text-5xl">${MEDICAL_PRICES.hotel}</span><span className="text-sm text-slate-700">USD per visit, taxes included</span></p>
-        <div id="hero-cta" className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 md:mt-5">
-          <BookDoctorButton service="home-visit" label="Book a hotel visit" className="btn btn-primary w-full justify-center !px-8 !py-3.5 sm:w-auto" from="/hotel-doctor-cabo" videoPay={videoPaymentsEnabled()} />
-        </div>
-        <DoctorCard className="mt-3 max-w-xl" />
-        <p className="mt-3 max-w-xl text-sm leading-snug text-slate-700"><strong>Hotel access and time:</strong> the doctor checks in at reception with your name and room (at a villa, we agree on the gate), and we confirm the exact time on WhatsApp after you book.</p>
-        <p className="mt-1"><a href={book} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-dark underline underline-offset-2">Ask on WhatsApp</a></p>
-      </Cover>
+      <DoctorHero
+        crumbs={<Breadcrumbs items={[{ name: "Doctor consultation", href: "/doctor-consultation" }, { name: "Hotel doctor", href: "/hotel-doctor-cabo" }]} />}
+        h1="English-Speaking Doctor at Your Hotel in Cabo"
+        lead={<>A PharmacyDoctors physician comes to your hotel, villa or home in <strong>Cabo San Lucas, the Tourist Corridor and San José del Cabo</strong>. Book online, choose your time and pay here.</>}
+        price={MEDICAL_PRICES.hotel}
+        priceNote="USD per visit, taxes included"
+        cta={<BookDoctorButton service="home-visit" label="Book a hotel visit" className={`${PD_BUTTON} w-full justify-center !px-8 !py-3.5 sm:w-auto`} from="/hotel-doctor-cabo" videoPay={videoPaymentsEnabled()} />}
+        chips={["English & Spanish", "Licensed in Mexico", "Prescription when appropriate"]}
+        note={<p><strong>Hotel access and time:</strong> the doctor checks in at reception with your name and room (at a villa, we agree on the gate), and we confirm the exact time on WhatsApp after you book.</p>}
+        ask={<a href={book} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#0f766e] underline underline-offset-2">Ask on WhatsApp</a>}
+      />
       <StickyBar hideFor="#hero-cta, #end-cta" wa={book} waLabel="Ask on WhatsApp">
         <p className="shrink-0 text-xs leading-tight text-slate-600"><b className="block text-lg leading-tight text-navy">${MEDICAL_PRICES.hotel} USD</b>per visit</p>
-        <a href="#book-home-visit" className="btn btn-primary flex-1">Book a hotel visit</a>
+        <a href="#book-home-visit" className={`${PD_BUTTON} flex-1`}>Book a hotel visit</a>
       </StickyBar>
 
       <div className="mx-auto max-w-6xl px-4 pt-6">
@@ -130,7 +137,7 @@ export default function HotelDoctor() {
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {INCLUDED.map(([t, d]) => (
               <li key={t} className="rounded-2xl border border-line bg-white p-5 shadow-sm">
-                <p className="font-semibold"><span aria-hidden className="mr-2 text-brand">✓</span>{t}</p>
+                <p className="font-semibold"><span aria-hidden className="mr-2 text-[#15803d]">✓</span>{t}</p>
                 <p className="mt-1 text-sm leading-relaxed text-slate-600">{d}</p>
               </li>
             ))}
@@ -188,7 +195,7 @@ export default function HotelDoctor() {
         <section id="coverage" className="scroll-mt-20 py-4" aria-labelledby="where">
           <h2 id="where" className="text-2xl font-bold tracking-tight">Doctor house calls in Cabo San Lucas and San José del Cabo</h2>
           <p className="mt-2 max-w-3xl text-slate-600">
-            Staying in the San José hotel zone, downtown Cabo San Lucas or along the Tourist Corridor? Send us your hotel name or location pin and your preferred time. If reception needs the doctor&apos;s name for access, let us know. We&apos;ll confirm the visit time and total with you.
+            Staying in the San José hotel zone, downtown Cabo San Lucas or along the Tourist Corridor? Looking for a doctor near you? Send us your hotel name or location pin and your preferred time. If reception needs the doctor&apos;s name for access, let us know. We&apos;ll confirm the visit time and total with you.
           </p>
           <p className="mt-2 max-w-3xl text-sm text-slate-600">
             Step by step: <Link href="/how-to-book-a-doctor-at-your-hotel-san-jose-del-cabo" className="font-medium text-brand">how to book a doctor at your hotel or villa in San José del Cabo</Link>. Need medicine afterwards? See our <Link href="/delivery-areas" className="font-medium text-brand">delivery areas</Link>. <span lang="es">En español: <Link href={ES_DOCTOR} hrefLang="es" className="font-medium text-brand">médico a domicilio en Los Cabos</Link>.</span> We are an independent service, not affiliated with any hotel.
@@ -221,8 +228,9 @@ export default function HotelDoctor() {
           </div>
         </section>
 
-        <section className="mb-6 rounded-3xl bg-navy px-6 py-10 text-center text-white md:px-12">
-          <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">Book a doctor at your hotel</h2>
+        <section className="mb-6 rounded-3xl bg-[linear-gradient(135deg,#152E43,#0f4f4a)] px-6 py-10 text-center text-white md:px-12">
+          <PdMark className="mx-auto mb-3 h-11 w-11" />
+          <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">Book a PharmacyDoctors visit at your hotel</h2>
           <p className="mx-auto mt-2 max-w-xl text-white/80">Tell us where you are staying and when, and pay ${MEDICAL_PRICES.hotel} USD by card. Then we confirm the doctor and the time with you.</p>
           <div id="end-cta" className="mt-6 flex flex-wrap justify-center gap-3">
             <a href="#book-home-visit" className="btn bg-white !px-6 !py-3.5 text-brand hover:bg-surface">Book a hotel visit</a>

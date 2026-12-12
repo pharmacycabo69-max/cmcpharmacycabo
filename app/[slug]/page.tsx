@@ -149,6 +149,12 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       <div className="mt-8"><Prose html={page.html} /></div>
 
       {withProducts && <GuideProducts slug={slug} />}
+      {/pharmacy-delivery/.test(slug) && !isArea(slug) && (
+        <Link href="/pharmacy-delivery-cabo-san-lucas" className="group mt-10 flex items-center justify-between gap-4 rounded-2xl border border-line bg-white p-5 transition hover:border-brand hover:shadow-md">
+          <span><span className="block text-xs font-bold uppercase tracking-[0.16em] text-brand">Order</span><span className="mt-1 block font-semibold">Pharmacy delivery in Cabo San Lucas &amp; San José del Cabo</span><span className="mt-0.5 block text-sm text-slate-600">Products, prices in USD and your hotel. A pharmacist confirms before you pay.</span></span>
+          <span aria-hidden className="text-xl text-brand transition group-hover:translate-x-1">→</span>
+        </Link>
+      )}
       {shop && (
         <Link href={`/product-category/${shop[1]}`} className="group mt-10 flex items-center justify-between gap-4 rounded-2xl border border-line bg-white p-5 transition hover:border-brand hover:shadow-md">
           <span><span className="block text-xs font-bold uppercase tracking-[0.16em] text-brand">Shop</span><span className="mt-1 block font-semibold">{shop[2]} delivered to your hotel</span><span className="mt-0.5 block text-sm text-slate-600">See products and prices in USD.</span></span>

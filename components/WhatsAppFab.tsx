@@ -14,7 +14,7 @@ import { waHref, waTextFor } from "@/lib/whatsapp";
 /** Payment, booking-status and staff pages keep the screen for the payment itself. */
 export const QUIET_PATHS = /^\/(pay|book|staff)(\/|$)/;
 /** Sales pages (IV catalog and drips, doctors): on phones their own bar (StickyBar) takes the place of this one. */
-const SALES = /^(\/iv-therapy(\/(?!success)[a-z-]+)?|\/hotel-doctor-cabo|\/doctor-consultation|\/es\/(medico-a-domicilio|consulta-medica|sueros-a-domicilio(\/[a-z-]+)?))$/;
+const SALES = /^(\/iv-therapy(\/(?!success)[a-z-]+)?|\/hotel-doctor-cabo|\/pharmacy-delivery-cabo-san-lucas|\/doctor-consultation|\/es\/(medico-a-domicilio|consulta-medica|sueros-a-domicilio(\/[a-z-]+)?))$/;
 
 export function WhatsAppFab() {
   const path = usePathname() ?? "";
