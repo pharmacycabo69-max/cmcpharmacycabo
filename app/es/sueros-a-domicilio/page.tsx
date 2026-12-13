@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BookingError } from "@/components/BookingError";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Cover } from "@/components/Cover";
 import { StickyBar } from "@/components/StickyBar";
 import { dripHref } from "@/lib/ivpages";
 import { IvMenu } from "@/components/IvMenu";
@@ -67,26 +66,25 @@ export default function SuerosADomicilio() {
         },
       ]} />
 
-      <Cover which="bay" alt="Bahía de Cabo San Lucas y Finisterra con luz suave de la tarde">
-        <div className="hidden sm:block"><Breadcrumbs home={{ name: "Inicio", href: "/es" }} items={[{ name: "Sueros a domicilio", href: ES_IV }]} /></div>
-        <h1 className="text-[1.75rem] font-bold leading-[1.12] tracking-tight text-navy sm:mt-4 md:text-5xl">Sueros a domicilio en Los Cabos, en tu hotel, villa o casa</h1>
-        <p className="mt-2 max-w-xl text-[15px] leading-snug text-slate-700 md:mt-4 md:text-lg">Enfermería con licencia va a donde estás en <strong>Cabo San Lucas, el Corredor Turístico y San José del Cabo</strong>.</p>
-        <p className="mt-2.5 leading-tight md:mt-4"><span className="text-sm text-slate-700">Desde</span> <span className="text-3xl font-extrabold text-navy md:text-4xl">${price}</span> <span className="text-sm text-slate-700">USD por persona a domicilio</span></p>
-        <div id="cover-cta" className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1 md:mt-6">
-          <a href="#drips" className="btn btn-primary w-full justify-center !px-8 !py-3.5 sm:w-auto">Elige tu suero</a>
-          <a href={wa} target="_blank" rel="noopener" className="mx-auto inline-flex min-h-11 items-center text-sm font-semibold text-brand-dark underline underline-offset-2 sm:mx-0">Preguntar por WhatsApp</a>
+      <section className="band-dark">
+        <div className="wrap py-5 md:py-9">
+          <div className="hidden sm:block [&_a]:text-white/75 [&_a:hover]:text-white [&_nav]:text-white/60 [&_span]:text-white/80"><Breadcrumbs home={{ name: "Inicio", href: "/es" }} items={[{ name: "Sueros a domicilio", href: ES_IV }]} /></div>
+          <h1 className="font-display text-[clamp(1.75rem,1.3rem+1.8vw,2.6rem)] font-extrabold leading-tight tracking-tight text-white sm:mt-3">Sueros a domicilio en Los Cabos, en tu hotel, villa o casa</h1>
+          <p className="mt-1 text-[15px] text-white/85 md:text-lg">Sueros IV a domicilio · Requiere valoración médica</p>
+          <p className="mt-1 text-sm text-white/75">Desde ${price} USD por persona en tu hotel o villa en Cabo San Lucas, el Corredor y San José del Cabo · <a href={wa} target="_blank" rel="noopener" className="font-semibold text-white underline underline-offset-2">Preguntar por WhatsApp</a></p>
         </div>
-      </Cover>
-      <StickyBar hideFor="#cover-cta, #drips" wa={wa} waLabel="Preguntar por WhatsApp">
+      </section>
+      <StickyBar hideFor="#drips" wa={wa} waLabel="Preguntar por WhatsApp">
         <p className="shrink-0 text-xs leading-tight text-slate-600">Desde<b className="block text-lg leading-tight text-navy">${price} USD</b></p>
         <a href="#drips" className="btn btn-primary flex-1">Elige tu suero</a>
       </StickyBar>
 
       <section id="drips" className="scroll-mt-16 bg-ivory" aria-labelledby="menu">
         <span id="book" className="block scroll-mt-16" />
-        <div className="section !pb-12 !pt-2 lg:!pt-10">
+        <div className="section !pb-12 !pt-4 lg:!pt-8">
           <BookingError />
-          <h2 id="menu" className="h2">Elige tu suero</h2>
+          <h2 id="menu" className="text-xl font-bold tracking-tight text-navy md:text-2xl">¿Qué sueros hay en mi hotel?</h2>
+          <p className="mt-1 text-sm text-slate-600">Los nueve, en hoteles, villas y casas de Cabo San Lucas, el Corredor y San José del Cabo. Nuestro equipo médico te valora antes de cualquier suero.</p>
           <IvMenu drips={IV_DRIPS_ES} />
         </div>
       </section>

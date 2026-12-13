@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 /*
- * CMC Pharmacy Cabo design system (V4, 25 Nov 2026)
- * navy #123E55 (trust, headings, dark surfaces) · teal #087F83 (actions, brand) · surface #F3F7F8 · sand #F4EEE6 (Cabo warmth)
- * Contrast: teal on white 4.9:1, navy on white 11:1, white on teal 4.9:1 (WCAG AA).
+ * CMC Pharmacy Cabo design system (12 Dec 2026 brief)
+ * navy #173B50 (trust, headings, dark bands) · teal #087E80 (actions, brand) · ivory #FBF9F5 · white.
+ * Bathymetric lines only on dark bands (.band-dark). Cards: radius 14px, 16px margins, 12px gaps. Desktop max width 1180px.
+ * Contrast: teal on white 4.9:1, navy on white 11.6:1, white on teal 4.9:1 (WCAG AA).
  */
 @theme inline {
-  --color-brand: #087f83;
-  --color-brand-dark: #066a6d;
+  --color-brand: #087e80;
+  --color-brand-dark: #066a6c;
   --color-brand-soft: #e8f4f4;
-  --color-navy: #123e55;
-  --color-navy-deep: #0c2c3d;
+  --color-navy: #173b50;
+  --color-navy-deep: #0f2b3c;
   --color-surface: #f3f7f8;
   --color-sand: #f4eee6;
-  --color-ivory: #faf6ee;
+  --color-ivory: #fbf9f5;
   --color-line: #dde7ea;
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-heading), var(--font-inter), system-ui, sans-serif;
@@ -24,7 +25,7 @@ html { scroll-behavior: smooth; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
-body { background: #fff; color: #112a3a; font-family: var(--font-inter), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { background: #fff; color: #142f40; font-family: var(--font-inter), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, .font-display { font-family: var(--font-heading), var(--font-inter), system-ui, sans-serif; letter-spacing: -0.02em; }
 :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 summary::-webkit-details-marker { display: none; }
@@ -43,10 +44,15 @@ summary { list-style: none; }
   .btn-wa { background: #25d366; color: #05301b; }
   .btn-wa:hover { background: #2ee170; }
 
-  .section { margin-inline: auto; max-width: 76rem; padding: 4.5rem 1rem; }
-  .h2 { font-family: var(--font-heading), var(--font-inter), system-ui, sans-serif; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; }
+  .section { margin-inline: auto; max-width: 73.75rem; padding: 4.5rem 1rem; }
+  .wrap { margin-inline: auto; max-width: 73.75rem; padding-inline: 1rem; }
+  .band-dark { background-color: var(--color-navy); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320' viewBox='0 0 640 320' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.2'%3E%3Cpath d='M-20 60c80-40 160 30 250 0s170-50 260-10 130 20 170-10'/%3E%3Cpath d='M-20 90c90-35 170 35 260 5s160-45 250-5 130 25 170-5'/%3E%3Cpath d='M-20 120c95-30 175 40 265 10s155-40 245 0 135 30 170 0'/%3E%3Cpath d='M-20 175c70 20 150-35 240-10s180 55 270 25 120-30 170-10'/%3E%3Cpath d='M-20 205c75 25 155-30 245-5s175 50 265 20 125-25 170-5'/%3E%3Cpath d='M-20 260c90-20 170 30 255 10s165-40 255-10 130 25 170 5'/%3E%3Cpath d='M-20 290c95-15 175 35 260 15s160-35 250-5 135 20 170 0'/%3E%3C/svg%3E"); background-size: 640px 320px; color: #fff; }
+  .tile { border: 1px solid var(--color-line); background: #fff; border-radius: 14px; }
+  .row-link { display: flex; min-height: 44px; align-items: center; gap: .75rem; border: 1px solid var(--color-line); background: #fff; border-radius: 14px; padding: .75rem 1rem; color: var(--color-navy); font-weight: 600; transition: border-color .15s; }
+  .row-link:hover { border-color: var(--color-brand); }
+  .h2 { font-family: var(--font-heading), var(--font-inter), system-ui, sans-serif; font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.15; }
   .eyebrow { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; color: var(--color-brand); }
-  .card { border: 1px solid var(--color-line); background: #fff; border-radius: 1.1rem; }
+  .card { border: 1px solid var(--color-line); background: #fff; border-radius: 14px; }
   .card-hover { transition: border-color .2s, box-shadow .2s, transform .2s; }
   .card-hover:hover { border-color: #9cc9cb; box-shadow: 0 10px 30px -12px rgb(18 62 85 / .25); transform: translateY(-2px); }
   .field { width: 100%; border-radius: .7rem; border: 1px solid #c9d6db; background: #fff; padding: .7rem .9rem; font-size: 1rem; outline: none; }

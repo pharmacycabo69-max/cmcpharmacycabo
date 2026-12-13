@@ -7,6 +7,8 @@ import { ES_CONSULT, ES_DOCTOR, ES_IV } from "@/lib/lang";
 import { SITE } from "@/lib/site";
 
 const CHUNK = 1000;
+/** Last substantial change of the pages redesigned in the 12 Dec 2026 release (lastmod only where the content changed). */
+const V4 = "2026-12-12";
 const u = (p: string) => `${SITE.url}${p}`;
 const productChunks = Math.ceil(products.length / CHUNK);
 
@@ -19,31 +21,31 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
   const id = Number(await props.id);
   if (id === 0) {
     return [
-      { url: u("/"), priority: 1, changeFrequency: "weekly" },
-      { url: u("/shop"), priority: 0.8, changeFrequency: "daily" },
+      { url: u("/"), lastModified: V4, priority: 1, changeFrequency: "weekly" },
+      { url: u("/shop"), lastModified: V4, priority: 0.8, changeFrequency: "daily" },
       { url: u("/price-list"), priority: 0.8, changeFrequency: "weekly" },
-      { url: u("/doctor-consultation"), priority: 0.9, changeFrequency: "monthly" },
-      { url: u("/hotel-doctor-cabo"), priority: 0.8, changeFrequency: "monthly" },
+      { url: u("/doctor-consultation"), lastModified: V4, priority: 0.9, changeFrequency: "monthly" },
+      { url: u("/hotel-doctor-cabo"), lastModified: V4, priority: 0.8, changeFrequency: "monthly" },
       { url: u("/contact-us"), priority: 0.6, changeFrequency: "monthly" },
       { url: u("/faq"), priority: 0.6, changeFrequency: "monthly" },
       { url: u("/blog"), priority: 0.6, changeFrequency: "weekly" },
-      { url: u("/pharmacy-delivery-cabo-san-lucas"), priority: 0.9, changeFrequency: "monthly" },
+      { url: u("/pharmacy-delivery-cabo-san-lucas"), lastModified: V4, priority: 0.9, changeFrequency: "monthly" },
       { url: u("/delivery-areas"), priority: 0.8 },
       { url: u("/pharmacy-delivery-san-jose-del-cabo-2"), priority: 0.8 },
       { url: u("/pharmacy-delivery-to-your-resort-cabo"), priority: 0.6 },
       { url: u("/how-to-book-a-doctor-at-your-hotel-san-jose-del-cabo"), priority: 0.6 },
-      { url: u("/iv-therapy"), priority: 0.9, changeFrequency: "weekly" },
+      { url: u("/iv-therapy"), lastModified: V4, priority: 0.9, changeFrequency: "weekly" },
       { url: u("/iv-therapy-at-your-resort-cabo"), priority: 0.6 },
       { url: u("/mobile-iv-therapy-cost-los-cabos"), priority: 0.6 },
       { url: u("/group-iv-therapy-villa-cabo"), priority: 0.6 },
       { url: u("/lab-tests-imaging"), priority: 0.7, changeFrequency: "monthly" },
-      { url: u("/aesthetic-medicine"), priority: 0.7, changeFrequency: "monthly" },
+      { url: u("/aesthetic-medicine"), lastModified: V4, priority: 0.7, changeFrequency: "monthly" },
       { url: u("/locations"), priority: 0.8 },
       { url: u("/international-insurance"), priority: 0.7, changeFrequency: "monthly" },
       { url: u("/es"), priority: 0.8, changeFrequency: "weekly" },
       { url: u(ES_DOCTOR), priority: 0.8, changeFrequency: "monthly" },
-      { url: u(ES_CONSULT), priority: 0.8, changeFrequency: "monthly" },
-      { url: u(ES_IV), priority: 0.8, changeFrequency: "monthly" },
+      { url: u(ES_CONSULT), lastModified: V4, priority: 0.8, changeFrequency: "monthly" },
+      { url: u(ES_IV), lastModified: V4, priority: 0.8, changeFrequency: "monthly" },
       ...IV_PAGES.flatMap((p) => [{ url: u(dripHref(p.id)), priority: 0.7 }, { url: u(dripHref(p.id, true)), priority: 0.6 }]),
       ...LOCATIONS.map((l) => ({ url: u(`/locations/${l.slug}`), priority: 0.8 })),
       ...allPages().map((p) => ({ url: u(`/${p.slug}`), lastModified: p.date ?? undefined, priority: p.type === "post" ? 0.5 : 0.7 })),

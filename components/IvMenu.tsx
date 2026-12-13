@@ -97,15 +97,18 @@ export function IvMenu({ drips }: { drips: IvDrip[] }) {
     saveIvStart({ mix: m, people: Math.max(sum, people) });
   };
 
-  return (
-    <div>
-      <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={t("Show")}>
+  const [showF, setShowF] = useState(false);
+  const needLabel = NEEDS.find((x) => x.id === need)?.label;
+  const filters = (
+      <div id="iv-filters" className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label={t("Show")}>
         {[{ id: "", label: "All IVs" }, ...NEEDS].map((c) => (
           <button key={c.id} type="button" onClick={() => filter(c.id)} aria-pressed={need === c.id}
             className={`min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-medium sm:px-4 sm:text-sm ${need === c.id ? "border-brand bg-brand text-white" : "border-line bg-white text-navy"}`}>{t(c.label)}</button>
         ))}
       </div>
-
+  );
+  return (
+    <div>
       <span id="group-iv" className="block scroll-mt-24" />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <div className="flex rounded-xl border border-line bg-white p-0.5" role="group" aria-label={t("Where")}>
@@ -118,7 +121,13 @@ export function IvMenu({ drips }: { drips: IvDrip[] }) {
             {Array.from({ length: IV_GROUP.max }, (_, i) => i + 1).map((x) => <option key={x} value={x}>{x === 1 ? t("1 person") : t("{n} people", { n: x })}</option>)}
           </select>
         )}
+        <button type="button" aria-expanded={showF || !!need} aria-controls="iv-filters" onClick={() => setShowF((v) => !v)}
+          className={`ml-auto flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold ${need ? "border-brand bg-brand-soft text-brand-dark" : "border-line bg-white text-navy"}`}>
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+          {needLabel ? t(needLabel) : t("Filter")}
+        </button>
       </div>
+      {(showF || !!need) && filters}
       <p className="mt-2 text-xs text-slate-600">{t(mod === "clinic" ? "In clinic in Cabo San Lucas, taxes included." : group ? "Group price at your hotel or villa, taxes included." : "Per person at your hotel or villa, taxes included.")}</p>
 
       {group && (
@@ -139,13 +148,13 @@ export function IvMenu({ drips }: { drips: IvDrip[] }) {
         </StickyBar>
       )}
 
-      <ul className="mt-4 grid grid-cols-2 gap-2.5 min-[360px]:gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+      <ul className="mt-4 grid grid-cols-2 gap-2.5 min-[360px]:gap-3 sm:gap-5 md:grid-cols-3 lg:gap-6">
         {shown.map((d) => {
           const unit = ivPrice(d, mod), ask = group && groupQuoted(d), each = group ? IV_GROUP.perPerson : unit, c = mix[d.id] ?? 0, href = dripHref(d.id, es), img = dripImage(d, es);
           return (
             <li key={d.id} id={`iv-${d.id}`} className="group flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-navy/10">
               <Link href={href} onClick={() => markSeen(d.id)} tabIndex={-1} aria-hidden className="relative block aspect-square overflow-hidden bg-sand">
-                <Image src={img.src} alt={img.alt} fill loading="lazy" sizes="(min-width: 1152px) 280px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw" className={`object-cover transition duration-500 group-hover:scale-[1.03] ${isPhoto(d.id) ? "" : "object-top"}`} />
+                <Image src={img.src} alt={img.alt} fill loading="lazy" sizes="(min-width: 1180px) 370px, (min-width: 768px) 33vw, 50vw" className={`object-cover transition duration-500 group-hover:scale-[1.03] ${isPhoto(d.id) ? "" : "object-top"}`} />
               </Link>
               <div className="flex flex-1 flex-col p-2.5 min-[360px]:p-3 sm:p-4">
                 <h3 className="text-[15px] font-bold leading-tight text-navy min-[360px]:text-base sm:text-lg"><Link href={href} onClick={() => markSeen(d.id)} className="hover:text-brand">{d.short}</Link></h3>
@@ -177,8 +186,8 @@ export function IvMenu({ drips }: { drips: IvDrip[] }) {
           );
         })}
         {/* Two columns and an odd number of cards: the empty place tells about groups (three columns fit the nine cards) */}
-        {!group && (shown.length % 2 || shown.length % 3 || shown.length % 4) > 0 && (
-          <li className={`flex-col justify-center rounded-2xl bg-navy p-4 text-white ${shown.length % 2 ? "flex" : "hidden"} ${["md:hidden", "md:flex md:col-span-2 md:self-center", "md:flex md:col-span-1"][shown.length % 3]} ${["lg:hidden", "lg:flex lg:col-span-3 lg:self-center", "lg:flex lg:col-span-2 lg:self-center", "lg:flex lg:col-span-1"][shown.length % 4]}`}>
+        {!group && (shown.length % 2 || shown.length % 3) > 0 && (
+          <li className={`flex-col justify-center rounded-2xl bg-navy p-4 text-white ${shown.length % 2 ? "flex" : "hidden"} ${["md:hidden", "md:flex md:col-span-2 md:self-center", "md:flex md:col-span-1"][shown.length % 3]}`}>
             <p className="font-display text-base font-bold leading-tight sm:text-xl">{t("3 or more people?")}</p>
             <p className="mt-2 text-[13px] leading-snug text-white/85 sm:text-[15px]">{t("${p} USD per person, and each one can choose a different IV.", { p: IV_GROUP.perPerson })}</p>
             <button type="button" className="btn mt-4 bg-white !px-2 text-navy" onClick={() => { choose({ mod: "mobile", people: IV_GROUP.min }); document.getElementById("group-iv")?.scrollIntoView(); }}>{t("Plan for a group")}</button>

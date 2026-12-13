@@ -6,7 +6,8 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { OpenStatus } from "@/components/OpenStatus";
 import { DAYS, DAY_LABEL, formatRange, hoursSummary } from "@/lib/hours";
 import { LOCATIONS, fullAddress, getLocation, locationTitle, telHref, waHref } from "@/lib/locations";
-import { JsonLd, breadcrumbSchema, faqSchema, parentOrg } from "@/lib/seo";
+import { JsonLd, breadcrumbSchema, faqSchema, parentOrg, storeId } from "@/lib/seo";
+import { RMC_STORES } from "@/lib/rmc";
 import { SITE, abs } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -35,7 +36,8 @@ export default async function LocationPage({ params }: Props) {
   const others = LOCATIONS.filter((o) => o.slug !== l.slug);
   const url = abs(`/locations/${l.slug}`);
   const schema = {
-    "@context": "https://schema.org", "@type": "Pharmacy", "@id": `${url}#pharmacy`, name: l.gbpName, url,
+    "@context": "https://schema.org", "@type": "Pharmacy", "@id": storeId(l.slug), name: l.gbpName, url,
+    sameAs: RMC_STORES.filter((s) => s.slug === l.slug).map((s) => s.url),
     image: l.photos.map((p) => abs(p.src)), telephone: l.phone, priceRange: "$$",
     address: { "@type": "PostalAddress", streetAddress: l.addressLine, addressLocality: l.city, addressRegion: l.region, postalCode: l.postalCode, addressCountry: "MX" },
     geo: { "@type": "GeoCoordinates", latitude: l.geo.lat, longitude: l.geo.lng },

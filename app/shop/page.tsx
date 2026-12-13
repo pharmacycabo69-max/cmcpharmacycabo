@@ -6,10 +6,10 @@ type SP = { q?: string; page?: string; sort?: string };
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
   const sp = await searchParams;
   const page = Math.max(1, Math.floor(Number(sp.page)) || 1);
-  const title = page > 1 ? `Shop Pharmacy & Health Products in Cabo – Page ${page}` : "Shop Pharmacy & Health Products in Cabo";
+  const title = page > 1 ? `Pharmacy Products in Cabo San Lucas – Page ${page} | CMC` : "Pharmacy Products in Cabo San Lucas | CMC";
   return {
     title: { absolute: title },
-    description: "Browse medications, vitamins, personal care and health essentials with daily delivery (8 am–11:30 pm) in Cabo San Lucas & San José del Cabo.",
+    description: "Browse pharmacy products by category, compare sizes and add items to a request. A pharmacist checks availability before payment.",
     alternates: { canonical: page > 1 ? `/shop?page=${page}` : "/shop" },
     robots: sp.q || sp.sort ? { index: false, follow: true } : undefined,
   };

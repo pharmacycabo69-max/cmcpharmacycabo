@@ -10,8 +10,9 @@ const src = (p: string) => readFileSync(new URL("../" + p, import.meta.url), "ut
 
 test("IV page: agreed title, H1 and main button", () => {
   const s = src("app/iv-therapy/page.tsx");
-  assert.ok(s.includes("Mobile IV Therapy in Cabo San Lucas | Hotel & Villa Visits"));
-  assert.ok(s.includes(">Mobile IV Therapy at Your Hotel or Villa in Los Cabos</h1>"));
+  // Brief 12 Dec 2026 (intent map): title and H1 for /iv-therapy
+  assert.ok(s.includes("IV Therapy & Mobile IV Drips in Cabo San Lucas | CMC"));
+  assert.ok(s.includes(">IV therapy in Cabo</h1>"));
   assert.ok(s.includes(">Choose your IV</a>"));
   assert.doesNotMatch(s, /pharmaceutical-grade|Cabo-trusted/i, "unverified claims stay out");
 });

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Cover } from "@/components/Cover";
 import { StickyBar } from "@/components/StickyBar";
 import { HotelConcierge } from "@/components/HotelConcierge";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -17,10 +16,10 @@ import { ivPrice } from "@/lib/ivtherapy";
 import { hlabel } from "@/lib/cabotime";
 
 export const metadata: Metadata = {
-  title: { absolute: "Mobile IV Therapy in Cabo San Lucas | Hotel & Villa Visits" },
-  description: "Choose your IV and book it at your hotel or villa in Cabo San Lucas, San José del Cabo or the Corridor. From $159 USD per person, taxes included.",
+  title: { absolute: "IV Therapy & Mobile IV Drips in Cabo San Lucas | CMC" },
+  description: "Compare IV drips, see hotel and clinic prices and choose a preferred time in Los Cabos. A medical assessment is required before treatment.",
   alternates: { canonical: "/iv-therapy", languages: languages("/iv-therapy") },
-  openGraph: { url: "/iv-therapy", title: "Mobile IV Therapy in Cabo San Lucas | Hotel & Villa Visits" },
+  openGraph: { url: "/iv-therapy", title: "IV Therapy & Mobile IV Drips in Cabo San Lucas | CMC", images: ["/images/iv/hydration-boost.jpg"] },
 };
 
 const BENEFITS = [
@@ -73,27 +72,35 @@ export default function IvTherapy() {
         },
       ]} />
 
-      <Cover which="bay" alt="Cabo San Lucas bay and Land’s End in soft evening light">
-        <div className="hidden sm:block"><Breadcrumbs items={[{ name: "IV therapy", href: "/iv-therapy" }]} /></div>
-        <h1 className="text-[1.75rem] font-bold leading-[1.12] tracking-tight text-navy sm:mt-4 md:text-5xl">Mobile IV Therapy at Your Hotel or Villa in Los Cabos</h1>
-        <p className="mt-2 max-w-xl text-[15px] leading-snug text-slate-700 md:mt-4 md:text-lg">IV hydration and vitamin drips, given by a licensed nurse in <strong>Cabo San Lucas, the Tourist Corridor and San José del Cabo</strong>.</p>
-        <p className="mt-2.5 leading-tight md:mt-4"><span className="text-sm text-slate-700">From</span> <span className="text-3xl font-extrabold text-navy md:text-4xl">${ivPrice(ref, "mobile")}</span> <span className="text-sm text-slate-700">USD per person at your hotel or villa</span></p>
-        <div id="cover-cta" className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1 md:mt-6">
-          <a href="#drips" className="btn btn-primary w-full justify-center !px-8 !py-3.5 sm:w-auto">Choose your IV</a>
-          <a href={wa} target="_blank" rel="noopener" className="mx-auto inline-flex min-h-11 items-center text-sm font-semibold text-brand-dark underline underline-offset-2 sm:mx-0">Ask on WhatsApp</a>
+      {/* Ref 03: a compact band instead of the panorama, so the catalog starts on the first screen */}
+      <section className="band-dark">
+        <div className="wrap py-5 md:py-9">
+          <div className="hidden sm:block [&_a]:text-white/75 [&_a:hover]:text-white [&_nav]:text-white/60 [&_span]:text-white/80"><Breadcrumbs items={[{ name: "IV therapy", href: "/iv-therapy" }]} /></div>
+          <h1 className="font-display text-[clamp(1.75rem,1.3rem+1.8vw,2.6rem)] font-extrabold leading-tight tracking-tight text-white sm:mt-3">IV therapy in Cabo</h1>
+          <p className="mt-1 text-[15px] text-white/85 md:text-lg">Mobile IV drips · Medical assessment required</p>
+          <p className="mt-1 text-sm text-white/75">From ${ivPrice(ref, "mobile")} USD per person at your hotel or villa in Cabo San Lucas, the Corridor and San José del Cabo · <a href={wa} target="_blank" rel="noopener" className="font-semibold text-white underline underline-offset-2">Ask on WhatsApp</a></p>
         </div>
-      </Cover>
-      <StickyBar hideFor="#cover-cta, #drips" wa={wa} waLabel="Ask on WhatsApp">
+      </section>
+      <StickyBar hideFor="#drips" wa={wa} waLabel="Ask on WhatsApp">
         <p className="shrink-0 text-xs leading-tight text-slate-600">From<b className="block text-lg leading-tight text-navy">${ivPrice(ref, "mobile")} USD</b></p>
         <a href="#drips" className="btn btn-primary flex-1">Choose your IV</a>
       </StickyBar>
 
       <section id="drips" className="scroll-mt-16 bg-ivory" aria-labelledby="menu">
         <span id="book" className="block scroll-mt-16" />
-        <div className="section !pb-12 !pt-2 lg:!pt-10">
+        <div className="section !pb-12 !pt-4 lg:!pt-8">
           <BookingError />
-          <h2 id="menu" className="h2">Choose your IV</h2>
+          <h2 id="menu" className="text-xl font-bold tracking-tight text-navy md:text-2xl">Which IV drips are available at my hotel?</h2>
+          <p className="mt-1 text-sm text-slate-600">All nine, at hotels, villas and homes in <a href="#coverage" className="font-medium text-brand underline underline-offset-2">Cabo San Lucas, the Corridor and San José del Cabo</a>. Our medical team assesses you before any drip.</p>
           <IvMenu drips={IV_DRIPS} />
+        </div>
+      </section>
+
+      <section className="section !pb-0" aria-labelledby="where-iv">
+        <h2 id="where-iv" className="h2">Hotel or clinic?</h2>
+        <div className="mt-6 grid gap-3 md:grid-cols-2">
+          <div className="tile p-5"><h3 className="font-semibold text-navy">At your hotel, villa or home</h3><p className="mt-1 text-sm leading-relaxed text-slate-600">A licensed nurse brings everything to you. From ${ivPrice(ref, "mobile")} USD per person, taxes included. Some resorts ask visitors to register at reception: we agree access and the time with you.</p></div>
+          <div className="tile p-5"><h3 className="font-semibold text-navy">In clinic in Cabo San Lucas</h3><p className="mt-1 text-sm leading-relaxed text-slate-600">You come to us, by appointment. From ${ivPrice(ref, "clinic")} USD per person, taxes included. Choose “In clinic” in the catalog to see every clinic price.</p></div>
         </div>
       </section>
 

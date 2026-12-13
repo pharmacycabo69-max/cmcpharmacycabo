@@ -16,9 +16,9 @@ import { SITE, abs } from "@/lib/site";
 const LEAD = "Dra. Rosibel Núñez Rojo";
 
 export const metadata: Metadata = {
-  title: { absolute: "Aesthetic Medicine in Cabo San Lucas | Lip Fillers" },
+  title: { absolute: "Aesthetic Medicine in Cabo San Lucas | CMC" },
   description:
-    "Lip fillers from $600, wrinkle-relaxing injections from $170 per area and skin brightening from $1,500 in Cabo San Lucas, after a medical assessment.",
+    "Explore treatment options and request an in-person assessment in Centro. Discuss suitability, pricing and aftercare with the medical team.",
   alternates: { canonical: "/aesthetic-medicine" },
   openGraph: { url: "/aesthetic-medicine", images: ["/opengraph-image"] },
 };
@@ -69,6 +69,7 @@ const FAQ = [
   { q: "Are prices in US dollars?", a: "Yes. These are starting prices in US dollars. Your doctor confirms the total for your treatment in writing after the assessment, before anything is done." },
   { q: "Can I have a treatment during my vacation?", a: "Often yes. Tell us your travel dates when you book; your doctor will tell you whether the treatment and its aftercare fit your trip, including sun exposure and swimming." },
   { q: "Are aesthetic treatments covered by insurance?", a: "No. Aesthetic treatments are not covered by health or travel insurance." },
+  { q: "Can I get follow-up during my trip?", a: "Yes. You get written aftercare instructions and can write to us on WhatsApp with questions. If your doctor wants to see you again, tell us your travel dates when you book so the follow-up fits within your stay." },
   { q: "What results can I expect?", a: "Results vary from person to person. We do not guarantee results; your doctor will explain realistic expectations and possible side effects during the assessment." },
 ];
 
@@ -88,13 +89,13 @@ export default function AestheticMedicine() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-12 pt-8 md:grid-cols-2 md:pb-16">
           <div>
             <Breadcrumbs items={[{ name: "Aesthetic medicine", href: "/aesthetic-medicine" }]} />
-            <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-brand">Aesthetic medicine · Cabo San Lucas</p>
-            <h1 className="mt-2 text-4xl font-extrabold leading-[1.1] tracking-tight md:text-5xl">Natural-looking aesthetic treatments in Cabo</h1>
+            <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-brand">Centro · Cabo San Lucas · By appointment</p>
+            <h1 className="mt-2 font-display text-[clamp(1.75rem,1.3rem+2vw,3rem)] font-extrabold leading-[1.1] tracking-tight text-navy">Aesthetic medicine in Cabo San Lucas</h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
               Lip fillers, wrinkle-relaxing injections, skin brightening and facial rejuvenation by appointment, after an in-person medical assessment. Our aesthetic medicine division is led by {LEAD}.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <a href={book("")} target="_blank" rel="noopener" className="btn btn-primary !px-6 !py-3.5">Book an assessment</a>
+              <a href={book("")} target="_blank" rel="noopener" className="btn btn-primary !px-6 !py-3.5">Request an assessment</a>
               <a href="#treatments" className="btn btn-outline !px-6 !py-3.5">See treatments &amp; prices</a>
             </div>
             <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
@@ -116,7 +117,7 @@ export default function AestheticMedicine() {
                 {t.art}
                 <div className="flex flex-1 flex-col p-6">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="text-lg font-semibold">{t.name}</h3>
+                    <h2 className="text-lg font-semibold text-navy">{t.name}</h2>
                     <p className="text-right"><span className="text-xl font-bold text-brand">{t.price}</span>{t.priceNote && <span className="block text-xs text-slate-500">{t.priceNote}</span>}</p>
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">{t.what}</p>
@@ -145,7 +146,7 @@ export default function AestheticMedicine() {
         {/* Safety */}
         <section className="py-6" aria-labelledby="safety">
           <div className="rounded-3xl border border-line bg-surface p-6 md:p-8">
-            <h2 id="safety" className="text-xl font-semibold">Safety first</h2>
+            <h2 id="safety" className="text-xl font-semibold">Medical review and safety</h2>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
               Aesthetic treatments are medical procedures. They are only performed after an assessment, and your doctor may recommend not to treat — for example during pregnancy or breastfeeding, with active skin infections or with certain medications. Common, usually temporary effects include redness, swelling or bruising. We do not show before-and-after photos or promise specific results.
             </p>
@@ -166,8 +167,8 @@ export default function AestheticMedicine() {
         </section>
 
         {/* CTA */}
-        <section className="mb-6 rounded-3xl bg-navy px-6 py-10 text-center text-white md:px-12">
-          <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">Book your assessment</h2>
+        <section className="band-dark mb-6 rounded-[14px] px-6 py-10 text-center md:px-12">
+          <h2 className="text-2xl font-extrabold tracking-tight md:text-3xl">Request an assessment</h2>
           <p className="mx-auto mt-2 max-w-xl text-white/80">Tell us the treatment you are interested in and your travel dates. We reply in English or Spanish.</p>
           <a href={book("")} target="_blank" rel="noopener" className="btn mt-6 bg-white !px-6 !py-3.5 text-brand hover:bg-surface">Message us on WhatsApp</a>
         </section>

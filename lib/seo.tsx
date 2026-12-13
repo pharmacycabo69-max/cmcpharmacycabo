@@ -1,4 +1,6 @@
+import { RMC_STORES } from "@/lib/rmc";
 import { SITE, abs } from "@/lib/site";
+import { DOCTOR } from "@/lib/team";
 
 export type Crumb = { name: string; href: string };
 
@@ -8,6 +10,10 @@ export function JsonLd({ data }: { data: object | object[] }) {
 
 export const orgId = `${SITE.url}/#pharmacy`;
 export const parentId = `${SITE.url}/#rmc`;
+/** The associated clinic (clinic visits, the doctor). Its own site is the reference for its details. */
+export const clinicId = `${SITE.url}/#clinic`;
+/** Stable id of each walk-in store: the same one its /locations page declares. */
+export const storeId = (slug: string) => `${abs(`/locations/${slug}`)}#pharmacy`;
 
 /** RMC Pharmacy runs the stores; CMC Pharmacy Cabo is its delivery & concierge service. */
 export const parentOrg = () => ({
@@ -15,6 +21,16 @@ export const parentOrg = () => ({
   "@id": parentId,
   name: SITE.parent,
   url: abs("/locations"),
+  subOrganization: RMC_STORES.map((s) => ({ "@id": storeId(s.slug) })),
+});
+
+/** Cabo Walk-In Clinic as its own entity: CMC books visits there, it is not a CMC branch. */
+export const clinicSchema = () => ({
+  "@context": "https://schema.org",
+  "@type": "MedicalClinic",
+  "@id": clinicId,
+  name: DOCTOR.clinic,
+  url: "https://www.cabowalkinclinic.com",
 });
 
 export const pharmacySchema = () => ({

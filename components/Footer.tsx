@@ -14,7 +14,7 @@ export function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer className="mt-20 bg-navy-deep pb-20 text-white/70 lg:pb-0">
-      <div className="mx-auto grid max-w-[76rem] gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-[73.75rem] gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <p className="flex items-center gap-2.5 font-display text-lg font-bold text-white"><LogoMark className="h-8 w-8" />{SITE.name}</p>
           <p className="mt-4 max-w-sm text-sm leading-relaxed">{s("The delivery and concierge service of ", "El servicio a domicilio de ")}<Link href="/locations" className="text-white underline-offset-2 hover:underline">{SITE.parent}</Link>{s(": English-speaking pharmacists and doctors for visitors and residents of Cabo San Lucas, San José del Cabo and the Corridor.", ": farmacéuticos y médicos que hablan español e inglés, para visitantes y residentes de Cabo San Lucas, San José del Cabo y el Corredor.")}</p>
@@ -40,7 +40,7 @@ export function Footer() {
         )}
       </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-[76rem] flex-col gap-2 px-4 py-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
+        <div className="mx-auto flex max-w-[73.75rem] flex-col gap-2 px-4 py-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
           <p>© <span suppressHydrationWarning>{year}</span> {SITE.name}. {s("We are not an emergency service: in an emergency, call ", "No somos un servicio de urgencias: en una emergencia, llama al ")}<a href="tel:911" className="font-semibold text-white">911</a>.</p>
           <p className="flex gap-4"><Link href="/privacy-policy" className="hover:text-white">{s("Privacy policy", "Aviso de privacidad")}</Link><Link href="/returns-and-refunds" className="hover:text-white">{s("Returns & refunds", "Devoluciones y reembolsos")}</Link></p>
         </div>

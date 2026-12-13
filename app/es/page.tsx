@@ -40,7 +40,7 @@ export default function Inicio() {
     <div lang="es">
       <JsonLd data={faqSchema(FAQ)} />
       <section className="bg-surface">
-        <div className="mx-auto grid max-w-[76rem] items-center gap-10 px-4 pb-14 pt-10 lg:grid-cols-[1.05fr_1fr] lg:pb-20 lg:pt-14">
+        <div className="mx-auto grid max-w-[73.75rem] items-center gap-10 px-4 pb-14 pt-10 lg:grid-cols-[1.05fr_1fr] lg:pb-20 lg:pt-14">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-navy ring-1 ring-line"><span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden />Farmacéuticos por WhatsApp de 8 am a 11:30 pm</p>
             <h1 className="mt-5 font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-tight text-navy sm:text-6xl">¿Cómo podemos ayudarte hoy?</h1>

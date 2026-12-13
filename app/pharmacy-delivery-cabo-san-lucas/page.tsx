@@ -22,8 +22,8 @@ import { MEDICAL_PRICES } from "@/lib/team";
  * (/shop → /request): a pharmacist confirms availability, prescription and total before anything is charged.
  */
 const PATH = "/pharmacy-delivery-cabo-san-lucas";
-const TITLE = "Pharmacy Delivery in Cabo San Lucas & San José del Cabo";
-const DESCRIPTION = `Medicine delivered to your hotel, villa or home in Cabo San Lucas & San José del Cabo, 8 am–11:30 pm. A pharmacist confirms before you pay. Free from $${SITE.freeDeliveryFrom}.`;
+const TITLE = "Pharmacy Delivery in Cabo San Lucas | Hotels & Villas | CMC";
+const DESCRIPTION = "Search for a product or send a photo. A pharmacist confirms availability, total and the meeting point at your hotel before you pay.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -79,21 +79,26 @@ export default function PharmacyDelivery() {
           </div>
           <div className="px-4 pb-8 pt-4 lg:py-12 lg:pr-10">
             <div className="hidden lg:block"><Breadcrumbs items={[{ name: "Pharmacy delivery", href: PATH }]} /></div>
-            <h1 className="mt-1 font-display text-[1.9rem] font-extrabold leading-[1.1] tracking-tight text-navy md:text-5xl">Pharmacy Delivery in Cabo San Lucas &amp; San José del Cabo</h1>
-            <p className="mt-3 text-[15px] leading-snug text-slate-700 md:text-lg">Medicine and pharmacy products to your <strong>hotel, villa or home</strong>, {SITE.deliveryHours.label}. A pharmacist confirms availability and the total <strong>before you pay</strong>.</p>
-            <p className="mt-3 text-navy"><span className="text-2xl font-extrabold">Free delivery</span> <span className="text-sm text-slate-600">on orders of ${SITE.freeDeliveryFrom} USD or more</span></p>
-            <div id="cover-cta" className="mt-4 grid grid-cols-1 gap-2 sm:flex">
-              <Link href="/shop" className="btn btn-primary justify-center !py-3.5 sm:!px-8">Order medicine</Link>
-              <a href={wa} target="_blank" rel="noopener" className="btn btn-outline justify-center !py-3.5">Send a photo on WhatsApp</a>
+            <h1 className="mt-1 font-display text-[clamp(1.75rem,1.3rem+2vw,3rem)] font-extrabold leading-[1.1] tracking-tight text-navy">Pharmacy delivery to hotels and villas in Cabo San Lucas</h1>
+            <p className="mt-2 flex items-center gap-2 text-[15px] font-medium text-navy"><svg viewBox="0 0 24 24" className="h-5 w-5 text-brand" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>Daily 8 am – 11:30 pm · Cabo San Lucas, the Corridor and San José del Cabo</p>
+            <HeroSearch area={false} className="mt-4" />
+            <div id="cover-cta" className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <Link href="/shop" className="btn btn-primary min-h-12 justify-center">Browse pharmacy<IconArrow className="h-4 w-4" /></Link>
+              <a href={wa} target="_blank" rel="noopener" className="btn btn-outline min-h-12 justify-center">Send a photo on WhatsApp</a>
             </div>
-            <div className="mt-4"><HeroSearch /></div>
+            <p className="mt-3 rounded-[14px] bg-brand-soft px-4 py-3 text-sm leading-snug text-navy">A pharmacist confirms availability, the total and where to meet you <strong>before you pay</strong>. Sending a request never charges your card.</p>
+            <details className="band-dark group mt-3 rounded-[14px]">
+              <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 font-display text-[17px] font-bold">Staying at a resort? Find your hotel<span aria-hidden className="text-2xl text-teal-200 transition group-open:rotate-45">+</span></summary>
+              <div className="rounded-b-[14px] bg-white p-4 text-navy"><HotelFinder hotels={hotels} whatsapp={SITE.whatsapp} limit={4} /></div>
+            </details>
+            <p className="mt-3 text-sm text-slate-600"><b className="text-navy">Free delivery</b> on orders of ${SITE.freeDeliveryFrom} USD or more.</p>
           </div>
         </div>
       </section>
 
       <StickyBar hideFor="#cover-cta" wa={wa} waLabel="Send a photo on WhatsApp">
         <p className="min-w-0 flex-1 text-xs leading-tight min-[360px]:text-sm"><b className="block whitespace-nowrap text-navy">Free from ${SITE.freeDeliveryFrom}</b><span className="whitespace-nowrap text-slate-600">8 am–11:30 pm</span></p>
-        <Link href="/shop" className="btn btn-primary !px-5">Order medicine</Link>
+        <Link href="/shop" className="btn btn-primary !px-5">Browse pharmacy</Link>
       </StickyBar>
 
       <section className="section !pt-10" aria-labelledby="cats">
@@ -127,9 +132,13 @@ export default function PharmacyDelivery() {
       <section className="bg-sand" aria-labelledby="hotel">
         <div className="section grid gap-10 lg:grid-cols-2">
           <div>
-            <h2 id="hotel" className="h2">Where are you staying?</h2>
-            <p className="mt-3 text-slate-700">Choose your hotel and we remember it for your order. If it is not listed, type its name: we deliver to hotels, resorts, villas and homes in <strong>Cabo San Lucas</strong>, along the <strong>Tourist Corridor</strong> and in <strong>San José del Cabo</strong>.</p>
-            <div className="mt-5"><HotelFinder hotels={hotels} whatsapp={SITE.whatsapp} limit={4} /></div>
+            <h2 id="hotel" className="h2">Where will I meet the courier?</h2>
+            <p className="mt-3 text-slate-700">It depends on what your hotel or community allows. When the pharmacist confirms your order, we agree one of these with you:</p>
+            <ul className="mt-4 grid gap-2 sm:grid-cols-3">
+              {[["Lobby", "Many resorts let you meet the courier in the lobby."], ["Reception", "Some take the bag at the front desk for you, with your name and room."], ["Gate", "Villas and gated communities: at the gate or security booth."]].map(([t, d]) => <li key={t} className="tile p-4"><b className="block text-navy">{t}</b><span className="text-sm text-slate-600">{d}</span></li>)}
+            </ul>
+            <p className="mt-4 text-slate-700">We deliver to hotels, resorts, villas and homes in <strong>Cabo San Lucas</strong>, along the <strong>Tourist Corridor</strong> and in <strong>San José del Cabo</strong>.</p>
+            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold"><Link href="/shop" className="text-brand underline">Pharmacy catalog</Link><Link href="/delivery-areas" className="text-brand underline">Delivery areas by zone</Link><Link href="/pharmacy-delivery-san-jose-del-cabo-2" className="text-brand underline">San José del Cabo</Link></p>
             <p className="mt-4 text-sm text-slate-600">Some resorts only accept deliveries at the front desk or the entrance: <Link href="/pharmacy-delivery-to-your-resort-cabo" className="font-semibold text-brand underline">how resort delivery works</Link>. We are not affiliated with the hotels listed.</p>
           </div>
           <div>
