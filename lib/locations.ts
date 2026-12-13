@@ -33,3 +33,6 @@ export const telHref = (l: Location) => `tel:${l.phone.replace(/[^\d+]/g, "")}`;
 export const waHref = (l: Location) =>
   `https://wa.me/${l.phone.replace(/\D/g, "").replace(/^52(?!1)/, "521")}?text=${encodeURIComponent(`Hi! I'm near ${l.gbpName} (${l.neighborhood}).`)}`;
 export const locationTitle = (l: Location) => `${l.gbpName}, ${l.placeLabel} – Cabo San Lucas`;
+/** Search title: the Google Business Profile name verbatim, the place, the town and what the page answers (hours, map). */
+export const locationSeoTitle = (l: Location) =>
+  `${l.gbpName} ${l.placeLabel.replace(/^Blvd\. /, "")}, Cabo San Lucas: ${Object.values(l.hours).every((d) => d?.opens === "00:00" && d?.closes === "24:00") ? "Open 24 Hours" : "Hours & Directions"}`;

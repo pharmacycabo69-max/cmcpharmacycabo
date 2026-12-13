@@ -3,7 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { HeroSearch } from "@/components/HeroSearch";
 import { HotelFinder } from "@/components/HotelFinder";
-import { IconArrow, IconBuilding, IconCard, IconFlask, IconShield, IconSparkle, IconStethoscope } from "@/components/Icons";
+import { BookDoctorButton } from "@/components/BookDoctorButton";
+import { BookDripButton } from "@/components/BookDripButton";
+import { ConciergeNudge } from "@/components/Concierge";
+import { IconArrow, IconBuilding, IconCamera, IconCard, IconFlask, IconList, IconPhone, IconPin, IconSparkle, IconStethoscope, IconUsers, IconVideo } from "@/components/Icons";
 import { PostCover } from "@/components/PostCover";
 import { ProductCard } from "@/components/ProductCard";
 import { RmcStoreLinks } from "@/components/RmcStores";
@@ -11,6 +14,9 @@ import { StoreCard } from "@/components/StoreCard";
 import { categoryContent } from "@/lib/category-content";
 import { videoPaymentsEnabled } from "@/lib/booking";
 import { deliveryAreas, hotelName, posts } from "@/lib/content";
+import { dripHref } from "@/lib/ivpages";
+import { dripImage } from "@/lib/ivphotos";
+import { IV_DRIPS, IV_GROUP, ivPrice } from "@/lib/ivtherapy";
 import { hotelZone } from "@/lib/hotels";
 import { LOCATIONS } from "@/lib/locations";
 import { categoryBySlug, products } from "@/lib/products";
@@ -46,6 +52,11 @@ const FAQ = [
   { q: "Is this an emergency service?", a: "No. In an emergency, call 911 or go to the nearest hospital." },
 ];
 
+/** Lowest published mobile IV price (the booking re-reads prices server-side). */
+const PRICE_FROM = Math.min(...IV_DRIPS.map((d) => d.priceUsd));
+/** "Send a photo": WhatsApp with a fixed first message (no product, name or hotel in the link). */
+const PHOTO_HREF = `${SITE.whatsapp}?text=${encodeURIComponent("Hi! I'd like to send a photo of a product to check availability.")}`;
+
 /** Travelers' essentials shown on the home page (all have photo and price). */
 const FEATURED_IDS = [5032, 5114, 3220, 2324, 2968, 4324, 3180, 2678];
 const TRAVEL_CATS = ["sun-care", "digestive-gi-care", "pain-fever-relief", "allergy-otc", "hydration-electrolytes", "insect-repellents", "wound-care-first-aid", "cold-flu"];
@@ -64,70 +75,121 @@ export default function Home() {
     <>
       <JsonLd data={[pharmacySchema(), clinicSchema(), websiteSchema(), faqSchema(FAQ), serviceList]} />
 
-      {/* 1. Hero (brief 12 Dec, ref 01): compact dark band with the marina team photo; title and H1 unchanged (they bring the traffic) */}
-      <section className="band-dark relative overflow-hidden">
-        <div className="absolute inset-y-0 right-0 w-full sm:w-[62%]" aria-hidden>
-          <Image src="/locations/ocean/06-counter-team.jpg" alt="" fill priority sizes="(min-width: 640px) 62vw, 100vw" className="object-cover object-[62%_40%]" />
-          <div className="absolute inset-0 bg-gradient-to-r from-navy/95 via-navy/65 to-navy/15 sm:from-navy sm:via-navy/55 sm:to-navy/10" />
-        </div>
-        <div className="wrap relative py-10 sm:py-14 lg:py-20">
-          <h1 className="max-w-[15ch] font-display text-[clamp(1.75rem,1.2rem+2.6vw,3.4rem)] font-extrabold leading-[1.05] tracking-tight text-white">Pharmacy delivery to your hotel in Cabo San Lucas</h1>
-          <p className="mt-3 max-w-[30ch] text-base text-white/85 sm:text-lg">Hotel delivery · 8 am – 11:30 pm, every day</p>
-        </div>
-      </section>
-
-      {/* 2. Search and pharmacy request, then the services people book online */}
+      {/* 1. Design B V3 (13 Dec): lead, search, shortcuts and the two services booked online. Title and H1 unchanged (they bring the traffic). */}
       <section className="bg-ivory">
-        <div className="wrap pb-10 pt-4 lg:grid lg:grid-cols-[1.1fr_0.9fr] lg:gap-10 lg:pb-14 lg:pt-8">
-          <div>
-            <HeroSearch area={false} className="mt-0" />
-            <Link href="/request" className="btn btn-primary mt-3 min-h-12 w-full text-base">Request pharmacy delivery<IconArrow className="h-4 w-4" /></Link>
-            <p className="mt-3 text-center text-sm text-slate-600 lg:text-left">Free delivery from ${SITE.freeDeliveryFrom} · English &amp; Spanish · <Link href="/pharmacy-delivery-cabo-san-lucas" className="font-semibold text-brand underline-offset-2 hover:underline">How hotel delivery works</Link></p>
-            <p className="mt-4 text-[15px] leading-relaxed text-slate-700">Search our pharmacy, request hotel delivery or book a medical visit in Los Cabos.</p>
-            <details className="group mt-4 rounded-[14px] border border-line bg-white">
-              <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 text-[15px] font-semibold text-navy">
-                <span className="flex items-center gap-2"><IconBuilding className="h-5 w-5 text-brand" />Staying at a hotel? Find it by area</span>
-                <span aria-hidden className="text-xl text-brand transition group-open:rotate-45">+</span>
-              </summary>
-              <div className="border-t border-line p-4"><HotelFinder hotels={finder} whatsapp={SITE.whatsapp} limit={6} /></div>
-            </details>
+        <div className="wrap pb-2 lg:grid lg:grid-cols-2 lg:gap-9 lg:pb-6 lg:pt-7">
+          <div className="relative -mx-4 grid grid-cols-[56%_44%] items-center bg-sand lg:mx-0 lg:block lg:h-[440px] lg:overflow-hidden lg:rounded-[22px] lg:bg-navy">
+            <div className="relative z-10 py-4 pl-4 pr-2 lg:absolute lg:inset-x-0 lg:bottom-0 lg:bg-navy-deep/95 lg:px-7 lg:py-6">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand lg:text-teal-200">Los Cabos · México</p>
+              <h1 className="mt-1.5 font-display text-[clamp(1.3rem,0.9rem+2.2vw,2rem)] font-extrabold leading-[1.08] tracking-tight text-navy lg:text-white">Pharmacy delivery to your hotel in Cabo San Lucas</h1>
+              <p className="mt-2 text-[12.5px] font-medium text-slate-700 lg:text-sm lg:text-teal-100">Delivery daily · 8 am – 11:30 pm</p>
+            </div>
+            <div className="relative h-full min-h-[172px] overflow-hidden rounded-bl-[64px] lg:absolute lg:inset-0 lg:rounded-none">
+              <Image src="/locations/ocean/06-counter-team.jpg" alt="Team member at the Ocean Pharmacy counter, Cabo San Lucas marina" fill priority sizes="(min-width: 1024px) 560px, 44vw" className="object-cover object-[62%_35%]" />
+            </div>
           </div>
-          <ul className="mt-6 grid grid-cols-2 gap-3 lg:mt-0" aria-label="Book online">
-            {[
-              { href: "/hotel-doctor-cabo", t: "Home & hotel doctor", p: `$${MEDICAL_PRICES.hotel} USD`, img: DOCTOR.photo, alt: `${DOCTOR.name}, physician`, pos: "object-[50%_18%]", w: 720, h: 900 },
-              { href: "/iv-therapy", t: "Mobile IV therapy", p: "From $159 USD", img: "/images/iv/hydration-boost.jpg", alt: "CMC Pharmacy Cabo Hydration Boost IV bag", pos: "object-center", w: 1254, h: 1254 },
-            ].map((c) => (
-              <li key={c.href}>
-                <Link href={c.href} className="group relative block overflow-hidden rounded-[14px] bg-navy shadow-md shadow-navy/10">
-                  <Image src={c.img} alt={c.alt} width={c.w} height={c.h} sizes="(min-width: 1024px) 260px, 50vw" className={`aspect-[4/4.4] w-full object-cover ${c.pos} transition duration-300 group-hover:scale-[1.03]`} />
-                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy via-navy/90 to-transparent px-3 pb-3 pt-8 text-white">
-                    <span className="block font-display text-[17px] font-bold leading-tight sm:text-lg">{c.t}</span>
-                    <span className="block text-[15px] text-white/90">{c.p}</span>
-                  </span>
+
+          <div className="pt-4 lg:pt-0">
+            <HeroSearch area={false} className="mt-0" />
+            <div className="mt-1 flex justify-between gap-1 sm:justify-start sm:gap-6">
+              <a href={PHOTO_HREF} target="_blank" rel="noopener" className="flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[13.5px] font-semibold text-brand max-[359px]:text-[13px]"><IconCamera className="h-[18px] w-[18px] max-[359px]:hidden" />Send a photo</a>
+              <Link href="/request" className="flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[13.5px] font-semibold text-brand max-[359px]:text-[13px]"><IconList className="h-[18px] w-[18px] max-[359px]:hidden" />Send a list</Link>
+              <Link href="/doctor-consultation#book-video" className="flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[13.5px] font-semibold text-brand max-[359px]:text-[13px]"><IconVideo className="h-[18px] w-[18px] max-[359px]:hidden" />Video · ${MEDICAL_PRICES.video}</Link>
+            </div>
+            <Link href="/request" className="btn btn-primary mt-1 min-h-12 w-full text-base">Request pharmacy delivery<IconArrow className="h-4 w-4" /></Link>
+            <p className="mt-2 text-center text-[13px] text-slate-600 lg:text-left">Free delivery from ${SITE.freeDeliveryFrom} · English &amp; Spanish · <Link href="/pharmacy-delivery-cabo-san-lucas" className="font-semibold text-brand underline-offset-2 hover:underline">How hotel delivery works</Link></p>
+
+            <ul className="mt-4 grid grid-cols-2 gap-3" aria-label="Book online">
+              <li>
+                <BookDoctorButton service="home-visit" from="/" videoPay={videoPaymentsEnabled()}
+                  className="group relative block h-full w-full overflow-hidden rounded-[14px] border border-line bg-white text-left shadow-sm transition hover:border-brand"
+                  label={<>
+                    <Image src={DOCTOR.photo} alt={`${DOCTOR.name}, physician`} width={720} height={900} sizes="(min-width: 1024px) 270px, 50vw" className="aspect-[16/11] w-full object-cover object-[50%_18%] lg:aspect-[16/10]" />
+                    <span className="block p-3"><span className="block font-display text-[16px] font-bold leading-tight text-navy lg:text-lg">Book a doctor</span><span className="mt-0.5 block text-[13px] text-slate-600">Hotel visit · ${MEDICAL_PRICES.hotel} USD</span></span>
+                    <span aria-hidden className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand shadow"><IconArrow className="h-4 w-4 -rotate-45" /></span>
+                  </>} />
+              </li>
+              <li>
+                <Link href="/iv-therapy" className="group relative block h-full overflow-hidden rounded-[14px] border border-line bg-white shadow-sm transition hover:border-brand">
+                  <Image src="/images/iv/hydration-boost.jpg" alt="CMC Pharmacy Cabo Hydration Boost IV bag" width={1254} height={1254} sizes="(min-width: 1024px) 270px, 50vw" className="aspect-[16/11] w-full object-cover object-[50%_43%] lg:aspect-[16/10]" />
+                  <span className="block p-3"><span className="block font-display text-[16px] font-bold leading-tight text-navy lg:text-lg">Book IV therapy</span><span className="mt-0.5 block text-[13px] text-slate-600">Mobile · from ${PRICE_FROM} USD</span></span>
+                  <span aria-hidden className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand shadow"><IconArrow className="h-4 w-4 -rotate-45" /></span>
                 </Link>
               </li>
-            ))}
-            <li className="col-span-2 grid gap-3 min-[400px]:grid-cols-2">
-              <Link href="/doctor-consultation#clinic-visit" className="row-link text-[15px]"><IconStethoscope className="h-5 w-5 shrink-0 text-brand" />Clinic visit ${MEDICAL_PRICES.clinic}<IconArrow className="ml-auto h-4 w-4 shrink-0 text-brand" /></Link>
-              <Link href="/aesthetic-medicine" className="row-link text-[15px]"><IconSparkle className="h-5 w-5 shrink-0 text-brand" />Aesthetic medicine<IconArrow className="ml-auto h-4 w-4 shrink-0 text-brand" /></Link>
-              <Link href="/lab-tests-imaging" className="row-link text-[15px]"><IconFlask className="h-5 w-5 shrink-0 text-brand" />Lab tests &amp; X-ray<IconArrow className="ml-auto h-4 w-4 shrink-0 text-brand" /></Link>
-              <Link href="/international-insurance" className="row-link text-[15px]"><IconCard className="h-5 w-5 shrink-0 text-brand" />Verify insurance<IconArrow className="ml-auto h-4 w-4 shrink-0 text-brand" /></Link>
-            </li>
-          </ul>
+            </ul>
+          </div>
+        </div>
+
+        <div className="wrap pb-8">
+          <p className="mt-2 text-[15px] leading-relaxed text-slate-700">Search our pharmacy, request hotel delivery or book a medical visit in Los Cabos.</p>
+          <details className="group mt-3 rounded-[14px] border border-line bg-white">
+            <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 text-[15px] font-semibold text-navy">
+              <span className="flex items-center gap-2"><IconBuilding className="h-5 w-5 text-brand" />Staying at a hotel? Find it by area</span>
+              <span aria-hidden className="text-xl text-brand transition group-open:rotate-45">+</span>
+            </summary>
+            <div className="border-t border-line p-4"><HotelFinder hotels={finder} whatsapp={SITE.whatsapp} limit={6} /></div>
+          </details>
+          <ConciergeNudge text="Tell me what you need. I’ll open it for you." />
         </div>
       </section>
 
-      {/* 3. Who we are: one line on the real relationship, then the five RMC stores */}
-      <section className="wrap py-8">
-        <Link href="/locations" className="band-dark group flex items-center gap-4 rounded-[14px] p-5 sm:p-6">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/10"><IconShield className="h-6 w-6 text-teal-200" /></span>
-          <span className="flex-1">
-            <span className="block font-display text-lg font-bold text-white sm:text-xl">Our local network</span>
-            <span className="block text-sm text-white/80">{LOCATIONS.length} {SITE.parent} stores in Cabo San Lucas · View locations</span>
-          </span>
-          <IconArrow className="h-5 w-5 shrink-0 text-white transition group-hover:translate-x-1" />
+      {/* 2. Mobile IV therapy strip: each card opens its drip page, "Book now" opens the booking right here */}
+      <section className="wrap pb-2 pt-8" aria-labelledby="iv-strip">
+        <div className="flex items-end justify-between gap-4">
+          <h2 id="iv-strip" className="h2">Mobile IV therapy</h2>
+          <Link href="/iv-therapy#drips" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-brand">See all {IV_DRIPS.length}<IconArrow className="h-4 w-4" /></Link>
+        </div>
+        <p className="mt-1 text-sm text-slate-600">USD per person at your hotel or villa, taxes included. Medical assessment required.</p>
+        <ul className="strip -mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-3" aria-label="IV drips">
+          {IV_DRIPS.map((d) => {
+            const pic = dripImage(d);
+            return (
+              <li key={d.id} className="flex w-[46%] min-w-[150px] shrink-0 flex-col gap-1.5 rounded-[14px] border border-line bg-white p-2.5 sm:w-[30%] lg:w-[23%]">
+                <Link href={dripHref(d.id)} className="block">
+                  <Image src={pic.src} alt={pic.alt} width={600} height={600} sizes="(min-width: 1024px) 270px, 46vw" className="aspect-square w-full rounded-[10px] object-cover" />
+                  <span className="mt-2 block text-[14px] font-bold leading-tight text-navy">{d.short}</span>
+                </Link>
+                <span className="text-[13px] text-slate-600">${ivPrice(d, "mobile")} USD · Mobile</span>
+                <BookDripButton id={d.id} label="Book now" className="btn btn-primary mt-auto min-h-11 w-full !px-2 text-[13px]" />
+              </li>
+            );
+          })}
+        </ul>
+        <Link href="/group-iv-therapy-villa-cabo" className="row-link mt-2">
+          <IconUsers className="h-5 w-5 shrink-0 text-brand" />
+          <span className="flex-1">Plan group IV therapy<span className="block text-[13px] font-normal text-slate-600">{IV_GROUP.min}+ people · standard IVs ${IV_GROUP.perPerson} each · nothing charged until we confirm</span></span>
+          <IconArrow className="h-4 w-4 shrink-0 text-brand" />
         </Link>
-        <p className="mt-3 text-sm leading-relaxed text-slate-600">{SITE.name} is the delivery and online booking service of {SITE.parent}, which runs {LOCATIONS.length} walk-in pharmacies in Cabo San Lucas. Clinic visits take place at {DOCTOR.clinic}, in Centro. Not an emergency service: in an emergency, call 911.</p>
+      </section>
+
+      {/* 3. More ways we can help + the pharmacy behind the service (real relationship, five RMC stores) */}
+      <section className="wrap grid gap-8 py-10 lg:grid-cols-2 lg:gap-10" aria-labelledby="more">
+        <div>
+          <h2 id="more" className="h2">More ways we can help</h2>
+          <ul className="mt-4 grid gap-2">
+            {[
+              { href: "/hotel-doctor-cabo", t: "Home & hotel doctor", s: `Hotel, villa or home · $${MEDICAL_PRICES.hotel} USD`, I: IconStethoscope },
+              { href: "/doctor-consultation#clinic-visit", t: "Clinic visit", s: `Cabo Walk-In Clinic, Centro · $${MEDICAL_PRICES.clinic} USD`, I: IconBuilding },
+              { href: "/doctor-consultation#book-video", t: "Video consultation", s: `$${MEDICAL_PRICES.video} USD · request, no charge`, I: IconVideo },
+              { href: "/lab-tests-imaging", t: "Lab tests & imaging", s: "Blood work · X-ray · ultrasound", I: IconFlask },
+              { href: "/international-insurance", t: "Check insurance", s: "US & Canadian policies · subject to verification", I: IconCard },
+              { href: "/aesthetic-medicine", t: "Aesthetic medicine", s: "In-person assessment first", I: IconSparkle },
+            ].map(({ href, t, s, I }) => (
+              <li key={href}><Link href={href} className="row-link"><I className="h-5 w-5 shrink-0 text-brand" /><span className="flex-1">{t}<span className="block text-[13px] font-normal text-slate-600">{s}</span></span><IconArrow className="h-4 w-4 shrink-0 text-brand" /></Link></li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-[14px] bg-sand p-5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand">{SITE.name}</p>
+          <h2 className="mt-1 font-display text-xl font-bold text-navy">Pharmacy delivery in Los Cabos</h2>
+          <Image src="/locations/ocean/03-team-service.jpg" alt="Team member serving at the Ocean Pharmacy counter, Cabo San Lucas" width={1600} height={1069} sizes="(min-width: 1024px) 520px, 100vw" className="mt-3 aspect-[16/8] w-full rounded-[14px] object-cover" />
+          <p className="mt-3 text-sm leading-relaxed text-slate-700">Send a list or a photo. A pharmacist checks availability, prescription requirements, your total and estimated delivery time before payment.</p>
+          <div className="mt-3 grid gap-2">
+            <Link href="/locations" className="row-link"><IconPin className="h-5 w-5 shrink-0 text-brand" /><span className="flex-1">Our local network<span className="block text-[13px] font-normal text-slate-600">{LOCATIONS.length} {SITE.parent} pharmacies · hours &amp; directions</span></span><IconArrow className="h-4 w-4 shrink-0 text-brand" /></Link>
+            <a href={SITE.tel} className="row-link"><IconPhone className="h-5 w-5 shrink-0 text-brand" /><span className="flex-1">Talk to our team<span className="block text-[13px] font-normal text-slate-600">{SITE.phone}</span></span><IconArrow className="h-4 w-4 shrink-0 text-brand" /></a>
+          </div>
+          <p className="mt-3 text-[13px] leading-relaxed text-slate-600">{SITE.name} is the delivery and online booking service of {SITE.parent}, which runs {LOCATIONS.length} walk-in pharmacies in Cabo San Lucas. Clinic visits take place at {DOCTOR.clinic}, in Centro. Not an emergency service: in an emergency, call 911.</p>
+        </div>
       </section>
 
       {/* 4. Pharmacy: traveler categories + essentials */}

@@ -10,9 +10,9 @@ import { JsonLd, faqSchema } from "@/lib/seo";
 import { SITE, abs } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "Pharmacy Near Me in Cabo San Lucas: 5 Stores, Open Daily" },
+  title: { absolute: "Pharmacies in Cabo San Lucas: 5 Stores, Hours & Map | CMC" },
   description:
-    "Looking for a pharmacy near you in Cabo San Lucas? 5 pharmacies open every day in Centro and the Marina (one open 24 hours), plus hotel delivery 8 am–11:30 pm.",
+    "5 pharmacies of the RMC Pharmacy network in Centro and the Marina of Cabo San Lucas, open every day (Mercado Marina 24 hours). Hours, addresses, directions and hotel delivery.",
   alternates: { canonical: "/locations" },
   openGraph: { url: "/locations", images: ["/opengraph-image"] },
 };
@@ -44,7 +44,7 @@ export default function Locations() {
       <JsonLd data={[list, faqSchema(FAQ)]} />
       <div className="mx-auto max-w-6xl px-4 py-10">
         <Breadcrumbs items={[{ name: "Locations", href: "/locations" }]} />
-        <h1 className="mt-5 text-3xl font-bold tracking-tight md:text-5xl">Pharmacy near me in Cabo San Lucas</h1>
+        <h1 className="mt-5 text-3xl font-bold tracking-tight md:text-5xl">Our {LOCATIONS.length} pharmacies in Cabo San Lucas</h1>
         <p className="mt-4 max-w-3xl text-lg text-slate-600">
           Find the nearest of our <strong>{LOCATIONS.length} pharmacies</strong> (the {SITE.parent} network) in Centro and the Marina area, open every day (hours by store, Mercado Marina 24 hours) with English and Spanish service. Staying outside the center? {SITE.name}, our delivery service, brings your medicine to your hotel or villa every day from 8 am to 11:30 pm.
         </p>
@@ -67,7 +67,7 @@ export default function Locations() {
         </ul>
 
         <section className="mt-12" aria-labelledby="stores">
-          <h2 id="stores" className="text-2xl font-bold tracking-tight">Our pharmacies in Cabo San Lucas</h2>
+          <h2 id="stores" className="text-2xl font-bold tracking-tight">Find the closest store</h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {LOCATIONS.map((l, i) => <StoreCard key={l.slug} l={l} priority={i < 3} />)}
           </div>

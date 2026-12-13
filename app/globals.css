@@ -62,15 +62,20 @@ summary { list-style: none; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/*
- * "Questions?" widget (public/faqbot.vN.js, built elsewhere). On phones its wide pill covered prices and buttons:
- * here it is a round icon (the button keeps its text for screen readers) that steps aside while scrolling down.
- */
-@media (max-width: 1023px) {
-  html button.cmcfaq-btn { width: 44px !important; height: 44px; min-height: 44px; padding: 0 !important; justify-content: center; gap: 0; font-size: 0 !important; left: 10px; box-shadow: 0 4px 14px rgb(12 44 61 / .25); transition: transform .2s, opacity .2s; }
-  html button.cmcfaq-btn svg { width: 20px; height: 20px; }
-  html[data-service] button.cmcfaq-btn { display: none !important; }
-  html[data-scroll="down"] button.cmcfaq-btn[aria-expanded="false"] { transform: translateY(80px); opacity: 0; pointer-events: none; }
+/* Design B V3: CMC Concierge quick actions, offer rail and nudge. Motion is short and off for reduced-motion visitors. */
+.chip-action { display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 0.9rem; border-radius: 14px; border: 1px solid #bad5d4; color: #086962; font-size: 0.875rem; font-weight: 600; }
+.chip-action:hover { border-color: var(--color-brand); background: #f1f9f8; }
+.chip-primary { background: var(--color-brand); border-color: var(--color-brand); color: #fff; }
+.chip-primary:hover { background: var(--color-brand-dark); color: #fff; }
+@keyframes cmc-rise { from { opacity: 0.2; transform: translateY(4px); } }
+@keyframes cmc-sheet { from { opacity: 0.5; transform: translateY(20px); } }
+.rail-in { animation: cmc-rise 0.37s ease both; }
+.nudge-in { animation: cmc-rise 0.32s ease-out both; }
+dialog.concierge[open] { animation: cmc-sheet 0.23s ease-out; }
+.strip { scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.strip > * { scroll-snap-align: start; }
+@media (prefers-reduced-motion: reduce) {
+  .rail-in, .nudge-in, dialog.concierge[open] { animation: none; }
 }
 
 /* Content imported from the previous site */

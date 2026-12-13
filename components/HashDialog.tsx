@@ -32,7 +32,8 @@ export function HashDialog({ hashId, label, className, ariaLabel, track: trackPa
       q.delete("cancelled"); q.delete("error");
       if (location.hash === `#${hashId}`) history.replaceState(history.state, "", location.pathname + (q.size ? `?${q}` : ""));
     };
-    const onHash = () => { if (location.hash === `#${hashId}`) show(); };
+    // another booking deep link (#book-…) while this one is open: one booking at a time, never two stacked
+    const onHash = () => { if (location.hash === `#${hashId}`) show(); else if (el?.open && location.hash.startsWith("#book-")) el.close(); };
     el?.addEventListener("close", onClose);
     window.addEventListener("hashchange", onHash);
     onHash(); // deep link: /page#<hashId>

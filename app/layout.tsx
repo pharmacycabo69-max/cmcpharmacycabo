@@ -5,7 +5,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { WhatsAppFab } from "@/components/WhatsAppFab";
 import { Analytics } from "@/components/Analytics";
-import { FaqBot } from "@/components/FaqBot";
+import { Concierge } from "@/components/Concierge";
+import { OfferRail } from "@/components/OfferRail";
 import { HtmlLang } from "@/components/HtmlLang";
 import { SITE } from "@/lib/site";
 
@@ -33,10 +34,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-full flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-2">Skip to content</a>
         <Header />
+        <OfferRail />
         <main id="main" className="flex-1">{children}</main>
         <Footer />
         <WhatsAppFab />
-        <FaqBot />
+        <Concierge />
         <HtmlLang />
         <Analytics />
       </body>

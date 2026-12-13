@@ -1,0 +1,121 @@
+// CMC Concierge (design B V3): a navigation guide, not a chatbot and not medical advice. Everything runs in the browser:
+// what the visitor types is matched against a few keywords to open the right service and is then discarded. It is never
+// stored, sent to a server, put in a URL or sent to analytics. Answers use only published, configured facts.
+import { ES_CONSULT, ES_DOCTOR, ES_IV } from "@/lib/lang";
+import { IV_GROUP } from "@/lib/ivtherapy";
+import { SITE } from "@/lib/site";
+import { MEDICAL_PRICES } from "@/lib/team";
+
+export type Intent = "start" | "pharm" | "photo" | "doctor" | "video" | "iv" | "group" | "hotel" | "insurance" | "lab" | "medical" | "emergency" | "help";
+type L = "en" | "es";
+const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+
+/** What the page the visitor is on suggests. */
+export function intentFromPath(path: string): Intent {
+  if (/^\/(group-iv-therapy)/.test(path)) return "group";
+  if (/^\/(iv-therapy|mobile-iv-therapy|es\/sueros-a-domicilio)/.test(path)) return "iv";
+  if (/^\/(hotel-doctor-cabo|doctor-consultation|how-to-book-a-doctor|es\/(medico-a-domicilio|consulta-medica))/.test(path)) return "doctor";
+  if (/^\/(shop|product|product-category|request|price-list|search|pharmacy-delivery|delivery-areas)/.test(path) || path === "/es") return "pharm";
+  if (/^\/international-insurance/.test(path)) return "insurance";
+  if (/^\/lab-tests-imaging/.test(path)) return "lab";
+  return "start";
+}
+
+const norm = (q: string) => q.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+/**
+ * Keyword routing for the text box. Medical questions are never answered: they go to a physician (or 911).
+ * Returns the intent and, for groups, the number of people mentioned (3–20).
+ */
+export function route(q: string): { intent: Intent; people: number } {
+  const s = norm(q);
+  const n = Number(s.match(/\b([3-9]|1\d|20)\b/)?.[1] ?? 0);
+  const people = Math.min(IV_GROUP.max, Math.max(IV_GROUP.min, n || IV_GROUP.min));
+  const is = (re: RegExp) => re.test(s);
+  if (is(/emergenc|urgenc|911|chest pain|dolor de pecho|can.?t breathe|no puedo respirar|unconscious|inconsciente|bleeding|sangrado|overdose|sobredosis/)) return { intent: "emergency", people };
+  if (is(/dos(e|is|age|ing)|symptom|sintoma|diagnos|pain|dolor|fever|fiebre|rash|infecci|which (medicine|pill)|que (medicina|pastilla)|interac|pregnan|embaraz|side effect|efecto secundario/)) return { intent: "medical", people };
+  if (is(/group|grupo|friends|amigos|wedding|boda|bachelor|despedida/) || (n >= 3 && is(/iv|drip|suero|people|personas/))) return { intent: "group", people };
+  if (is(/video|telemed|online doctor|en linea/)) return { intent: "video", people };
+  if (is(/doctor|doc\b|medic[oa]|physician|consulta|house call|clinic|clinica/)) return { intent: "doctor", people };
+  if (is(/\biv\b|drip|suero|hydrat|hidrat|\bnad\b|hangover|cruda|resaca|jet ?lag|vitamin/)) return { intent: "iv", people };
+  if (is(/photo|foto|picture|imagen|box|caja/)) return { intent: "photo", people };
+  if (is(/insur|seguro|poliza|policy/)) return { intent: "insurance", people };
+  if (is(/lab|x-?ray|rayos|ultras|blood|sangre|analisis/)) return { intent: "lab", people };
+  if (is(/hotel|villa|resort|airbnb|room|habitacion|lobby|recepcion/)) return { intent: "hotel", people };
+  if (is(/pharm|farmac|deliver|entrega|domicilio|order|pedido|sunscreen|bloqueador|medicine|medicina|product|producto|store|tienda|sucursal|open|abiert/)) return { intent: "pharm", people };
+  return { intent: "help", people };
+}
+
+export function message(intent: Intent, l: L, people: number = IV_GROUP.min): string {
+  const t = (en: string, es: string) => (l === "es" ? es : en);
+  switch (intent) {
+    case "start": return t("What can I help you arrange?", "¿Qué te ayudo a organizar?");
+    case "pharm": return t(`Search the pharmacy, send a box photo or a list. A pharmacist confirms stock, price and delivery time before you pay. Free delivery from $${SITE.freeDeliveryFrom} USD.`, `Busca en la farmacia, manda foto de la caja o una lista. Un farmacéutico confirma existencia, precio y tiempo de entrega antes de cobrar. Envío gratis desde $${SITE.freeDeliveryFrom} USD.`);
+    case "photo": return t("Show the package: name, strength and size. Keep names, prescription labels and personal details out of the photo.", "Muestra el empaque: nombre, concentración y tamaño. Deja fuera nombres, etiquetas de receta y datos personales.");
+    case "doctor": return t(`A doctor at your hotel, villa or home is $${MEDICAL_PRICES.hotel} USD. Clinic visit $${MEDICAL_PRICES.clinic}, video $${MEDICAL_PRICES.video}. You choose a preferred time; our team confirms the doctor and the exact time.`, `Médico en tu hotel, villa o casa: $${MEDICAL_PRICES.hotel} USD. Consulta en clínica $${MEDICAL_PRICES.clinic}, video $${MEDICAL_PRICES.video}. Eliges un horario preferido; el equipo confirma médico y hora exacta.`);
+    case "video": return t(`Video consultations are $${MEDICAL_PRICES.video} USD. Sending the request charges nothing.`, `La videoconsulta cuesta $${MEDICAL_PRICES.video} USD. Enviar la solicitud no genera cargo.`);
+    case "iv": return t("Compare nine IV options at your hotel or in clinic. A medical assessment is required before any drip.", "Compara nueve sueros a domicilio o en clínica. Se requiere valoración médica antes de cualquier suero.");
+    case "group": return t(`${people} people with standard IVs: ${money(people * IV_GROUP.perPerson)} USD ($${IV_GROUP.perPerson} each). Nothing is charged now. Total Wellness and NAD+ are quoted for groups.`, `${people} personas con sueros estándar: ${money(people * IV_GROUP.perPerson)} USD ($${IV_GROUP.perPerson} c/u). Hoy no se cobra nada. Total Wellness y NAD+ se cotizan para grupos.`);
+    case "hotel": return t("We deliver and visit hotels, villas and homes in Cabo San Lucas, the Corridor and San José del Cabo. Access depends on each hotel: often the lobby, reception or gate.", "Entregamos y visitamos hoteles, villas y casas en Cabo San Lucas, el Corredor y San José del Cabo. El acceso depende de cada hotel: muchas veces lobby, recepción o caseta.");
+    case "insurance": return t("US and Canadian policies can be checked before your visit. Coverage, reimbursement and direct billing are not guaranteed.", "Podemos verificar pólizas de EE. UU. y Canadá antes de tu cita. No se garantiza cobertura, reembolso ni pago directo.");
+    case "lab": return t("Ask for a quote for lab tests, X-ray or ultrasound. Keep reports and private details out of chat.", "Pide cotización de laboratorio, rayos X o ultrasonido. No compartas resultados ni datos privados por chat.");
+    case "medical": return t("I can help you arrange care, but a physician should answer medical questions. In an emergency call 911.", "Puedo ayudarte a coordinar atención, pero las dudas médicas las responde un médico. En una emergencia llama al 911.");
+    case "emergency": return t("This is not an emergency service. Call 911 now or go to the nearest hospital.", "No somos un servicio de emergencias. Llama al 911 o acude al hospital más cercano.");
+    default: return t("I can open a service for you or connect you with our team.", "Puedo abrirte un servicio o pasarte con el equipo.");
+  }
+}
+
+export type Action = { key: string; label: string; href: string; external?: boolean };
+
+export function actions(intent: Intent, l: L): Action[] {
+  const es = l === "es";
+  const A: Record<string, Action> = {
+    pharmacy: { key: "pharmacy", label: es ? "Farmacia" : "Pharmacy", href: "/shop" },
+    request: { key: "request", label: es ? "Mi solicitud" : "My request", href: "/request" },
+    photo: { key: "photo", label: es ? "Enviar foto" : "Send a photo", href: `${SITE.whatsapp}?text=${encodeURIComponent(es ? "¡Hola! Quiero enviar la foto de un producto para consultar disponibilidad." : "Hi! I'd like to send a photo of a product to check availability.")}`, external: true },
+    doctor: { key: "doctor", label: es ? `Médico · $${MEDICAL_PRICES.hotel}` : `Book doctor · $${MEDICAL_PRICES.hotel}`, href: `${es ? ES_DOCTOR : "/hotel-doctor-cabo"}#book-home-visit` },
+    video: { key: "video", label: es ? `Video · $${MEDICAL_PRICES.video}` : `Request video · $${MEDICAL_PRICES.video}`, href: `${es ? ES_CONSULT : "/doctor-consultation"}#book-video` },
+    clinic: { key: "clinic", label: es ? `Clínica · $${MEDICAL_PRICES.clinic}` : `Clinic visit · $${MEDICAL_PRICES.clinic}`, href: `${es ? ES_CONSULT : "/doctor-consultation"}#book-clinic-visit` },
+    iv: { key: "iv", label: es ? "Ver sueros" : "Explore IVs", href: `${es ? ES_IV : "/iv-therapy"}#drips` },
+    group: { key: "group", label: es ? "Organizar grupo" : "Plan group visit", href: "/group-iv-therapy-villa-cabo" },
+    hotel: { key: "hotel", label: es ? "Elegir hotel" : "Find your hotel", href: "/delivery-areas" },
+    stores: { key: "stores", label: es ? "Sucursales" : "Our pharmacies", href: "/locations" },
+    insurance: { key: "insurance", label: es ? "Verificar póliza" : "Check insurance", href: "/international-insurance" },
+    lab: { key: "lab", label: es ? "Cotizar estudios" : "Get a quote", href: "/lab-tests-imaging" },
+    call911: { key: "call911", label: es ? "Llamar al 911" : "Call 911", href: "tel:911", external: true },
+  };
+  const keys: Record<Intent, string[]> = {
+    start: ["pharmacy", "doctor", "iv", "photo", "group", "hotel"],
+    pharm: ["pharmacy", "photo", "request", "stores"],
+    photo: ["photo", "request", "pharmacy"],
+    doctor: ["doctor", "clinic", "video", "insurance"],
+    video: ["video", "doctor"],
+    iv: ["iv", "group"],
+    group: ["group", "iv"],
+    hotel: ["hotel", "pharmacy", "doctor", "iv"],
+    insurance: ["insurance", "doctor"],
+    lab: ["lab", "doctor"],
+    medical: ["doctor", "video", "clinic"],
+    emergency: ["call911"],
+    help: ["pharmacy", "doctor", "iv", "photo", "group", "hotel"],
+  };
+  return keys[intent].map((k) => A[k]);
+}
+
+/** Short, verified answers (same facts as the FAQ pages and the configuration). */
+export function faq(l: L): { q: string; a: string }[] {
+  const hours = "8:00 am – 11:30 pm";
+  return l === "es" ? [
+    { q: "¿En qué horario entregan?", a: `Todos los días de 8 am a 11:30 pm, en hoteles, villas y casas de Cabo San Lucas, el Corredor y San José del Cabo. Las solicitudes en línea se reciben a cualquier hora.` },
+    { q: "¿Cuánto cuesta el envío?", a: `Gratis desde $${SITE.freeDeliveryFrom} USD. En pedidos menores te confirmamos el costo de envío con el total antes de salir.` },
+    { q: "¿Necesito receta?", a: "Solo para antibióticos y medicamentos controlados, como exige la ley mexicana. Un farmacéutico revisa cada solicitud antes de entregar." },
+    { q: "¿Cuánto cuesta un médico?", a: `Video $${MEDICAL_PRICES.video}, clínica $${MEDICAL_PRICES.clinic} y en tu hotel o villa $${MEDICAL_PRICES.hotel}, en USD con impuestos.` },
+    { q: "¿Atienden emergencias?", a: "No. En una emergencia llama al 911 o acude al hospital más cercano." },
+  ] : [
+    { q: "When do you deliver?", a: `Every day, ${hours}, to hotels, villas and homes in Cabo San Lucas, the Corridor and San José del Cabo. Online requests are received at any time.` },
+    { q: "How much is delivery?", a: `Free from $${SITE.freeDeliveryFrom} USD. For smaller orders we confirm the delivery fee with your total before we go.` },
+    { q: "Do I need a prescription?", a: "Only for antibiotics and controlled medicines, as Mexican law requires. A pharmacist checks every request before delivery." },
+    { q: "How much is a doctor?", a: `Video $${MEDICAL_PRICES.video}, clinic $${MEDICAL_PRICES.clinic} and at your hotel or villa $${MEDICAL_PRICES.hotel}, USD with taxes.` },
+    { q: "Is this an emergency service?", a: "No. In an emergency, call 911 or go to the nearest hospital." },
+  ];
+}

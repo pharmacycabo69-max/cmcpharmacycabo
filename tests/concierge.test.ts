@@ -1,0 +1,57 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { actions, faq, intentFromPath, message, route } from "@/lib/concierge";
+import { IV_GROUP } from "@/lib/ivtherapy";
+import { MEDICAL_PRICES } from "@/lib/team";
+
+const src = (p: string) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
+const ALL = ["start", "pharm", "photo", "doctor", "video", "iv", "group", "hotel", "insurance", "lab", "medical", "emergency", "help"] as const;
+
+test("concierge: medical and emergency questions never get a recommendation", () => {
+  for (const q of ["what dose of ibuprofen", "dolor de cabeza", "fever since yesterday", "is it safe while pregnant"]) assert.equal(route(q).intent, "medical", q);
+  for (const q of ["chest pain", "emergencia"]) assert.equal(route(q).intent, "emergency", q);
+  assert.deepEqual(actions("emergency", "en").map((a) => a.href), ["tel:911"]);
+  assert.match(message("medical", "en"), /physician/);
+});
+
+test("concierge: group IV uses the configured price and clamps the people count", () => {
+  const r = route("IV for a group of 5 friends");
+  assert.equal(r.intent, "group");
+  assert.equal(r.people, 5);
+  assert.ok(message("group", "en", 5).includes(`$${(5 * IV_GROUP.perPerson).toLocaleString("en-US")}`));
+  assert.ok(route("group of 19").people <= IV_GROUP.max);
+  assert.notEqual(route("no encuentro nada").intent, "iv"); // "nada" is not NAD+
+});
+
+test("concierge: prices come from the site configuration", () => {
+  assert.ok(message("video", "en").includes(`$${MEDICAL_PRICES.video}`));
+  assert.ok(actions("doctor", "es").some((a) => a.label.includes(`$${MEDICAL_PRICES.hotel}`)));
+});
+
+test("concierge: typed text never reaches a link, storage or analytics", () => {
+  for (const l of ["en", "es"] as const)
+    for (const i of ALL)
+      for (const a of actions(i, l)) assert.ok(!/zz-secret/.test(a.href), a.href);
+  const ui = src("components/Concierge.tsx") + src("lib/concierge.ts");
+  assert.doesNotMatch(ui, /track\(|gtag|localStorage|fetch\(/);
+  assert.equal(faq("en").length, faq("es").length);
+});
+
+test("concierge: page context picks the right starting intent", () => {
+  assert.equal(intentFromPath("/group-iv-therapy-villa-cabo"), "group");
+  assert.equal(intentFromPath("/iv-therapy/hydration-boost"), "iv");
+  assert.equal(intentFromPath("/hotel-doctor-cabo"), "doctor");
+  assert.equal(intentFromPath("/shop"), "pharm");
+  assert.equal(intentFromPath("/locations"), "start");
+});
+
+test("design B V3: home keeps H1 and request flow; locations keep GBP names, no near-me", () => {
+  const home = src("app/page.tsx");
+  assert.match(home, /Pharmacy delivery to your hotel in Cabo San Lucas<\/h1>/);
+  assert.match(home, /href="\/request" className="btn btn-primary/);
+  assert.match(home, /BookDoctorButton service="home-visit"/);
+  assert.match(home, /BookDripButton/);
+  assert.match(src("lib/locations.ts"), /locationSeoTitle = \(l: Location\) =>\s*`\$\{l\.gbpName\}/);
+  assert.doesNotMatch(src("app/locations/page.tsx"), /title: \{ absolute: "[^"]*near me|<h1[^>]*>[^<]*near me/i);
+});
