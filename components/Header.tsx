@@ -29,7 +29,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="hidden bg-navy text-[12.5px] text-white/85 md:block">
-        <div className="mx-auto flex h-9 max-w-[76rem] items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-9 max-w-[73.75rem] items-center justify-between gap-4 px-4">
           <p className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" aria-hidden />{s(`Delivery ${SITE.deliveryHours.label} · Cabo San Lucas, San José del Cabo & the Corridor`, "Farmacia a domicilio 8 am – 11:30 pm · Cabo San Lucas, San José del Cabo y el Corredor")}</p>
           <p className="flex items-center gap-5">
             <Link href="/international-insurance" className="hover:text-white">{s("US & Canadian insurance: verified before your visit", "Seguros de EE. UU. y Canadá: se verifican antes de la consulta")}</Link>
@@ -38,7 +38,7 @@ export function Header() {
           </p>
         </div>
       </div>
-      <div className="mx-auto flex h-16 max-w-[76rem] items-center justify-between gap-4 px-4 lg:h-[4.5rem]">
+      <div className="mx-auto flex h-16 max-w-[73.75rem] items-center justify-between gap-4 px-4 lg:h-[4.5rem]">
         <Link href={es ? "/es" : "/"} aria-label={s(`${SITE.name} home`, `${SITE.name}, inicio`)} className="shrink-0"><Logo /></Link>
 
         <nav aria-label={s("Main", "Principal")} className="hidden items-center gap-1 lg:flex">

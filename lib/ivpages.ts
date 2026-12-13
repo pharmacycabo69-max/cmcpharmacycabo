@@ -55,7 +55,7 @@ export const IV_PAGES: IvPage[] = [
   {
     id: "hydration-boost", slug: "hydration-boost", near: "jet-lag-recovery",
     en: {
-      title: "IV Hydration in Cabo San Lucas | Hydration Boost at Your Hotel",
+      title: "Hydration Boost IV in Cabo | Hotel or Clinic | CMC",
       desc: "IV hydration at your hotel or villa in Cabo San Lucas, San José del Cabo and the Corridor. Hydration Boost: saline, electrolytes, magnesium and B-complex.",
       h1: "IV hydration in Los Cabos",
       lead: "Our simplest drip: saline with electrolytes, magnesium and B-complex, for hot days, beach days and days out fishing.",

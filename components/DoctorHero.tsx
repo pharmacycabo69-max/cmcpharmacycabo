@@ -63,6 +63,7 @@ export function DoctorHero({ es = false, crumbs, h1, lead, price, priceNote, cta
               <p className="font-semibold text-[#152E43]">{DOCTOR.name}</p>
               <p className="text-slate-600">{creds}</p>
               <p className="mt-1 text-xs text-slate-500">{es ? "Al confirmar tu hora te decimos qué médico te atiende." : "We tell you which doctor will see you when we confirm your time."}</p>
+              <a href="/doctor-consultation#doctor" hrefLang={es ? "en" : undefined} className="mt-1 inline-flex min-h-8 items-center text-xs font-semibold text-[#0f766e] underline underline-offset-2">{es ? "Formación y cédula (en inglés)" : "Training and license"}</a>
             </div>
           </div>
           <div className="mt-3 max-w-xl text-sm leading-snug text-slate-700">{note}</div>
@@ -79,6 +80,7 @@ export function DoctorHero({ es = false, crumbs, h1, lead, price, priceNote, cta
               <span className="block font-semibold text-[#152E43]">{DOCTOR.name}</span>
               <span className="block text-slate-600">{creds}</span>
               <span className="block text-slate-600">{es ? "Español e inglés · PharmacyDoctors" : "English & Spanish · PharmacyDoctors"}</span>
+              <a href="/doctor-consultation#doctor" hrefLang={es ? "en" : undefined} className="text-xs font-semibold text-[#0f766e] underline underline-offset-2">{es ? "Formación y cédula (en inglés)" : "Training and license"}</a>
             </span>
           </figcaption>
         </figure>

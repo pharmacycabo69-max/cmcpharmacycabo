@@ -32,7 +32,7 @@ export default function InsurancePage() {
     <>
       <JsonLd data={faqSchema(FAQ)} />
       <section className="bg-surface">
-        <div className="mx-auto grid max-w-[76rem] items-center gap-10 px-4 py-12 md:grid-cols-[1.1fr_1fr] md:py-16">
+        <div className="mx-auto grid max-w-[73.75rem] items-center gap-10 px-4 py-12 md:grid-cols-[1.1fr_1fr] md:py-16">
           <div>
             <Breadcrumbs items={[{ name: "International insurance", href: "/international-insurance" }]} />
             <p className="eyebrow mt-6">United States &amp; Canada</p>

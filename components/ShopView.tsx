@@ -33,8 +33,20 @@ export function ShopView({ base, params, category }: { base: string; params: Par
         <JsonLd data={{ "@context": "https://schema.org", "@type": "CollectionPage", name: category.name, url: abs(base), mainEntity: { "@type": "ItemList", itemListElement: res.items.slice(0, 12).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: abs(`/product/${p.slug}`), name: p.name })) } }} />
       )}
       {content && <JsonLd data={faqSchema(content.faq)} />}
-      <h1 className="mt-5 font-display text-3xl font-bold tracking-tight text-navy md:text-4xl">{category ? categoryContent(category.slug)?.h1 ?? category.name : "Pharmacy & health products in Cabo"}</h1>
-      <p className="mt-2 text-slate-600">
+      <h1 className="mt-5 font-display text-[clamp(1.75rem,1.4rem+1.2vw,2.25rem)] font-bold tracking-tight text-navy">{category ? categoryContent(category.slug)?.h1 ?? category.name : "Search pharmacy products in Cabo"}</h1>
+      {/* Brief 12 Dec (ref 06): the search first, sort and categories compact under it */}
+      <form action={base} className="mt-4 grid grid-cols-[1fr_auto] gap-2 sm:flex sm:gap-3" role="search">
+        <label className="sr-only" htmlFor="q">Search products</label>
+        <input id="q" name="q" defaultValue={params.q} placeholder="Search products…" className="field min-h-12 min-w-0 sm:flex-1" />
+        <label className="sr-only" htmlFor="sort">Sort</label>
+        <select id="sort" name="sort" defaultValue={params.sort ?? ""} className="field order-last col-span-2 !w-auto justify-self-start !py-1.5 text-sm sm:order-none sm:!py-[.7rem]">
+          <option value="">Sort: default</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+        </select>
+        <button className="btn btn-primary min-h-12">Search</button>
+      </form>
+      <p className="mt-3 text-sm text-slate-600">
         {category ? `Shop ${category.name.toLowerCase()} with delivery to your hotel or villa in Los Cabos, 8 am – 11:30 pm daily.` : "Medications, vitamins, personal care and health essentials, delivered daily in Cabo San Lucas and San José del Cabo."}{" "}
         <span className="text-slate-500">{res.total.toLocaleString()} items in the catalog · availability confirmed by a pharmacist</span>
       </p>
@@ -42,18 +54,6 @@ export function ShopView({ base, params, category }: { base: string; params: Par
       {content && (
         <p className="mt-4 hidden max-w-3xl text-[15px] leading-relaxed text-slate-700 md:block">{content.intro[0]}</p>
       )}
-
-      <form action={base} className="mt-5 grid grid-cols-[1fr_auto] gap-2 sm:flex sm:gap-3" role="search">
-        <label className="sr-only" htmlFor="q">Search products</label>
-        <input id="q" name="q" defaultValue={params.q} placeholder="Search products…" className="field min-w-0 sm:flex-1" />
-        <label className="sr-only" htmlFor="sort">Sort</label>
-        <select id="sort" name="sort" defaultValue={params.sort ?? ""} className="field order-last col-span-2 !py-2 text-sm sm:order-none sm:!w-52 sm:!py-[.7rem]">
-          <option value="">Default order</option>
-          <option value="price-asc">Price: low to high</option>
-          <option value="price-desc">Price: high to low</option>
-        </select>
-        <button className="btn btn-primary">Search</button>
-      </form>
 
       {chips.length > 0 && (
         <ul className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" aria-label="Categories">
@@ -64,7 +64,14 @@ export function ShopView({ base, params, category }: { base: string; params: Par
       )}
 
       {res.items.length === 0 ? (
-        <p className="mt-12 text-center text-slate-500">No products found.</p>
+        <div className="mx-auto mt-10 max-w-lg rounded-[14px] border border-line bg-white p-6 text-center">
+          <p className="font-semibold text-navy">{params.q ? <>We couldn&apos;t find &ldquo;{params.q}&rdquo; in the online catalog.</> : "No products found."}</p>
+          <p className="mt-1 text-sm text-slate-600">Not everything we stock is online. Send the name or a photo of the box and a pharmacist will check it for you. Asking costs nothing.</p>
+          <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
+            <a href={`${SITE.whatsapp}?text=${encodeURIComponent(`Hi! Do you have ${params.q ?? "this product"}?`)}`} target="_blank" rel="noopener" className="btn btn-wa">Ask on WhatsApp</a>
+            <Link href="/request" className="btn btn-outline">Add it to my request</Link>
+          </div>
+        </div>
       ) : (
         <div className="mt-5 grid grid-cols-2 gap-3 md:mt-8 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
           {res.items.map((p) => <ProductCard key={p.id} p={p} />)}

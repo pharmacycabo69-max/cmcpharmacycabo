@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import type { ComponentType } from "react";
 import { HeroSearch } from "@/components/HeroSearch";
-import { IconArrow, IconBuilding, IconCard, IconDrip, IconFlask, IconGlobe, IconPill, IconShield, IconSparkle, IconStethoscope } from "@/components/Icons";
+import { HotelFinder } from "@/components/HotelFinder";
+import { IconArrow, IconBuilding, IconCard, IconFlask, IconShield, IconSparkle, IconStethoscope } from "@/components/Icons";
 import { PostCover } from "@/components/PostCover";
 import { ProductCard } from "@/components/ProductCard";
 import { RmcStoreLinks } from "@/components/RmcStores";
@@ -11,9 +11,10 @@ import { StoreCard } from "@/components/StoreCard";
 import { categoryContent } from "@/lib/category-content";
 import { videoPaymentsEnabled } from "@/lib/booking";
 import { deliveryAreas, hotelName, posts } from "@/lib/content";
+import { hotelZone } from "@/lib/hotels";
 import { LOCATIONS } from "@/lib/locations";
 import { categoryBySlug, products } from "@/lib/products";
-import { JsonLd, faqSchema, pharmacySchema, websiteSchema } from "@/lib/seo";
+import { JsonLd, clinicSchema, faqSchema, pharmacySchema, websiteSchema } from "@/lib/seo";
 import { publicServices } from "@/lib/services";
 import { SITE, abs } from "@/lib/site";
 import { DOCTOR, MEDICAL_PRICES } from "@/lib/team";
@@ -29,17 +30,6 @@ export const metadata: Metadata = {
     url: "/",
   },
 };
-
-type Icon = ComponentType<{ className?: string }>;
-/** "I need…" entry points (V4 §5.1 item 3): each opens the matching flow. */
-const INTENTS: { icon: Icon; t: string; d: string; href: string; cta: string }[] = [
-  { icon: IconPill, t: "I need medication", d: "Build a request; a pharmacist confirms availability and total.", href: "/shop", cta: "Order medicine" },
-  { icon: IconStethoscope, t: "I need a doctor", d: `Video $${MEDICAL_PRICES.video}, clinic $${MEDICAL_PRICES.clinic}, at your hotel $${MEDICAL_PRICES.hotel}.`, href: "/doctor-consultation", cta: "Book medical care" },
-  { icon: IconDrip, t: "I need IV therapy", d: "From $159 at your hotel or villa, after a medical assessment.", href: "/iv-therapy", cta: "Book mobile IV therapy" },
-  { icon: IconFlask, t: "I need a medical test", d: "Lab tests, X-ray and ultrasound, coordinated by our doctors.", href: "/lab-tests-imaging", cta: "Request a quote" },
-  { icon: IconCard, t: "I have travel insurance", d: "US & Canadian policies, verified before your visit.", href: "/international-insurance", cta: "Verify my insurance" },
-  { icon: IconSparkle, t: "Aesthetic medicine", d: "Lip fillers, botulinum toxin, rejuvenation, brightening.", href: "/aesthetic-medicine", cta: "See treatments" },
-];
 
 const STEPS = [
   { t: "Tell us what you need", d: "Add products to your request, or send a list or a photo of the box on WhatsApp, in English or Spanish." },
@@ -62,9 +52,9 @@ const TRAVEL_CATS = ["sun-care", "digestive-gi-care", "pain-fever-relief", "alle
 
 export default function Home() {
   const hotels = deliveryAreas();
+  const finder = hotels.map((p) => ({ slug: p.slug, name: hotelName(p.title), zone: hotelZone(p.slug) })).sort((a, b) => a.name.localeCompare(b.name));
   const featured = FEATURED_IDS.map((id) => products.find((p) => p.id === id)).filter((p): p is NonNullable<typeof p> => !!p && !!p.img);
   const cats = TRAVEL_CATS.map((s) => ({ c: categoryBySlug(s), h: categoryContent(s)?.h1 })).filter((x) => x.c && x.c.count > 0);
-  const services = publicServices().filter((s) => ["video-consult", "clinic-visit", "hotel-doctor", "iv-therapy", "lab-tests", "aesthetics"].includes(s.id));
   const blog = posts().slice(0, 3);
   const serviceList = {
     "@context": "https://schema.org", "@type": "ItemList", name: `${SITE.name} services`,
@@ -72,88 +62,72 @@ export default function Home() {
   };
   return (
     <>
-      <JsonLd data={[pharmacySchema(), websiteSchema(), faqSchema(FAQ), serviceList]} />
+      <JsonLd data={[pharmacySchema(), clinicSchema(), websiteSchema(), faqSchema(FAQ), serviceList]} />
 
-      {/* 1. Hero: search + two primary actions */}
-      <section className="relative overflow-hidden bg-surface">
-        <div className="mx-auto grid max-w-[76rem] items-center gap-10 px-4 pb-14 pt-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pb-20 lg:pt-14">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-navy ring-1 ring-line">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden />Pharmacists on WhatsApp {SITE.deliveryHours.label.replace(", every day", " daily")}
-            </p>
-            <h1 className="mt-5 font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-tight text-navy sm:text-6xl">Pharmacy delivery to your hotel in Cabo San Lucas</h1>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">Medical care and pharmacy delivery in Los Cabos. English-speaking pharmacists and doctors, to your hotel, villa or home.</p>
-            <div className="mt-5 grid grid-cols-2 gap-2.5">
-              <Link href="/iv-therapy" className="btn btn-navy !px-3 !py-3.5 text-center">Mobile IV Therapy</Link>
-              <Link href="/hotel-doctor-cabo" className="btn btn-navy !px-3 !py-3.5 text-center">Hotel Doctor</Link>
-              <Link href="/request" className="btn btn-primary col-span-2 !py-3.5">Request pharmacy delivery</Link>
-            </div>
-            <HeroSearch />
-            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
-              <li className="flex items-center gap-1.5"><IconShield className="h-4 w-4 text-brand" />Part of {SITE.parent} · {LOCATIONS.length} pharmacies</li>
-              <li className="flex items-center gap-1.5"><IconGlobe className="h-4 w-4 text-brand" />English &amp; Spanish</li>
-              <li className="flex items-center gap-1.5"><IconBuilding className="h-4 w-4 text-brand" />Free delivery from ${SITE.freeDeliveryFrom}</li>
-            </ul>
-          </div>
-          <div className="relative">
-            <div className="relative aspect-[4/3.4] overflow-hidden rounded-[2rem] shadow-2xl shadow-navy/20 lg:aspect-[4/4.2]">
-              <Image src="/locations/ocean/06-counter-team.jpg" alt="Pharmacist at the counter of our Ocean pharmacy at the Cabo San Lucas marina" fill priority sizes="(min-width: 1024px) 560px, 100vw" className="object-cover object-[62%_50%]" />
-              <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy/60 to-transparent" aria-hidden />
-              <p className="absolute bottom-4 left-4 right-4 text-sm font-medium text-white">Our pharmacy team at the Cabo San Lucas marina</p>
-            </div>
-            <div className="absolute -left-3 top-6 hidden w-60 rounded-2xl bg-white p-4 shadow-xl shadow-navy/15 ring-1 ring-line sm:block lg:-left-10">
-              <p className="text-xs font-semibold uppercase tracking-wider text-brand">Every order</p>
-              <p className="mt-1 text-sm font-semibold text-navy">Reviewed by a pharmacist before we charge or deliver</p>
-            </div>
-          </div>
+      {/* 1. Hero (brief 12 Dec, ref 01): compact dark band with the marina team photo; title and H1 unchanged (they bring the traffic) */}
+      <section className="band-dark relative overflow-hidden">
+        <div className="absolute inset-y-0 right-0 w-full sm:w-[62%]" aria-hidden>
+          <Image src="/locations/ocean/06-counter-team.jpg" alt="" fill priority sizes="(min-width: 640px) 62vw, 100vw" className="object-cover object-[62%_40%]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-navy/95 via-navy/65 to-navy/15 sm:from-navy sm:via-navy/55 sm:to-navy/10" />
+        </div>
+        <div className="wrap relative py-10 sm:py-14 lg:py-20">
+          <h1 className="max-w-[15ch] font-display text-[clamp(1.75rem,1.2rem+2.6vw,3.4rem)] font-extrabold leading-[1.05] tracking-tight text-white">Pharmacy delivery to your hotel in Cabo San Lucas</h1>
+          <p className="mt-3 max-w-[30ch] text-base text-white/85 sm:text-lg">Hotel delivery · 8 am – 11:30 pm, every day</p>
         </div>
       </section>
 
-      {/* 2. Interactive entry points */}
-      <section className="section !pt-14" aria-labelledby="intents">
-        <h2 id="intents" className="sr-only">What do you need?</h2>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {INTENTS.map(({ icon: I, t, d, href, cta }) => (
-            <li key={t}>
-              <Link href={href} className="card card-hover group flex h-full gap-4 p-5">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-white"><I className="h-6 w-6" /></span>
-                <span className="flex flex-1 flex-col">
-                  <span className="font-display text-lg font-bold text-navy">{t}</span>
-                  <span className="mt-1 text-sm leading-relaxed text-slate-600">{d}</span>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">{cta}<IconArrow className="h-4 w-4 transition group-hover:translate-x-1" /></span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {/* 3. Services with approved prices */}
-      <section className="bg-navy text-white" aria-labelledby="prices">
-        <div className="section">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <p className="eyebrow !text-teal-300">Clear prices</p>
-              <h2 id="prices" className="h2 mt-2 !text-white">Medical care with the price up front</h2>
-            </div>
-            <p className="max-w-md text-sm text-white/70">USD, taxes included. Tests and imaging are quoted after a medical review.</p>
+      {/* 2. Search and pharmacy request, then the services people book online */}
+      <section className="bg-ivory">
+        <div className="wrap pb-10 pt-4 lg:grid lg:grid-cols-[1.1fr_0.9fr] lg:gap-10 lg:pb-14 lg:pt-8">
+          <div>
+            <HeroSearch area={false} className="mt-0" />
+            <Link href="/request" className="btn btn-primary mt-3 min-h-12 w-full text-base">Request pharmacy delivery<IconArrow className="h-4 w-4" /></Link>
+            <p className="mt-3 text-center text-sm text-slate-600 lg:text-left">Free delivery from ${SITE.freeDeliveryFrom} · English &amp; Spanish · <Link href="/pharmacy-delivery-cabo-san-lucas" className="font-semibold text-brand underline-offset-2 hover:underline">How hotel delivery works</Link></p>
+            <p className="mt-4 text-[15px] leading-relaxed text-slate-700">Search our pharmacy, request hotel delivery or book a medical visit in Los Cabos.</p>
+            <details className="group mt-4 rounded-[14px] border border-line bg-white">
+              <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 text-[15px] font-semibold text-navy">
+                <span className="flex items-center gap-2"><IconBuilding className="h-5 w-5 text-brand" />Staying at a hotel? Find it by area</span>
+                <span aria-hidden className="text-xl text-brand transition group-open:rotate-45">+</span>
+              </summary>
+              <div className="border-t border-line p-4"><HotelFinder hotels={finder} whatsapp={SITE.whatsapp} limit={6} /></div>
+            </details>
           </div>
-          <ul className="mt-10 grid gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((s) => (
-              <li key={s.id} className="bg-navy">
-                <Link href={s.href} className="group flex h-full flex-col p-6 transition hover:bg-white/5">
-                  <span className="flex items-baseline justify-between gap-4">
-                    <span className="font-display text-lg font-bold">{s.name}</span>
-                    <span className="shrink-0 font-display text-2xl font-extrabold text-teal-300">{s.price}</span>
+          <ul className="mt-6 grid grid-cols-2 gap-3 lg:mt-0" aria-label="Book online">
+            {[
+              { href: "/hotel-doctor-cabo", t: "Home & hotel doctor", p: `$${MEDICAL_PRICES.hotel} USD`, img: DOCTOR.photo, alt: `${DOCTOR.name}, physician`, pos: "object-[50%_18%]", w: 720, h: 900 },
+              { href: "/iv-therapy", t: "Mobile IV therapy", p: "From $159 USD", img: "/images/iv/hydration-boost.jpg", alt: "CMC Pharmacy Cabo Hydration Boost IV bag", pos: "object-center", w: 1254, h: 1254 },
+            ].map((c) => (
+              <li key={c.href}>
+                <Link href={c.href} className="group relative block overflow-hidden rounded-[14px] bg-navy shadow-md shadow-navy/10">
+                  <Image src={c.img} alt={c.alt} width={c.w} height={c.h} sizes="(min-width: 1024px) 260px, 50vw" className={`aspect-[4/4.4] w-full object-cover ${c.pos} transition duration-300 group-hover:scale-[1.03]`} />
+                  <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy via-navy/90 to-transparent px-3 pb-3 pt-8 text-white">
+                    <span className="block font-display text-[17px] font-bold leading-tight sm:text-lg">{c.t}</span>
+                    <span className="block text-[15px] text-white/90">{c.p}</span>
                   </span>
-                  <span className="mt-2 text-sm text-white/70">{s.short}</span>
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white/90">{s.price === "Quote" ? "Request a quote" : "Book"}<IconArrow className="h-4 w-4 transition group-hover:translate-x-1" /></span>
                 </Link>
               </li>
             ))}
+            <li className="col-span-2 grid gap-3 min-[400px]:grid-cols-2">
+              <Link href="/doctor-consultation#clinic-visit" className="row-link text-[15px]"><IconStethoscope className="h-5 w-5 shrink-0 text-brand" />Clinic visit ${MEDICAL_PRICES.clinic}<IconArrow className="ml-auto h-4 w-4 shrink-0 text-brand" /></Link>
+              <Link href="/aesthetic-medicine" className="row-link text-[15px]"><IconSparkle className="h-5 w-5 shrink-0 text-brand" />Aesthetic medicine<IconArrow className="ml-auto h-4 w-4 shrink-0 text-brand" /></Link>
+              <Link href="/lab-tests-imaging" className="row-link text-[15px]"><IconFlask className="h-5 w-5 shrink-0 text-brand" />Lab tests &amp; X-ray<IconArrow className="ml-auto h-4 w-4 shrink-0 text-brand" /></Link>
+              <Link href="/international-insurance" className="row-link text-[15px]"><IconCard className="h-5 w-5 shrink-0 text-brand" />Verify insurance<IconArrow className="ml-auto h-4 w-4 shrink-0 text-brand" /></Link>
+            </li>
           </ul>
-          <p className="mt-5 text-xs text-white/60">Not an emergency service: in an emergency, call 911.</p>
         </div>
+      </section>
+
+      {/* 3. Who we are: one line on the real relationship, then the five RMC stores */}
+      <section className="wrap py-8">
+        <Link href="/locations" className="band-dark group flex items-center gap-4 rounded-[14px] p-5 sm:p-6">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/10"><IconShield className="h-6 w-6 text-teal-200" /></span>
+          <span className="flex-1">
+            <span className="block font-display text-lg font-bold text-white sm:text-xl">Our local network</span>
+            <span className="block text-sm text-white/80">{LOCATIONS.length} {SITE.parent} stores in Cabo San Lucas · View locations</span>
+          </span>
+          <IconArrow className="h-5 w-5 shrink-0 text-white transition group-hover:translate-x-1" />
+        </Link>
+        <p className="mt-3 text-sm leading-relaxed text-slate-600">{SITE.name} is the delivery and online booking service of {SITE.parent}, which runs {LOCATIONS.length} walk-in pharmacies in Cabo San Lucas. Clinic visits take place at {DOCTOR.clinic}, in Centro. Not an emergency service: in an emergency, call 911.</p>
       </section>
 
       {/* 4. Pharmacy: traveler categories + essentials */}
@@ -239,19 +213,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 8. Insurance + B2B */}
-      <section className="section grid gap-5 md:grid-cols-2" aria-label="Insurance and partners">
-        <div className="card flex flex-col p-7">
-          <IconCard className="h-8 w-8 text-brand" />
-          <h2 className="mt-4 font-display text-2xl font-bold text-navy">International insurance</h2>
-          <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">We accept international health and travel insurance from the United States and Canada, subject to policy verification and coverage confirmation, before you receive medical services.</p>
-          <Link href="/international-insurance" className="btn btn-outline mt-5 self-start">How verification works</Link>
-        </div>
-        <div className="card flex flex-col bg-navy p-7 text-white">
-          <IconBuilding className="h-8 w-8 text-teal-300" />
-          <h2 className="mt-4 font-display text-2xl font-bold">For hotels, villas &amp; concierges</h2>
-          <p className="mt-2 flex-1 text-sm leading-relaxed text-white/75">One contact for your guests&apos; pharmacy deliveries, doctor visits and IV therapy. We don&apos;t need any guest health details to set up the partnership.</p>
-          <Link href="/for-concierges" className="btn mt-5 self-start bg-white text-navy hover:bg-teal-50">Partner with us</Link>
+      {/* 8. Hotels and concierges */}
+      <section className="wrap pb-14" aria-label="Partners">
+        <div className="band-dark flex flex-col gap-4 rounded-[14px] p-6 sm:flex-row sm:items-center sm:p-7">
+          <IconBuilding className="h-8 w-8 shrink-0 text-teal-200" />
+          <div className="flex-1"><h2 className="font-display text-xl font-bold">For hotels, villas &amp; concierges</h2><p className="mt-1 text-sm text-white/80">One contact for your guests&apos; pharmacy deliveries, doctor visits and IV therapy. We don&apos;t need any guest health details to set up the partnership.</p></div>
+          <Link href="/for-concierges" className="btn shrink-0 bg-white text-navy hover:bg-teal-50">Partner with us</Link>
         </div>
       </section>
 

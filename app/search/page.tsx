@@ -26,7 +26,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const wa = `${SITE.whatsapp}?text=${encodeURIComponent("Hi! I'm looking for something I couldn't find on the website.")}`;
 
   return (
-    <div className="mx-auto max-w-[76rem] px-4 py-10">
+    <div className="mx-auto max-w-[73.75rem] px-4 py-10">
       <Breadcrumbs items={[{ name: "Search", href: "/search" }]} />
       <h1 className="mt-5 font-display text-3xl font-bold tracking-tight text-navy md:text-4xl">{term ? <>Results for “{term}”</> : "Search products and services"}</h1>
       <form action="/search" role="search" className="mt-6 flex max-w-2xl gap-2">

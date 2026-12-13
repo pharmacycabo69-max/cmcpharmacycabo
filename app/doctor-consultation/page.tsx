@@ -4,12 +4,11 @@ import Image from "next/image";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { InsuranceNotice } from "@/components/InsuranceNotice";
 import { RelatedServices } from "@/components/RelatedServices";
-import { JsonLd, faqSchema, orgId } from "@/lib/seo";
+import { JsonLd, clinicId, clinicSchema, faqSchema, orgId } from "@/lib/seo";
 import Link from "next/link";
 import { SITE, abs } from "@/lib/site";
 import { DOCTOR, MEDICAL_PRICES } from "@/lib/team";
 import { DoctorOptions } from "@/components/DoctorOptions";
-import { StickyBar } from "@/components/StickyBar";
 import { videoPaymentsEnabled, type DoctorServiceId } from "@/lib/booking";
 import { ES_CONSULT, languages } from "@/lib/lang";
 import { WA, waHref } from "@/lib/whatsapp";
@@ -19,11 +18,11 @@ import { WA, waHref } from "@/lib/whatsapp";
  * placeholder doctor/reviews and an "AI doctor". Team data: lib/team.ts.
  */
 export const metadata: Metadata = {
-  title: { absolute: "English-Speaking Doctor in Cabo San Lucas | Hotel, Video, Clinic" },
+  title: { absolute: "English-Speaking Doctors in Cabo San Lucas | CMC" },
   description:
-    "Compare three ways to see an English-speaking doctor in Los Cabos: at your hotel $189, video $59 or clinic $99 USD, taxes included. Book online, by appointment.",
+    "Compare hotel visits, clinic appointments and video consultations. See the price and choose where you want to speak with a doctor.",
   alternates: { canonical: "/doctor-consultation", languages: languages("/doctor-consultation") },
-  openGraph: { url: "/doctor-consultation", title: "English-Speaking Doctor in Cabo San Lucas | Hotel, Video, Clinic" },
+  openGraph: { url: "/doctor-consultation", title: "English-Speaking Doctors in Cabo San Lucas | CMC" },
 };
 
 const SERVICES: { id: DoctorServiceId; name: string; price: number; url: string }[] = [
@@ -69,32 +68,51 @@ export default function DoctorConsultation() {
     knowsLanguage: DOCTOR.languages,
     alumniOf: { "@type": "CollegeOrUniversity", name: DOCTOR.school },
     hasCredential: { "@type": "EducationalOccupationalCredential", credentialCategory: "Cédula profesional (Mexico)", identifier: DOCTOR.license },
-    worksFor: { "@type": "MedicalClinic", name: DOCTOR.clinic },
+    worksFor: { "@type": "MedicalClinic", "@id": clinicId, name: DOCTOR.clinic },
     image: abs(DOCTOR.photo),
   };
   return (
-    <div className="mx-auto max-w-5xl px-4 py-5 md:py-10">
-      <JsonLd data={[offers, faqSchema(FAQ), physician]} />
+    <div className="wrap max-w-5xl py-5 md:py-10">
+      <JsonLd data={[offers, faqSchema(FAQ), physician, clinicSchema()]} />
       <Breadcrumbs items={[{ name: "Doctor consultation", href: "/doctor-consultation" }]} />
-      <h1 className="mt-4 text-3xl font-bold leading-tight tracking-tight md:text-4xl">English-speaking doctor in Cabo San Lucas</h1>
+      <h1 className="mt-4 font-display text-[clamp(1.75rem,1.3rem+1.6vw,2.4rem)] font-bold leading-tight tracking-tight text-navy">See a doctor in Cabo San Lucas</h1>
       <p className="mb-4 mt-2 max-w-2xl text-slate-600">
-        See a doctor at your hotel, by video or at the clinic, by appointment. USD, taxes included.
+        English-speaking doctors at your hotel, at the clinic or by video, by appointment. Prices in USD, taxes included.
       </p>
-      <DoctorOptions from="/doctor-consultation" videoPay={videoPay} />
-      <StickyBar hideFor="#doctor-options" wa={waHref(WA.doctor)} waLabel="Ask on WhatsApp">
-        <p className="shrink-0 text-xs leading-tight text-slate-600">From<b className="block text-lg leading-tight text-navy">${MEDICAL_PRICES.video} USD</b></p>
-        <a href="#doctor-options" className="btn btn-primary flex-1 !px-3">Hotel, video or clinic</a>
-      </StickyBar>
+      <DoctorOptions from="/doctor-consultation" videoPay={videoPay} bar={{ wa: waHref(WA.doctor), waLabel: "Ask on WhatsApp" }} />
       <p className="mt-4 text-sm text-slate-600">
         Staying at a hotel or villa? <Link href="/hotel-doctor-cabo" className="font-semibold text-brand underline">How a hotel doctor visit works</Link>. Not sure which one? <a href={waHref(WA.doctor)} target="_blank" rel="noopener" className="font-semibold text-brand underline">Ask on WhatsApp</a>. <span lang="es">En español: <Link href={ES_CONSULT} hrefLang="es" className="font-semibold text-brand underline">consulta médica</Link>.</span>
       </p>
 
-      <section className="mt-10 grid items-center gap-6 rounded-2xl border border-line bg-white p-6 md:grid-cols-[240px_1fr]" aria-labelledby="doctor">
+      {/* Ref 05: the clinic visit in Centro, with directions, the doctor, insurance and tests one tap away */}
+      <section id="clinic-visit" className="mt-10 scroll-mt-24" aria-labelledby="clinic-h">
+        <h2 id="clinic-h" className="text-xl font-semibold text-navy">Clinic visit in Cabo San Lucas</h2>
+        <div className="band-dark mt-4 rounded-[14px] p-5 sm:p-6">
+          <div className="flex items-start gap-4">
+            <svg viewBox="0 0 24 24" className="h-10 w-10 shrink-0 text-teal-200" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 21V6l8-3 8 3v15M2 21h20M10 21v-5h4v5" /><path d="M8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01M8.5 12.5h.01M12 12.5h.01M15.5 12.5h.01" /></svg>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-lg font-bold">{DOCTOR.clinic}</p>
+              <p className="text-sm text-white/80">{SITE.street.split(",")[0]}, Centro, Cabo San Lucas · By appointment</p>
+              <p className="mt-2 font-display text-3xl font-extrabold">${MEDICAL_PRICES.clinic} <span className="text-base font-medium text-white/80">USD, taxes included</span></p>
+            </div>
+          </div>
+          <a href="#book-clinic-visit" className="btn mt-4 w-full justify-center bg-white text-navy hover:bg-teal-50">Book a clinic visit</a>
+        </div>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+          <li><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${DOCTOR.clinic}, ${SITE.street}, Cabo San Lucas`)}`} target="_blank" rel="noopener" className="row-link"><span className="flex-1">Get directions (map)</span><span aria-hidden className="text-brand">›</span></a></li>
+          <li><a href="#doctor" className="row-link"><span className="flex-1">Meet your doctor</span><span aria-hidden className="text-brand">›</span></a></li>
+          <li><Link href="/international-insurance" className="row-link"><span className="flex-1">Check travel insurance <span className="font-normal text-slate-600">· subject to verification</span></span><span aria-hidden className="text-brand">›</span></Link></li>
+          <li><Link href="/lab-tests-imaging" className="row-link"><span className="flex-1">Lab tests &amp; X-rays</span><span aria-hidden className="text-brand">›</span></Link></li>
+        </ul>
+        <p className="mt-2 text-xs text-slate-500">Availability: you choose a preferred time when you book and we confirm the exact time on WhatsApp.</p>
+      </section>
+
+      <section className="mt-10 grid scroll-mt-24 items-center gap-6 rounded-[14px] border border-line bg-white p-6 md:grid-cols-[240px_1fr]" aria-labelledby="doctor">
         {/* Photo supplied and assigned by the owner (24 Nov 2026) */}
         <Image src={DOCTOR.photo} alt={`${DOCTOR.name}, physician at ${DOCTOR.clinic}`} width={720} height={900} sizes="(min-width: 768px) 240px, 280px" loading="eager" className="mx-auto aspect-square w-full max-w-[240px] rounded-xl object-cover object-top shadow-sm" />
         <div>
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Our doctor</p>
-        <h2 id="doctor" className="mt-1 text-xl font-semibold">{DOCTOR.name}</h2>
+        <h2 id="doctor" className="mt-1 scroll-mt-24 text-xl font-semibold">{DOCTOR.name}</h2>
         <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
           <div><dt className="text-slate-500">Degree</dt><dd className="font-medium">{DOCTOR.degree}</dd></div>
           <div><dt className="text-slate-500">University</dt><dd className="font-medium">{DOCTOR.school}</dd></div>

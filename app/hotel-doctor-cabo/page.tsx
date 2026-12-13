@@ -23,11 +23,11 @@ import { IV_DRIPS, ivPrice } from "@/lib/ivtherapy";
  * (owner, 11 Dec 2026); booking and payment stay here.
  */
 export const metadata: Metadata = {
-  title: { absolute: "Hotel Doctor in Cabo San Lucas | English-Speaking House Calls" },
+  title: { absolute: "Home & Hotel Doctor in Cabo San Lucas | CMC" },
   description:
-    "English-speaking doctor at your hotel, villa or home in Cabo San Lucas, San José del Cabo and the Corridor, by PharmacyDoctors. House call $189 USD. Book online.",
+    "Book an English-speaking doctor at your hotel, villa or home in Cabo San Lucas, the Tourist Corridor or San José del Cabo. Review visit fees and access.",
   alternates: { canonical: "/hotel-doctor-cabo", languages: languages("/hotel-doctor-cabo") },
-  openGraph: { url: "/hotel-doctor-cabo", title: "Hotel Doctor in Cabo San Lucas | English-Speaking House Calls", images: [DOCTOR.photo] },
+  openGraph: { url: "/hotel-doctor-cabo", title: "Home & Hotel Doctor in Cabo San Lucas | CMC", images: [DOCTOR.photo] },
 };
 
 const book = waHref(WA.hotelDoctor);
@@ -111,29 +111,34 @@ export default function HotelDoctor() {
 
       <DoctorHero
         crumbs={<Breadcrumbs items={[{ name: "Doctor consultation", href: "/doctor-consultation" }, { name: "Hotel doctor", href: "/hotel-doctor-cabo" }]} />}
-        h1="English-Speaking Doctor at Your Hotel in Cabo"
-        lead={<>A PharmacyDoctors physician comes to your hotel, villa or home in <strong>Cabo San Lucas, the Tourist Corridor and San José del Cabo</strong>. Book online, choose your time and pay here.</>}
+        h1="Home & hotel doctor in Cabo"
+        lead={<>An English-speaking PharmacyDoctors physician comes to your hotel, villa or home in <strong>Cabo San Lucas, the Tourist Corridor and San José del Cabo</strong>. Book online, choose your time and pay here.</>}
         price={MEDICAL_PRICES.hotel}
         priceNote="USD per visit, taxes included"
-        cta={<BookDoctorButton service="home-visit" label="Book a hotel visit" className={`${PD_BUTTON} w-full justify-center !px-8 !py-3.5 sm:w-auto`} from="/hotel-doctor-cabo" videoPay={videoPaymentsEnabled()} />}
+        cta={<BookDoctorButton service="home-visit" label="Book a doctor visit" className={`${PD_BUTTON} w-full justify-center !px-8 !py-3.5 sm:w-auto`} from="/hotel-doctor-cabo" videoPay={videoPaymentsEnabled()} />}
         chips={["English & Spanish", "Licensed in Mexico", "Prescription when appropriate"]}
         note={<p><strong>Hotel access and time:</strong> the doctor checks in at reception with your name and room (at a villa, we agree on the gate), and we confirm the exact time on WhatsApp after you book.</p>}
         ask={<a href={book} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#0f766e] underline underline-offset-2">Ask on WhatsApp</a>}
       />
       <StickyBar hideFor="#hero-cta, #end-cta" wa={book} waLabel="Ask on WhatsApp">
         <p className="shrink-0 text-xs leading-tight text-slate-600"><b className="block text-lg leading-tight text-navy">${MEDICAL_PRICES.hotel} USD</b>per visit</p>
-        <a href="#book-home-visit" className={`${PD_BUTTON} flex-1`}>Book a hotel visit</a>
+        <a href="#book-home-visit" className={`${PD_BUTTON} flex-1`}>Book a doctor visit</a>
       </StickyBar>
 
-      <div className="mx-auto max-w-6xl px-4 pt-6">
-        <p className="mb-4 text-sm text-slate-600">You pay by card when you book. {VISIT_POLICY} Prefer <Link href="/doctor-consultation" className="font-medium text-brand underline">video ${MEDICAL_PRICES.video} or clinic ${MEDICAL_PRICES.clinic}</Link>?</p>
+      <div className="wrap pt-6">
+        {/* Ref 02: the other two ways to see a doctor, one tap away */}
+        <ul className="mb-4 grid gap-3 sm:grid-cols-2" aria-label="Other ways to see a doctor">
+          <li><Link href="/doctor-consultation#book-clinic-visit" className="row-link"><span className="flex-1">Clinic visit <span className="font-normal text-slate-600">· Centro, Cabo San Lucas</span></span><span className="text-lg font-bold text-brand">${MEDICAL_PRICES.clinic}</span><span aria-hidden className="text-brand">›</span></Link></li>
+          <li><Link href="/doctor-consultation#book-video" className="row-link"><span className="flex-1">Video consultation <span className="font-normal text-slate-600">· {videoPaymentsEnabled() ? "online" : "request, no charge"}</span></span><span className="text-lg font-bold text-brand">${MEDICAL_PRICES.video}</span><span aria-hidden className="text-brand">›</span></Link></li>
+        </ul>
+        <p className="mb-4 text-sm text-slate-600">You pay by card when you book. {VISIT_POLICY}</p>
         <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
           <strong>Not an emergency service.</strong> For chest pain, trouble breathing, severe bleeding, loss of consciousness or any emergency, call <a href="tel:911" className="font-semibold underline">911</a> or go to the nearest hospital.
         </p>
 
         <section className="py-12" aria-labelledby="included">
-          <h2 id="included" className="text-2xl font-bold tracking-tight md:text-3xl">What a hotel visit includes</h2>
-          <p className="mt-2 text-slate-600">All for ${MEDICAL_PRICES.hotel} USD, taxes included.</p>
+          <h2 id="included" className="text-2xl font-bold tracking-tight md:text-3xl">What does a house call include?</h2>
+          <p className="mt-2 text-slate-600">The consultation is ${MEDICAL_PRICES.hotel} USD, taxes included. Medicine, tests and other services are extras: we quote them before you agree.</p>
           <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {INCLUDED.map(([t, d]) => (
               <li key={t} className="rounded-2xl border border-line bg-white p-5 shadow-sm">
@@ -154,6 +159,14 @@ export default function HotelDoctor() {
             <dl className="mt-3 space-y-2.5 text-sm">{HOURS.map(([t, d]) => <div key={t}><dt className="font-semibold">{t}</dt><dd className="text-slate-600">{d}</dd></div>)}</dl>
           </section>
         </div>
+
+        <section className="pb-10" aria-labelledby="resort">
+          <h2 id="resort" className="text-2xl font-bold tracking-tight md:text-3xl">Can a doctor visit my resort?</h2>
+          <div className="mt-3 max-w-3xl space-y-3 text-slate-700">
+            <p>Usually, yes, but each property sets its own rules. Many resorts ask outside medical visitors to register at reception or security, and some need you, as the guest, to authorize the visit or meet the doctor in the lobby. At a villa or gated community we agree on the gate with you.</p>
+            <p>When you book, tell us the property and your room. When we confirm, we send you the doctor&apos;s name in case reception asks for it. We can&apos;t promise that a property will grant access or a set arrival time: we confirm the exact time with you on WhatsApp. {VISIT_POLICY}</p>
+          </div>
+        </section>
 
         <section className="py-4" aria-labelledby="reasons">
           <h2 id="reasons" className="text-2xl font-bold tracking-tight">Common reasons visitors call a doctor</h2>
