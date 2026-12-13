@@ -5,8 +5,8 @@ import { RelatedServices } from "@/components/RelatedServices";
 import { LabAreaIcon, LabHero, UltrasoundArt, XrayArt } from "@/components/Illustrations";
 import { InsuranceNotice } from "@/components/InsuranceNotice";
 import catalog from "@/content/lab-imaging.json";
-import { JsonLd, faqSchema } from "@/lib/seo";
-import { SITE } from "@/lib/site";
+import { JsonLd, faqSchema, orgId } from "@/lib/seo";
+import { SITE, abs } from "@/lib/site";
 
 /**
  * Lab tests & imaging (owner approved 24 Nov 2026: publish the catalogue without prices, quote on request).
@@ -28,6 +28,18 @@ const FAQ = [
   { q: "Is a radiologist's report included?", a: "We confirm who reads the study and whether a written report is included when you request your quote." },
 ];
 
+/** Coordination service: the studies are done at the lab or imaging center we confirm with the quote (no own facilities claimed). */
+const SERVICE = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "Lab tests, X-ray and ultrasound coordination in Cabo San Lucas",
+  serviceType: "Medical test coordination",
+  description: "Quote and booking for blood work, urine and stool tests, X-rays and ultrasound in Los Cabos; the lab or imaging center is confirmed with the quote.",
+  provider: { "@id": orgId },
+  availableChannel: { "@type": "ServiceChannel", serviceUrl: abs("/lab-tests-imaging") },
+  areaServed: [{ "@type": "City", name: "Cabo San Lucas" }, { "@type": "City", name: "San José del Cabo" }],
+};
+
 const quote = (t: string) => `${SITE.whatsapp}?text=${encodeURIComponent(`Hi! I'd like a quote for ${t}.`)}`;
 const count = catalog.lab.reduce((n, a) => n + a.tests.length, 0);
 const xrays = catalog.imaging.filter((t) => /x-ray/i.test(t));
@@ -43,7 +55,7 @@ const STEPS = [
 export default function LabTestsImaging() {
   return (
     <>
-      <JsonLd data={faqSchema(FAQ)} />
+      <JsonLd data={[faqSchema(FAQ), SERVICE]} />
 
       {/* Hero */}
       <section className="bg-surface">

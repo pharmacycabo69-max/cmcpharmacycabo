@@ -5,8 +5,8 @@ import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { OpenStatus } from "@/components/OpenStatus";
 import { DAYS, DAY_LABEL, formatRange, hoursSummary } from "@/lib/hours";
-import { LOCATIONS, fullAddress, getLocation, locationTitle, telHref, waHref } from "@/lib/locations";
-import { JsonLd, breadcrumbSchema, faqSchema, parentOrg, storeId } from "@/lib/seo";
+import { LOCATIONS, fullAddress, getLocation, locationSeoTitle, locationTitle, telHref, waHref } from "@/lib/locations";
+import { JsonLd, faqSchema, parentOrg, storeId } from "@/lib/seo";
 import { RMC_STORES } from "@/lib/rmc";
 import { SITE, abs } from "@/lib/site";
 
@@ -18,9 +18,9 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = getLocation((await params).slug);
   if (!l) return {};
-  const description = `${l.gbpName}, ${l.addressLine}. ${hoursSummary(l.hours)}. Call ${l.phone}.${l.delivers ? " Hotel delivery available." : ""}`;
+  const description = `${l.gbpName} at ${l.addressLine}, ${l.neighborhood}, Cabo San Lucas. ${hoursSummary(l.hours)}. English & Spanish. Call or WhatsApp ${l.phone}.${l.delivers ? " Hotel delivery 8 am–11:30 pm." : ""}`;
   return {
-    title: { absolute: locationTitle(l) },
+    title: { absolute: locationSeoTitle(l) },
     description,
     alternates: { canonical: `/locations/${l.slug}` },
     openGraph: { title: locationTitle(l), description, url: `/locations/${l.slug}`, images: [l.photos[0].src] },
@@ -59,7 +59,8 @@ export default async function LocationPage({ params }: Props) {
       <div className="mt-6 grid gap-6 sm:grid-cols-2">
         <div>
           <address className="not-italic leading-relaxed text-slate-700">{fullAddress(l)}<br /><a href={telHref(l)} className="font-semibold text-brand">{l.phone}</a></address>
-          <p className="mt-3"><OpenStatus hours={l.hours} /></p>
+          <p className="mt-3 text-sm font-semibold text-navy">{hoursSummary(l.hours)}</p>
+          <p className="mt-1"><OpenStatus hours={l.hours} /></p>
           <div className="mt-5 flex flex-wrap gap-3">
             <a href={telHref(l)} className="btn btn-primary">Call</a>
             <a href={waHref(l)} target="_blank" rel="noopener" className="btn btn-outline">WhatsApp</a>
@@ -84,11 +85,18 @@ export default async function LocationPage({ params }: Props) {
 
       <section className="prose-cmc mt-10">{l.intro.split("\n\n").map((para) => <p key={para}>{para}</p>)}</section>
 
+      <section className="mt-12" aria-labelledby="find">
+        <h2 id="find" className="h2">How to find {l.gbpName} at {l.placeLabel}</h2>
+        <p className="mt-3 text-slate-700">{l.gbpName} is at <strong>{l.addressLine}</strong>, {l.neighborhood}, {l.postalCode} Cabo San Lucas. {hoursSummary(l.hours)}; the hours are the same as on the store&apos;s Google profile. Ask about availability on WhatsApp before you come: <a href={waHref(l)} target="_blank" rel="noopener" className="font-medium text-brand">{l.phone}</a>.</p>
+        <p className="mt-3"><a href={l.mapsUrl} target="_blank" rel="noopener" className="font-semibold text-brand">Open directions in Google Maps →</a></p>
+      </section>
+
       <section className="mt-12" aria-labelledby="svc">
-        <h2 id="svc" className="h2">Services</h2>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-          {[["/iv-therapy", "IV therapy at your hotel or villa"], ["/iv-therapy/jet-lag-recovery", "IV after a long flight"], ["/hotel-doctor-cabo", "Doctor at your hotel"], ["/delivery-areas", "Pharmacy delivery"]].map(([href, label]) => (
-            <li key={href}><Link href={href} className="block h-full rounded-xl border border-line p-4 text-sm font-medium transition hover:border-brand hover:text-brand">{label}</Link></li>
+        <h2 id="svc" className="h2">Prefer delivery to your hotel?</h2>
+        <p className="mt-3 text-slate-700">{SITE.name}, the delivery and online booking service of {SITE.parent}, brings pharmacy orders to hotels, villas and homes every day, 8 am – 11:30 pm. A pharmacist confirms availability and your total before you pay; delivery is free from ${SITE.freeDeliveryFrom} USD. Medical services are at your hotel or at the clinic, not at the store counter.</p>
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[["/pharmacy-delivery-cabo-san-lucas", "Pharmacy delivery to your hotel"], ["/shop", "Search pharmacy products"], ["/hotel-doctor-cabo", "Doctor at your hotel"], ["/iv-therapy", "IV therapy at your hotel or villa"]].map(([href, label]) => (
+            <li key={href}><Link href={href} className="row-link h-full text-sm">{label}<span aria-hidden className="ml-auto text-brand">›</span></Link></li>
           ))}
         </ul>
       </section>
@@ -110,7 +118,7 @@ export default async function LocationPage({ params }: Props) {
       <section className="mt-12" aria-labelledby="others">
         <h2 id="others" className="h2">Other stores</h2>
         <ul className="mt-4 space-y-2 text-sm">
-          {others.map((o) => <li key={o.slug}><Link href={`/locations/${o.slug}`} className="text-brand hover:underline">{o.gbpName} · {o.addressLine}</Link></li>)}
+          {others.map((o) => <li key={o.slug}><Link href={`/locations/${o.slug}`} className="text-brand hover:underline">{o.gbpName} · {o.placeLabel}</Link> <span className="text-slate-500">· {hoursSummary(o.hours).replace(/^Every day, /, "")}</span></li>)}
         </ul>
       </section>
     </div>

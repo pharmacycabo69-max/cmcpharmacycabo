@@ -22,7 +22,7 @@ export function HashDialog({ hashId, label, className, ariaLabel, track: trackPa
       if (!el || el.open) return;
       setOpen(true); el.showModal(); el.scrollTop = 0; document.body.style.overflow = "hidden";
       if (location.hash !== `#${hashId}`) history.replaceState(history.state, "", `${location.pathname}${location.search}#${hashId}`);
-      trackOnce(`begin-${trackParams?.service ?? hashId}`, "begin_booking", trackParams); // once per service and tab: coming back from Stripe is the same booking
+      if (trackParams) trackOnce(`begin-${trackParams.service ?? hashId}`, "begin_booking", trackParams); // once per service and tab: coming back from Stripe is the same booking
     };
     showRef.current = show;
     const onClose = () => {
@@ -32,7 +32,8 @@ export function HashDialog({ hashId, label, className, ariaLabel, track: trackPa
       q.delete("cancelled"); q.delete("error");
       if (location.hash === `#${hashId}`) history.replaceState(history.state, "", location.pathname + (q.size ? `?${q}` : ""));
     };
-    const onHash = () => { if (location.hash === `#${hashId}`) show(); };
+    // another booking deep link (#book-…) while this one is open: one booking at a time, never two stacked
+    const onHash = () => { if (location.hash === `#${hashId}`) show(); else if (el?.open && location.hash.startsWith("#book-")) el.close(); };
     el?.addEventListener("close", onClose);
     window.addEventListener("hashchange", onHash);
     onHash(); // deep link: /page#<hashId>

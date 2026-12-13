@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { JsonLd, faqSchema } from "@/lib/seo";
-import { INSURANCE, SITE } from "@/lib/site";
+import { JsonLd, faqSchema, orgId } from "@/lib/seo";
+import { INSURANCE, SITE, abs } from "@/lib/site";
 import { MEDICAL_PRICES } from "@/lib/team";
 
 export const metadata: Metadata = {
@@ -30,7 +30,16 @@ const FAQ = [
 export default function InsurancePage() {
   return (
     <>
-      <JsonLd data={faqSchema(FAQ)} />
+      <JsonLd data={[faqSchema(FAQ), {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        name: "Travel insurance verification for a doctor visit in Cabo",
+        serviceType: "Insurance verification",
+        description: "We check US and Canadian health or travel policies before a doctor visit. Coverage, reimbursement and direct billing are not guaranteed.",
+        provider: { "@id": orgId },
+        availableChannel: { "@type": "ServiceChannel", serviceUrl: abs("/international-insurance") },
+        areaServed: [{ "@type": "City", name: "Cabo San Lucas" }, { "@type": "City", name: "San José del Cabo" }],
+      }]} />
       <section className="bg-surface">
         <div className="mx-auto grid max-w-[73.75rem] items-center gap-10 px-4 py-12 md:grid-cols-[1.1fr_1fr] md:py-16">
           <div>

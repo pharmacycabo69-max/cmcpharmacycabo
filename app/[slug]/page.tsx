@@ -8,7 +8,7 @@ import { AreaStrip } from "@/components/AreaStrip";
 import { ServiceLinks } from "@/components/ServiceLinks";
 import { StayLink } from "@/components/StayLink";
 import { hotelZone } from "@/lib/hotels";
-import { PostCover } from "@/components/PostCover";
+import { PostCover, coverPhoto } from "@/components/PostCover";
 import { InsuranceNotice } from "@/components/InsuranceNotice";
 import { Prose } from "@/components/Prose";
 import { allPages, deliveryAreas, getPage, hotelName, related } from "@/lib/content";
@@ -109,7 +109,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title, description, url: `/${page.slug}`,
       type: page.type === "post" ? "article" : "website",
       publishedTime: page.type === "post" ? page.date ?? undefined : undefined,
-      images: [page.image ?? "/opengraph-image"],
+      images: [page.image ?? (page.type === "post" ? coverPhoto(page.slug) : "/opengraph-image")],
     },
   };
 }
@@ -140,7 +140,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       </div>
     )}
     <article className={`mx-auto max-w-3xl px-4 ${isPost ? "pb-10 pt-6" : "py-10"}`}>
-      {isPost && <JsonLd data={articleSchema({ title: page.title, description: page.description, path: `/${slug}`, date: page.date, image: page.image })} />}
+      {isPost && <JsonLd data={articleSchema({ title: page.title, description: page.description, path: `/${slug}`, date: page.date, image: page.image ?? coverPhoto(slug) })} />}
       <Breadcrumbs items={crumbs} />
       <h1 className="mt-5 text-3xl font-bold leading-tight tracking-tight md:text-4xl">{page.title}</h1>
       {isPost && page.date && (

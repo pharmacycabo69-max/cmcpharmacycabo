@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { BookAnything } from "@/components/BookAnything";
+import { BookDripButton } from "@/components/BookDripButton";
+import { ConciergeNudge } from "@/components/Concierge";
 import { HeroSearch } from "@/components/HeroSearch";
 import { IconArrow, IconCard, IconDrip, IconFlask, IconPill, IconSparkle, IconStethoscope } from "@/components/Icons";
 import { videoPaymentsEnabled } from "@/lib/booking";
 import { ES_CONSULT, ES_DOCTOR, ES_IV } from "@/lib/lang";
+import { dripHref } from "@/lib/ivpages";
+import { dripImage } from "@/lib/ivphotos";
+import { IV_DRIPS_ES, IV_GROUP, ivPrice } from "@/lib/ivtherapy";
 import { LOCATIONS } from "@/lib/locations";
 import { JsonLd, faqSchema } from "@/lib/seo";
 import { SITE } from "@/lib/site";
@@ -47,7 +53,7 @@ export default function Inicio() {
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">Atención médica y farmacia a domicilio en Los Cabos. Farmacéuticos y médicos bilingües, en tu hotel, villa o casa.</p>
             <HeroSearch lang="es" />
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              <Link href="/request" className="btn btn-primary !py-3.5">Solicitar disponibilidad de medicamentos</Link>
+              <BookAnything videoPay={videoPaymentsEnabled()} className="btn btn-primary !py-3.5" label="Solicitar o reservar" />
               <Link href={ES_IV} className="btn btn-navy !py-3.5">Sueros a domicilio</Link>
               <Link href={ES_DOCTOR} className="btn btn-outline !py-3.5">Médico a domicilio</Link>
             </div>
@@ -57,6 +63,31 @@ export default function Inicio() {
             <Image src="/locations/plaza-gali/05-counter-team.jpg" alt="Farmacéutica en el mostrador de nuestra farmacia Plaza Gali en Cabo San Lucas" fill priority sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
           </div>
         </div>
+      </section>
+
+      {/* Diseño B V3: guía virtual y tira de sueros; "Reservar" abre la reserva aquí mismo */}
+      <section className="mx-auto max-w-[73.75rem] px-4 pt-8" aria-labelledby="es-sueros">
+        <ConciergeNudge es text="Dime qué necesitas y te lo abro." />
+        <div className="mt-6 flex items-end justify-between gap-4">
+          <h2 id="es-sueros" className="h2">Sueros a domicilio</h2>
+          <Link href={`${ES_IV}#drips`} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-brand">Ver los {IV_DRIPS_ES.length}<IconArrow className="h-4 w-4" /></Link>
+        </div>
+        <p className="mt-1 text-sm text-slate-600">USD por persona en tu hotel o villa, impuestos incluidos. Requiere valoración médica. Grupos de {IV_GROUP.min} o más: ${IV_GROUP.perPerson} USD por persona en sueros estándar.</p>
+        <ul className="strip -mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-3" aria-label="Sueros">
+          {IV_DRIPS_ES.map((d) => {
+            const pic = dripImage(d, true);
+            return (
+              <li key={d.id} className="flex w-[46%] min-w-[150px] shrink-0 flex-col gap-1.5 rounded-[14px] border border-line bg-white p-2.5 sm:w-[30%] lg:w-[23%]">
+                <Link href={dripHref(d.id, true)} className="block">
+                  <Image src={pic.src} alt={pic.alt} width={600} height={600} sizes="(min-width: 1024px) 270px, 46vw" className="aspect-square w-full rounded-[10px] object-cover" />
+                  <span className="mt-2 block text-[14px] font-bold leading-tight text-navy">{d.short}</span>
+                </Link>
+                <span className="text-[13px] text-slate-600">${ivPrice(d, "mobile")} USD · a domicilio</span>
+                <BookDripButton id={d.id} label="Reservar" className="btn btn-primary mt-auto min-h-11 w-full !px-2 text-[13px]" />
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section className="section !pt-14" aria-labelledby="es-int">
