@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { HeroSearch } from "@/components/HeroSearch";
 import { HotelFinder } from "@/components/HotelFinder";
+import { BookAnything } from "@/components/BookAnything";
 import { BookDoctorButton } from "@/components/BookDoctorButton";
 import { BookDripButton } from "@/components/BookDripButton";
 import { ConciergeNudge } from "@/components/Concierge";
@@ -96,7 +97,7 @@ export default function Home() {
               <Link href="/request" className="flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[13.5px] font-semibold text-brand max-[359px]:text-[13px]"><IconList className="h-[18px] w-[18px] max-[359px]:hidden" />Send a list</Link>
               <Link href="/doctor-consultation#book-video" className="flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[13.5px] font-semibold text-brand max-[359px]:text-[13px]"><IconVideo className="h-[18px] w-[18px] max-[359px]:hidden" />Video · ${MEDICAL_PRICES.video}</Link>
             </div>
-            <Link href="/request" className="btn btn-primary mt-1 min-h-12 w-full text-base">Request pharmacy delivery<IconArrow className="h-4 w-4" /></Link>
+            <BookAnything videoPay={videoPaymentsEnabled()} className="btn btn-primary mt-1 min-h-12 w-full text-base" label={<>Request delivery or book care<IconArrow className="h-4 w-4" /></>} />
             <p className="mt-2 text-center text-[13px] text-slate-600 lg:text-left">Free delivery from ${SITE.freeDeliveryFrom} · English &amp; Spanish · <Link href="/pharmacy-delivery-cabo-san-lucas" className="font-semibold text-brand underline-offset-2 hover:underline">How hotel delivery works</Link></p>
 
             <ul className="mt-4 grid grid-cols-2 gap-3" aria-label="Book online">

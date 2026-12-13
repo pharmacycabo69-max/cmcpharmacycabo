@@ -1,7 +1,29 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 
 /**
- * Branded cover for articles without a photo. The topic (color, glyph and label) comes from the slug, and the
+ * Real photos for article covers, by topic: our own store photos (RMC network), our IV bags and Cabo landscapes.
+ * Never people presented as staff beyond the real store team, never generated images.
+ */
+const STORE = {
+  sun: ["/locations/ocean/05-sun-care-shelves.jpg", "/locations/plaza-gali/06-sun-care.jpg"],
+  shelves: ["/locations/mercado-marina/05-shelves.jpg", "/locations/plaza-gali/04-interior-shelves.jpg", "/locations/plaza-embarcadero/03-display-shelves.jpg", "/locations/celeste/05-interior-wide.jpg"],
+  counter: ["/locations/mercado-marina/02-counter-service.jpg", "/locations/celeste/03-interior-counter.jpg", "/locations/ocean/04-counter-overview.jpg", "/locations/mercado-marina/04-counter-overview.jpg"],
+  team: ["/locations/ocean/03-team-service.jpg", "/locations/plaza-gali/07-counter-service.jpg", "/locations/plaza-gali/05-counter-team.jpg"],
+  care: ["/locations/celeste/04-personal-care.jpg", "/locations/mercado-marina/06-interior.jpg"],
+  cabo: ["/images/cabo/cabo-san-lucas-bay.jpg", "/images/cabo/el-arco-sunset.jpg"],
+  iv: ["/images/iv/hydration-boost.jpg", "/images/iv/hangover-recovery.jpg", "/images/iv/jet-lag-recovery.jpg"],
+};
+const PHOTOS: Record<string, string[]> = {
+  "Sun care": STORE.sun, "Stomach & digestion": STORE.shelves, Hydration: STORE.iv, Allergies: STORE.shelves,
+  "Bites & repellent": [...STORE.sun, ...STORE.shelves], "Pain relief": STORE.shelves, "First aid": STORE.counter,
+  "Weight-loss medicines": STORE.counter, Prescriptions: STORE.counter, "Vitamins & wellness": [...STORE.shelves, "/images/iv/b-complex-energy.jpg"],
+  "Skin care": STORE.care, "Motion sickness": STORE.cabo, "Kids' health": STORE.care, "San José del Cabo": STORE.cabo,
+  "Hotel delivery": [...STORE.cabo, ...STORE.team], "Travel health": [...STORE.cabo, ...STORE.shelves], "Pharmacy delivery": [...STORE.team, ...STORE.counter],
+};
+
+/**
+ * Cover for articles without their own photo: a real photo for the topic (above), tinted with the topic color. The topic (color, glyph and label) comes from the slug, and the
  * gradient angle and background pattern come from a hash of the slug, so two articles on the same topic still
  * look different. Decorative: aria-hidden (the card carries the title).
  */
@@ -47,6 +69,9 @@ const TOPICS: Topic[] = [
 ];
 const FALLBACK: Topic = TOPICS[TOPICS.length - 1];
 
+/** The real photo used as an article's cover (also its share and structured-data image). */
+export const coverPhoto = (slug: string) => { const t = TOPICS.find((x) => x.re.test(slug)) ?? FALLBACK; const pool = PHOTOS[t.label] ?? STORE.shelves; return pool[hash(slug) % pool.length]; };
+
 const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 export function PostCover({ slug, className = "h-full w-full" }: { slug: string; className?: string }) {
@@ -60,12 +85,14 @@ export function PostCover({ slug, className = "h-full w-full" }: { slug: string;
     : pattern === 1 ? "repeating-linear-gradient(45deg, rgba(255,255,255,.28) 0 2px, transparent 2px 14px)"
     : pattern === 2 ? `radial-gradient(circle at ${spot}, rgba(255,255,255,.55) 0 44px, transparent 45px), radial-gradient(circle at 10% 95%, rgba(255,255,255,.35) 0 54px, transparent 55px)`
     : "linear-gradient(rgba(255,255,255,.35) 1px, transparent 1px) 0 0/22px 22px, linear-gradient(90deg, rgba(255,255,255,.35) 1px, transparent 1px) 0 0/22px 22px";
+  const photo = coverPhoto(slug);
   return (
     <div aria-hidden className={`relative overflow-hidden ${className}`} style={{ background: `${bg}, linear-gradient(${angle}deg, ${t.from}, ${t.to})`, color: t.ink }}>
-      <svg viewBox="0 0 48 48" className="absolute -bottom-6 -right-6 h-44 w-44 opacity-[0.12]">{t.glyph}</svg>
+      <Image src={photo} alt="" fill sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" className="object-cover" />
+      <span className="absolute inset-0" style={{ background: `linear-gradient(180deg, transparent 45%, ${t.ink}cc)` }} />
       <div className="absolute inset-0 flex flex-col justify-between p-5">
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/85 shadow-sm"><svg viewBox="0 0 48 48" className="h-7 w-7">{t.glyph}</svg></span>
-        <span className="text-[11px] font-bold uppercase tracking-[0.18em] opacity-80">{t.label}</span>
+        <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-white drop-shadow">{t.label}</span>
       </div>
     </div>
   );

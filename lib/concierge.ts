@@ -1,12 +1,14 @@
 // CMC Concierge (design B V3): a navigation guide, not a chatbot and not medical advice. Everything runs in the browser:
 // what the visitor types is matched against a few keywords to open the right service and is then discarded. It is never
-// stored, sent to a server, put in a URL or sent to analytics. Answers use only published, configured facts.
+// stored, sent to a server or sent to analytics. The one exception is a product name the visitor asks for: it can open our
+// own catalog search (/search?q=), exactly like the search box; analytics strips the query (components/Analytics.tsx).
+// Medical questions never reach the search. Answers use only published, configured facts.
 import { ES_CONSULT, ES_DOCTOR, ES_IV } from "@/lib/lang";
 import { IV_GROUP } from "@/lib/ivtherapy";
 import { SITE } from "@/lib/site";
 import { MEDICAL_PRICES } from "@/lib/team";
 
-export type Intent = "start" | "pharm" | "photo" | "doctor" | "video" | "iv" | "group" | "hotel" | "insurance" | "lab" | "medical" | "emergency" | "help";
+export type Intent = "start" | "pharm" | "search" | "photo" | "doctor" | "video" | "iv" | "group" | "hotel" | "hours" | "rx" | "book" | "insurance" | "lab" | "medical" | "emergency" | "help";
 type L = "en" | "es";
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
@@ -27,11 +29,25 @@ const norm = (q: string) => q.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,
  * Keyword routing for the text box. Medical questions are never answered: they go to a physician (or 911).
  * Returns the intent and, for groups, the number of people mentioned (3–20).
  */
-export function route(q: string): { intent: Intent; people: number } {
+/** Words around a product name that are not the product ("do you have", "necesito"…). */
+const FILLER = /\b(do you have|have you got|looking for|por favor|me pueden|i need|i want|need|want|buy|get|any|some|please|pls|tienen|tienes|hay|necesito|quiero|busco|comprar|venden|traer|the|a|an|el|la|los|las|un|una|de|del|for|para|no|not|can|cant|can.t|find|encuentro|nada|nothing|something|algo|what|que|how|como|where|donde|is|are|you|tu|usted|do|does|i|me|my|mi|it|this|esto|eso|with|con|and|y|or|o|to|in|en|on|hi|hello|hey|hola|ok|okay|thanks|gracias|yes|si)\b/g;
+/** The product the visitor asks for, for our catalog search ("" when there is none). */
+export function productTerm(q: string): string {
+  const t = norm(q).replace(/[?¿!¡.,;:]/g, " ").replace(FILLER, " ").replace(/\b(pharmacy|farmacia|deliver\w*|entrega|domicilio|order|pedido|product\w*|medicine|medicina|medicamento)s?\b/g, " ").replace(/\s+/g, " ").trim();
+  return t.length >= 3 && t.length <= 40 && /[a-z]/.test(t) ? t : "";
+}
+
+export function route(q: string): { intent: Intent; people: number; term: string } {
+  const r = routeIntent(q);
+  return { ...r, term: r.intent === "pharm" || r.intent === "search" ? productTerm(q) : "" };
+}
+
+function routeIntent(q: string): { intent: Intent; people: number } {
   const s = norm(q);
   const n = Number(s.match(/\b([3-9]|1\d|20)\b/)?.[1] ?? 0);
   const people = Math.min(IV_GROUP.max, Math.max(IV_GROUP.min, n || IV_GROUP.min));
   const is = (re: RegExp) => re.test(s);
+  if (is(/^(hi|hello|hey|hola|buenas|buenos dias|good (morning|afternoon|evening)|thanks|thank you|gracias|ok|okay)\W*$/)) return { intent: "start", people };
   if (is(/emergenc|urgenc|911|chest pain|dolor de pecho|can.?t breathe|no puedo respirar|unconscious|inconsciente|bleeding|sangrado|overdose|sobredosis/)) return { intent: "emergency", people };
   if (is(/dos(e|is|age|ing)|symptom|sintoma|diagnos|pain|dolor|fever|fiebre|rash|infecci|which (medicine|pill)|que (medicina|pastilla)|interac|pregnan|embaraz|side effect|efecto secundario/)) return { intent: "medical", people };
   if (is(/group|grupo|friends|amigos|wedding|boda|bachelor|despedida/) || (n >= 3 && is(/iv|drip|suero|people|personas/))) return { intent: "group", people };
@@ -39,10 +55,14 @@ export function route(q: string): { intent: Intent; people: number } {
   if (is(/doctor|doc\b|medic[oa]|physician|consulta|house call|clinic|clinica/)) return { intent: "doctor", people };
   if (is(/\biv\b|drip|suero|hydrat|hidrat|\bnad\b|hangover|cruda|resaca|jet ?lag|vitamin/)) return { intent: "iv", people };
   if (is(/photo|foto|picture|imagen|box|caja/)) return { intent: "photo", people };
+  if (is(/prescri|receta|rx\b|antibiotic|antibiotico|controlled|controlad/)) return { intent: "rx", people };
+  if (is(/\bopen\b|abiert|hours|horario|where are you|donde estan|located|ubicacion|address|direccion|what time|a que hora|close|cierran|24 ?h|how long|cuanto tarda|tiempo de entrega|when.*deliver/)) return { intent: "hours", people };
+  if (is(/\bbook\b|reserv|appointment|\bcita\b|agendar|request|solicit|pay|pagar/)) return { intent: "book", people };
   if (is(/insur|seguro|poliza|policy/)) return { intent: "insurance", people };
   if (is(/lab|x-?ray|rayos|ultras|blood|sangre|analisis/)) return { intent: "lab", people };
   if (is(/hotel|villa|resort|airbnb|room|habitacion|lobby|recepcion/)) return { intent: "hotel", people };
   if (is(/pharm|farmac|deliver|entrega|domicilio|order|pedido|sunscreen|bloqueador|medicine|medicina|product|producto|store|tienda|sucursal|open|abiert/)) return { intent: "pharm", people };
+  if (productTerm(q)) return { intent: "search", people };
   return { intent: "help", people };
 }
 
@@ -51,6 +71,10 @@ export function message(intent: Intent, l: L, people: number = IV_GROUP.min): st
   switch (intent) {
     case "start": return t("What can I help you arrange?", "¿Qué te ayudo a organizar?");
     case "pharm": return t(`Search the pharmacy, send a box photo or a list. A pharmacist confirms stock, price and delivery time before you pay. Free delivery from $${SITE.freeDeliveryFrom} USD.`, `Busca en la farmacia, manda foto de la caja o una lista. Un farmacéutico confirma existencia, precio y tiempo de entrega antes de cobrar. Envío gratis desde $${SITE.freeDeliveryFrom} USD.`);
+    case "search": return t("Here it is in our catalog. Add it to your request: a pharmacist confirms stock, price and delivery time before you pay.", "Aquí está en nuestro catálogo. Agrégalo a tu solicitud: un farmacéutico confirma existencia, precio y tiempo de entrega antes de cobrar.");
+    case "hours": return t("Hotel delivery and visits: every day, 8 am – 11:30 pm; we confirm the estimated time when you order. Walk-in stores have their own hours (Mercado Marina is open 24 hours).", "Entregas y visitas: todos los días de 8 am a 11:30 pm; te confirmamos el tiempo estimado al pedir. Las sucursales tienen su propio horario (Mercado Marina abre 24 horas).");
+    case "rx": return t(`Mexican law requires a prescription only for antibiotics and controlled medicines. If you need one, a doctor can see you by video ($${MEDICAL_PRICES.video}), at the clinic or at your hotel.`, `La ley mexicana pide receta solo para antibióticos y medicamentos controlados. Si la necesitas, un médico te atiende por video ($${MEDICAL_PRICES.video}), en clínica o en tu hotel.`);
+    case "book": return t("Open the booking: pharmacy delivery, doctor (hotel, clinic or video) or IV therapy, in one place.", "Abre la reserva: farmacia a domicilio, médico (hotel, clínica o video) o sueroterapia, en un solo lugar.");
     case "photo": return t("Show the package: name, strength and size. Keep names, prescription labels and personal details out of the photo.", "Muestra el empaque: nombre, concentración y tamaño. Deja fuera nombres, etiquetas de receta y datos personales.");
     case "doctor": return t(`A doctor at your hotel, villa or home is $${MEDICAL_PRICES.hotel} USD. Clinic visit $${MEDICAL_PRICES.clinic}, video $${MEDICAL_PRICES.video}. You choose a preferred time; our team confirms the doctor and the exact time.`, `Médico en tu hotel, villa o casa: $${MEDICAL_PRICES.hotel} USD. Consulta en clínica $${MEDICAL_PRICES.clinic}, video $${MEDICAL_PRICES.video}. Eliges un horario preferido; el equipo confirma médico y hora exacta.`);
     case "video": return t(`Video consultations are $${MEDICAL_PRICES.video} USD. Sending the request charges nothing.`, `La videoconsulta cuesta $${MEDICAL_PRICES.video} USD. Enviar la solicitud no genera cargo.`);
@@ -67,9 +91,11 @@ export function message(intent: Intent, l: L, people: number = IV_GROUP.min): st
 
 export type Action = { key: string; label: string; href: string; external?: boolean };
 
-export function actions(intent: Intent, l: L): Action[] {
+export function actions(intent: Intent, l: L, term = ""): Action[] {
   const es = l === "es";
   const A: Record<string, Action> = {
+    search: { key: "search", label: es ? `Buscar “${term}”` : `Search “${term}”`, href: `/search?q=${encodeURIComponent(term)}` },
+    book: { key: "book", label: es ? "Solicitar o reservar" : "Request or book", href: es ? "/es#book" : "/#book" },
     pharmacy: { key: "pharmacy", label: es ? "Farmacia" : "Pharmacy", href: "/shop" },
     request: { key: "request", label: es ? "Mi solicitud" : "My request", href: "/request" },
     photo: { key: "photo", label: es ? "Enviar foto" : "Send a photo", href: `${SITE.whatsapp}?text=${encodeURIComponent(es ? "¡Hola! Quiero enviar la foto de un producto para consultar disponibilidad." : "Hi! I'd like to send a photo of a product to check availability.")}`, external: true },
@@ -85,8 +111,12 @@ export function actions(intent: Intent, l: L): Action[] {
     call911: { key: "call911", label: es ? "Llamar al 911" : "Call 911", href: "tel:911", external: true },
   };
   const keys: Record<Intent, string[]> = {
-    start: ["pharmacy", "doctor", "iv", "photo", "group", "hotel"],
-    pharm: ["pharmacy", "photo", "request", "stores"],
+    start: ["book", "pharmacy", "doctor", "iv", "photo", "group"],
+    pharm: [...(term ? ["search"] : []), "book", "pharmacy", "photo", "stores"],
+    search: [...(term ? ["search"] : []), "book", "photo", "request"],
+    hours: ["book", "stores", "hotel"],
+    rx: ["video", "doctor", "pharmacy"],
+    book: ["book", "doctor", "iv"],
     photo: ["photo", "request", "pharmacy"],
     doctor: ["doctor", "clinic", "video", "insurance"],
     video: ["video", "doctor"],
@@ -97,7 +127,7 @@ export function actions(intent: Intent, l: L): Action[] {
     lab: ["lab", "doctor"],
     medical: ["doctor", "video", "clinic"],
     emergency: ["call911"],
-    help: ["pharmacy", "doctor", "iv", "photo", "group", "hotel"],
+    help: ["book", "pharmacy", "doctor", "iv", "photo", "hotel"],
   };
   return keys[intent].map((k) => A[k]);
 }

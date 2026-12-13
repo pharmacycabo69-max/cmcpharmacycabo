@@ -77,7 +77,7 @@ export default async function Product({ params }: Props) {
       <div className="mt-4 grid gap-5 md:mt-6 md:grid-cols-2 md:gap-10">
         {/* Phones: the photo stays small (none when there is no photo) so the price and "Add" show without scrolling */}
         <div className={p.images.length === 0 ? "hidden md:block" : "space-y-3"}>
-          {p.images.length === 0 && <div className="rounded-xl border border-line p-4"><NoPhoto className="aspect-[4/3] w-full" /></div>}
+          {p.images.length === 0 && <div className="rounded-xl border border-line p-4"><NoPhoto name={p.name} className="aspect-[4/3] w-full" /></div>}
           {p.images.slice(0, 1).map((i) => (
             <div key={i.src} className="flex justify-center rounded-xl border border-line bg-white p-3 md:p-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}

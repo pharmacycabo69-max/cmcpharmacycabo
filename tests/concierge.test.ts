@@ -49,9 +49,27 @@ test("concierge: page context picks the right starting intent", () => {
 test("design B V3: home keeps H1 and request flow; locations keep GBP names, no near-me", () => {
   const home = src("app/page.tsx");
   assert.match(home, /Pharmacy delivery to your hotel in Cabo San Lucas<\/h1>/);
-  assert.match(home, /href="\/request" className="btn btn-primary/);
+  assert.ok(home.includes("<BookAnything videoPay={videoPaymentsEnabled()}"));
+  // the engine's pharmacy step sends only what the client typed, to our WhatsApp, and never charges
+  const engine = src("components/BookAnything.tsx");
+  assert.match(engine, /SITE\.whatsapp/);
+  assert.doesNotMatch(engine, /fetch\(|localStorage|track\("/);
   assert.match(home, /BookDoctorButton service="home-visit"/);
   assert.match(home, /BookDripButton/);
   assert.match(src("lib/locations.ts"), /locationSeoTitle = \(l: Location\) =>\s*`\$\{l\.gbpName\}/);
   assert.doesNotMatch(src("app/locations/page.tsx"), /title: \{ absolute: "[^"]*near me|<h1[^>]*>[^<]*near me/i);
+});
+
+test("concierge: product questions open our catalog search; medical ones never do", () => {
+  assert.deepEqual([route("do you have pedialyte?").intent, route("do you have pedialyte?").term], ["search", "pedialyte"]);
+  assert.equal(route("sunscreen").term, "sunscreen");
+  assert.equal(route("ibuprofen dose").term, "");
+  assert.equal(route("hello").intent, "start");
+  assert.equal(route("no encuentro nada").term, "");
+  assert.equal(route("are you open now").intent, "hours");
+  assert.equal(route("do I need a prescription for amoxicillin").intent, "rx");
+  assert.equal(route("how do I pay").intent, "book");
+  const search = actions("search", "en", "pedialyte")[0];
+  assert.equal(search.href, "/search?q=pedialyte");
+  assert.ok(actions("book", "es").some((a) => a.href === "/es#book"));
 });

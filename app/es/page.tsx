@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { BookAnything } from "@/components/BookAnything";
 import { BookDripButton } from "@/components/BookDripButton";
 import { ConciergeNudge } from "@/components/Concierge";
 import { HeroSearch } from "@/components/HeroSearch";
@@ -52,7 +53,7 @@ export default function Inicio() {
             <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">Atención médica y farmacia a domicilio en Los Cabos. Farmacéuticos y médicos bilingües, en tu hotel, villa o casa.</p>
             <HeroSearch lang="es" />
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              <Link href="/request" className="btn btn-primary !py-3.5">Solicitar disponibilidad de medicamentos</Link>
+              <BookAnything videoPay={videoPaymentsEnabled()} className="btn btn-primary !py-3.5" label="Solicitar o reservar" />
               <Link href={ES_IV} className="btn btn-navy !py-3.5">Sueros a domicilio</Link>
               <Link href={ES_DOCTOR} className="btn btn-outline !py-3.5">Médico a domicilio</Link>
             </div>

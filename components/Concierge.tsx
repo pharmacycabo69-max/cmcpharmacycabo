@@ -27,10 +27,11 @@ export function Concierge() {
   const [l, setL] = useState(pageLang);
   const [intent, setIntent] = useState<Intent>("start");
   const [people, setPeople] = useState(3);
+  const [term, setTerm] = useState(""); // product asked for (catalog search only); cleared on every page change
   const [scroll, setScroll] = useState<"up" | "down">("up");
 
   const open = () => {
-    setL(pageLang); setIntent(intentFromPath(path)); setPeople(3);
+    setL(pageLang); setIntent(intentFromPath(path)); setPeople(3); setTerm("");
     const el = ref.current;
     if (el && !el.open) { el.showModal(); document.body.style.overflow = "hidden"; }
   };
@@ -90,11 +91,11 @@ export function Concierge() {
           </div>
 
           <ul className="mt-4 flex flex-wrap gap-2">
-            {actions(intent, l).map((a, i) => (
+            {actions(intent, l, term).map((a, i) => (
               <li key={a.key}>
                 {a.external
                   ? <a href={a.href} target={a.href.startsWith("tel:") ? undefined : "_blank"} rel="noopener" className={`chip-action ${i === 0 ? "chip-primary" : ""}`}>{a.label}</a>
-                  : <Link href={a.href} onClick={close} className={`chip-action ${i === 0 ? "chip-primary" : ""}`}>{a.label}</Link>}
+                  : <Link href={a.href} onClick={() => { close(); if (a.href.includes("#book")) setTimeout(() => window.dispatchEvent(new HashChangeEvent("hashchange")), 60); }} className={`chip-action ${i === 0 ? "chip-primary" : ""}`}>{a.label}</Link>}
               </li>
             ))}
           </ul>
@@ -103,7 +104,7 @@ export function Concierge() {
             e.preventDefault();
             const v = input.current?.value ?? "";
             if (!v.trim()) return;
-            const r = route(v); setIntent(r.intent); setPeople(r.people);
+            const r = route(v); setIntent(r.intent); setPeople(r.people); setTerm(r.term);
             if (input.current) input.current.value = ""; // nothing typed is kept
           }}>
             <label className="sr-only" htmlFor="concierge-q">{t("What do you need?", "¿Qué necesitas?")}</label>

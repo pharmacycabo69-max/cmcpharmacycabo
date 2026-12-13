@@ -12,7 +12,7 @@ import { SITE, abs } from "@/lib/site";
 export const metadata: Metadata = {
   title: { absolute: "Pharmacies in Cabo San Lucas: 5 Stores, Hours & Map | CMC" },
   description:
-    "5 pharmacies of the RMC Pharmacy network in Centro and the Marina of Cabo San Lucas, open every day (Mercado Marina 24 hours). Hours, addresses, directions and hotel delivery.",
+    "5 RMC Pharmacy network stores in Centro and the Marina of Cabo San Lucas, open daily (Mercado Marina 24 h). Hours, addresses, maps and hotel delivery.",
   alternates: { canonical: "/locations" },
   openGraph: { url: "/locations", images: ["/opengraph-image"] },
 };
