@@ -22,6 +22,8 @@ export const SITE = {
   /** Free delivery threshold in USD (owner V5, 26 Nov 2026). Smaller orders: fee confirmed with the total. */
   freeDeliveryFrom: 99,
   tagline: "Pharmacy Delivery & English-Speaking Doctors in Los Cabos",
+  /** Brand slogan (owner request, 14 Dec 2026). Shown as a line, never in titles: the tagline above stays in <title>. */
+  slogan: { en: "Your pharmacy in Cabo, wherever you stay.", es: "Tu farmacia en Cabo, dondequiera que te hospedes." },
   description:
     "Pharmacy delivery in Cabo San Lucas & San José del Cabo, every day 8 am–11:30 pm. English-speaking pharmacists, prescription and OTC medicine to your hotel or villa, and doctor visits.",
   /** Google rating is not verified for this brand; keep null until the owner confirms the profile and figures. */

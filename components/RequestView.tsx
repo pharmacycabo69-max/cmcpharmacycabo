@@ -6,6 +6,8 @@ import { MAX_QTY, clearRequest, newRequestId, setQty, useRequest, type RequestIt
 import { trackOnce } from "@/lib/track";
 import { readStay } from "@/lib/stay";
 import { zoneLabel } from "@/lib/booking";
+import { PHARMACY_PROMO, promoActive } from "@/lib/promo";
+import { usePromo } from "@/lib/use-promo";
 import { DoctorFirst } from "@/components/DoctorFirst";
 
 const WA_NUMBER = "5216242261023"; // bot line (V4 §4)
@@ -43,6 +45,7 @@ function message(s: Sent) {
   ];
   if (s.items.some((i) => i.rx)) lines.push(`Prescription: ${c.rx === "have" ? "I have one and will send a photo here" : "I need a doctor consultation"}`);
   if (c.instructions) lines.push(`Delivery instructions: ${c.instructions}`);
+  if (promoActive(Date.parse(s.createdAt))) lines.push(`Promo: ${PHARMACY_PROMO.pct}% off pharmacy this month`);
   lines.push("", "Please confirm availability, total and delivery time.");
   return lines.join("\n");
 }
@@ -69,6 +72,7 @@ export function RequestView() {
     try { if (s) localStorage.setItem(LAST, JSON.stringify(s)); else localStorage.removeItem(LAST); } catch { /* private mode */ }
   };
 
+  const promo = usePromo();
   const hasRx = items.some((i) => i.rx);
   const priced = items.filter((i) => i.price > 0);
   const subtotal = priced.reduce((s, i) => s + i.price * i.qty, 0);
@@ -187,6 +191,7 @@ export function RequestView() {
         </ul>
         <div className="space-y-1 border-t border-line bg-surface px-6 py-4 text-sm">
           {priced.length > 0 && <p className="flex justify-between font-semibold text-navy"><span>Catalog subtotal{priced.length < items.length ? " (priced items)" : ""}</span><span>{money(subtotal)}</span></p>}
+          {promo && <p className="rounded-lg bg-brand-soft px-3 py-2 font-semibold text-brand-dark">{PHARMACY_PROMO.pct}% off pharmacy this month: the pharmacist applies it to your confirmed total.</p>}
           <p className="text-slate-600">Catalog prices are a reference. The pharmacist confirms availability, final price and delivery fee (free on orders of $99 or more) before anything is charged.</p>
         </div>
         <div className="px-6 py-4"><Link href="/shop" className="text-sm font-semibold text-brand hover:underline">← Keep browsing</Link></div>

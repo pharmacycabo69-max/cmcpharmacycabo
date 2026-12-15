@@ -2,68 +2,156 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { ZONES, type ZoneId } from "@/lib/booking";
-import { saveStay } from "@/lib/stay";
+import { useId, useMemo, useState } from "react";
+import { ZONES, type PlaceId, type ZoneId } from "@/lib/booking";
+import { EXTRA_PLACES, type Kind } from "@/lib/places";
+import { saveStay, useStay } from "@/lib/stay";
 
 type Hotel = { slug: string; name: string; zone: ZoneId | "" };
+type Item = { name: string; zone: ZoneId | ""; kind: Kind; place: PlaceId; slug?: string; also?: string };
 
-const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const fold = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+const zoneName = (z: ZoneId | "") => ZONES.find((x) => x.id === z)?.label ?? "";
+const KINDS: { id: Kind | ""; label: string }[] = [{ id: "", label: "All" }, { id: "hotel", label: "Hotels & resorts" }, { id: "area", label: "Villas & Airbnb" }, { id: "regional", label: "Other destinations" }];
+const badge = (k: Kind, long = false) => (k === "hotel" ? "Hotel" : k === "area" ? (long ? "Villas & Airbnb" : "Villas") : long ? "Ask first" : "Region");
+
+/** Where a remembered stay is used next: pharmacy (catalog → request), IV booking and the home or hotel doctor. */
+const NEXT = [
+  { href: "/shop", label: "Order pharmacy here" },
+  { href: "/iv-therapy#drips", label: "IV Therapy" },
+  { href: "/hotel-doctor-cabo#book-home-visit", label: "Home Doctor" },
+];
 
 /**
- * Choose a city or search a hotel, then go to the catalog with the hotel remembered (lib/stay), so the pharmacy
- * request is already filled in. A hotel that is not listed can be typed in; WhatsApp stays as a fallback.
+ * Hotel finder (pharmacy delivery, home page, delivery areas): instant search with suggestions, filters by area
+ * (Cabo San Lucas, Tourist Corridor, San José del Cabo) and by type (hotels, villa/Airbnb neighborhoods, other
+ * destinations). Choosing a place remembers it in this browser only (lib/stay), and the pharmacy request, the IV
+ * booking and the doctor booking start with it filled in. Regional destinations are outside the delivery area:
+ * they only offer to ask on WhatsApp. Typed text goes nowhere except the WhatsApp message the guest opens.
  */
-/** `limit`: hotels shown before the guest searches or picks an area (the rest are one search away). */
 export function HotelFinder({ hotels, whatsapp, limit }: { hotels: Hotel[]; whatsapp: string; limit?: number }) {
   const router = useRouter();
+  const stay = useStay();
+  const uid = useId();
   const [q, setQ] = useState("");
   const [zone, setZone] = useState<ZoneId | "">("");
+  const [kind, setKind] = useState<Kind | "">("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
   const [otherZone, setOtherZone] = useState<ZoneId | "">("");
+
+  const all = useMemo<Item[]>(() => {
+    const pages: Item[] = hotels.map((h) => ({ ...h, kind: "hotel", place: "hotel" }));
+    const seen = new Set(pages.map((p) => fold(p.name)));
+    return [...pages, ...EXTRA_PLACES.filter((p) => !seen.has(fold(p.name)))];
+  }, [hotels]);
+
+  const n = fold(q);
   const list = useMemo(() => {
-    const n = fold(q.trim());
-    return hotels.filter((h) => (!zone || h.zone === zone) && (!n || fold(h.name).includes(n)));
-  }, [q, zone, hotels]);
+    const hit = all.filter((h) => (!zone || h.zone === zone) && (!kind || h.kind === kind) && (!n || fold(`${h.name} ${h.also ?? ""} ${zoneName(h.zone)}`).includes(n)));
+    // Names starting with what was typed first, then hotel pages, then the rest; other destinations last
+    const rank = (h: Item) => (n && fold(h.name).startsWith(n) ? 0 : 10) + (h.slug ? 0 : 1) + (h.kind === "regional" ? 5 : 0);
+    return hit.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  }, [all, zone, kind, n]);
+  const suggestions = n ? list.slice(0, 7) : [];
   const typed = q.trim();
-  const cut = limit && !typed && !zone ? list.slice(0, limit) : list;
-  const order = (name: string, z: ZoneId | "", slug?: string) => { saveStay({ name, zone: z, slug }); router.push("/shop"); };
+  const filtered = !!(typed || zone || kind);
+  const cut = limit && !filtered ? list.filter((h) => h.slug).slice(0, limit) : list;
+
+  const remember = (h: Item) => saveStay({ name: h.name, zone: h.zone, slug: h.slug, place: h.place });
+  const order = (h: Item) => { remember(h); router.push("/shop"); };
+  const pick = (h: Item) => { setQ(h.name); setOpen(false); setActive(-1); if (h.kind !== "regional") remember(h); };
+  const ask = (name: string) => `${whatsapp}?text=${encodeURIComponent(`Hi! I'm staying in ${name}. Can you deliver medicine or send a doctor there?`)}`;
   const msg = `${whatsapp}?text=${encodeURIComponent(`Hi! I need a pharmacy delivery to ${typed || "my hotel"} in Cabo.`)}`;
-  const chip = (on: boolean) => `rounded-full border-2 px-3.5 py-2 text-sm font-semibold transition ${on ? "border-brand bg-brand-soft text-brand-dark" : "border-line bg-white text-slate-700 hover:border-brand"}`;
+  const chip = (on: boolean) => `min-h-11 rounded-full border px-4 text-sm font-semibold transition ${on ? "border-brand bg-brand text-white shadow-sm shadow-brand/30" : "border-line bg-white text-slate-700 hover:border-brand hover:text-brand"}`;
+
+  const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!suggestions.length) return;
+    if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setActive((a) => (a + 1) % suggestions.length); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => (a <= 0 ? suggestions.length - 1 : a - 1)); }
+    else if (e.key === "Enter" && open && active >= 0) { e.preventDefault(); pick(suggestions[active]); }
+    else if (e.key === "Escape") { setOpen(false); setActive(-1); }
+  };
 
   return (
-    <div>
+    <div className="text-navy">
+      {stay && (
+        <div className="mb-4 rounded-[18px] border border-teal-200 bg-brand-soft p-4" aria-live="polite">
+          <p className="text-sm text-slate-700">Your stay: <strong className="text-navy">{stay.name}</strong>{stay.zone ? ` · ${zoneName(stay.zone)}` : ""}{" "}
+            <button type="button" onClick={() => saveStay(null)} className="ml-1 min-h-9 font-semibold text-slate-500 underline hover:text-red-700">Change</button></p>
+          <p className="mt-0.5 text-xs text-slate-500">Remembered on this device for pharmacy, IV therapy and home doctor bookings.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {NEXT.map((x, i) => <Link key={x.href} href={x.href} className={`btn !min-h-11 !py-2 text-sm ${i === 0 ? "btn-primary" : "btn-outline"}`}>{x.label}</Link>)}
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by area">
         <button type="button" className={chip(!zone)} aria-pressed={!zone} onClick={() => setZone("")}>All areas</button>
         {ZONES.map((z) => <button key={z.id} type="button" className={chip(zone === z.id)} aria-pressed={zone === z.id} onClick={() => setZone(z.id)}>{z.label}</button>)}
       </div>
-      <label htmlFor="hotel-q" className="sr-only">Search your hotel</label>
-      <div className="relative mt-4">
-        <svg aria-hidden viewBox="0 0 24 24" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-        <input id="hotel-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type your hotel, villa or area…" autoComplete="off"
-          className="w-full rounded-2xl border border-slate-300 bg-white py-4 pl-12 pr-4 text-base shadow-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-teal-100" />
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1" role="group" aria-label="Type of place">
+        {KINDS.map((k) => (
+          <button key={k.id || "all"} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}
+            className={`min-h-10 border-b-2 text-[13px] font-semibold ${kind === k.id ? "border-brand text-brand" : "border-transparent text-slate-500 hover:text-brand"}`}>{k.label}</button>
+        ))}
       </div>
-      <p className="mt-2 text-sm text-slate-500" aria-live="polite">{cut.length < list.length ? `${cut.length} of ${hotels.length} hotels shown: search yours or pick an area` : `${list.length} of ${hotels.length} hotel pages shown`}</p>
+
+      <div className="relative mt-3">
+        <label htmlFor={`${uid}-q`} className="sr-only">Search your hotel, villa or area</label>
+        <svg aria-hidden viewBox="0 0 24 24" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input id={`${uid}-q`} type="search" value={q} autoComplete="off" placeholder="Type your hotel, villa or area…"
+          role="combobox" aria-expanded={open && suggestions.length > 0} aria-controls={`${uid}-list`} aria-autocomplete="list"
+          aria-activedescendant={active >= 0 ? `${uid}-o${active}` : undefined}
+          onChange={(e) => { setQ(e.target.value); setOpen(true); setActive(-1); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)} onKeyDown={onKey}
+          className="w-full rounded-2xl border border-slate-300 bg-white py-4 pl-12 pr-4 text-base shadow-sm outline-none transition focus:border-brand focus:ring-4 focus:ring-teal-100" />
+        {open && suggestions.length > 0 && (
+          <ul id={`${uid}-list`} role="listbox" aria-label="Suggestions" className="absolute inset-x-0 top-full z-30 mt-1.5 overflow-hidden rounded-2xl border border-line bg-white shadow-xl shadow-navy/10">
+            {suggestions.map((h, i) => (
+              <li key={`${h.kind}-${h.name}`} id={`${uid}-o${i}`} role="option" aria-selected={i === active}
+                onMouseDown={(e) => { e.preventDefault(); pick(h); }}
+                className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-2 text-sm ${i === active ? "bg-brand-soft" : "hover:bg-surface"}`}>
+                <span className="min-w-0"><span className="block truncate font-semibold text-navy">{h.name}</span><span className="block truncate text-xs text-slate-500">{[h.also, h.kind === "regional" ? "Ask first" : zoneName(h.zone)].filter(Boolean).join(" · ")}</span></span>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${h.kind === "regional" ? "bg-amber-50 text-amber-800" : "bg-brand-soft text-brand"}`}>{badge(h.kind)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <p className="mt-2 text-sm text-slate-500" aria-live="polite">
+        {cut.length < list.length ? `Showing ${cut.length} of ${list.length}: search yours or pick an area.` : `${list.length} ${list.length === 1 ? "place" : "places"}.`} Names only describe where you stay: no affiliation with any property.
+      </p>
 
       {cut.length > 0 && (
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {cut.map((h) => (
-            <li key={h.slug} className="flex h-full flex-col rounded-2xl border border-line bg-white p-4">
-              <Link href={`/${h.slug}`} className="font-semibold hover:text-brand">{h.name}</Link>
-              <span className="mt-0.5 text-xs text-slate-500">{ZONES.find((z) => z.id === h.zone)?.label}</span>
-              <button type="button" onClick={() => order(h.name, h.zone, h.slug)} className="btn btn-primary mt-3 !py-2 text-sm">Order pharmacy here</button>
+            <li key={`${h.kind}-${h.name}`} className="flex h-full flex-col rounded-[18px] border border-line bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md">
+              <div className="flex items-start justify-between gap-2">
+                {h.slug ? <Link href={`/${h.slug}`} className="font-semibold leading-snug hover:text-brand">{h.name}</Link> : <span className="font-semibold leading-snug">{h.name}</span>}
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${h.kind === "regional" ? "bg-amber-50 text-amber-800" : "bg-brand-soft text-brand"}`}>{badge(h.kind, true)}</span>
+              </div>
+              <span className="mb-3 mt-0.5 text-xs text-slate-500">{[h.also, zoneName(h.zone)].filter(Boolean).join(" · ")}</span>
+              {h.kind === "regional" ? (
+                <>
+                  <p className="mb-3 text-xs leading-relaxed text-slate-600">Outside our usual delivery area. Ask first: we tell you what we can arrange.</p>
+                  <a href={ask(h.name)} target="_blank" rel="noopener" className="btn btn-outline mt-auto !min-h-11 !py-2 text-sm">Ask on WhatsApp</a>
+                </>
+              ) : (
+                <button type="button" onClick={() => order(h)} className="btn btn-primary mt-auto !min-h-11 !py-2 text-sm">Order pharmacy here</button>
+              )}
             </li>
           ))}
         </ul>
       )}
 
-      <div className="mt-5 rounded-2xl border border-teal-200 bg-brand-soft p-5">
+      <div className="mt-5 rounded-[18px] border border-teal-200 bg-brand-soft p-5">
         <p className="font-semibold">Not on the list? Tell us where you are staying</p>
         <p className="mt-1 text-sm text-slate-600">Hotels, villas, vacation rentals and homes in Cabo San Lucas, San José del Cabo or the Tourist Corridor. We confirm whether we can deliver and where to meet you.</p>
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Area of your place">
           {ZONES.map((z) => <button key={z.id} type="button" className={chip(otherZone === z.id)} aria-pressed={otherZone === z.id} onClick={() => setOtherZone(z.id)}>{z.label}</button>)}
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" disabled={!typed || !otherZone} onClick={() => order(typed, otherZone)} className="btn btn-primary disabled:opacity-50">
+          <button type="button" disabled={!typed || !otherZone} onClick={() => order({ name: typed, zone: otherZone, kind: "hotel", place: "villa" })} className="btn btn-primary disabled:opacity-50">
             {typed ? `Order pharmacy for “${typed.slice(0, 40)}”` : "Type your place above"}
           </button>
           <a href={msg} target="_blank" rel="noopener" className="btn btn-outline">Ask on WhatsApp</a>

@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { QUIET_PATHS } from "@/components/WhatsAppFab";
 import { ES_CONSULT, ES_IV, langOf } from "@/lib/lang";
 import { IV_GROUP } from "@/lib/ivtherapy";
+import { PHARMACY_PROMO } from "@/lib/promo";
+import { usePromo } from "@/lib/use-promo";
 import { SITE } from "@/lib/site";
 import { MEDICAL_PRICES } from "@/lib/team";
 
@@ -26,17 +28,25 @@ const OFFERS = {
     { text: `Videoconsulta · $${MEDICAL_PRICES.video} USD`, href: `${ES_CONSULT}#book-video`, icon: "video" },
   ],
 } as const;
+/** Pharmacy promotion (lib/promo): first offer while it runs, gone by itself after the end date. */
+const PROMO = {
+  en: { text: `${PHARMACY_PROMO.pct}% off pharmacy orders · December only`, href: "/pharmacy-delivery-cabo-san-lucas", icon: "tag" },
+  es: { text: `${PHARMACY_PROMO.pct}% de descuento en farmacia · solo diciembre`, href: "/es", icon: "tag" },
+} as const;
 
 const ICON: Record<string, string> = {
   truck: "M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14M7 18a2 2 0 1 0 0 .01M17 18a2 2 0 1 0 0 .01",
   users: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
+  tag: "M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.41l8.83 8.83a2 2 0 0 0 2.83 0l7.17-7.17a2 2 0 0 0 0-2.83zM7.5 7.5h.01",
   video: "m16 13 5.22 3.48a.5.5 0 0 0 .78-.42V7.87a.5.5 0 0 0-.75-.43L16 10.5M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2",
 };
 
 export function OfferRail() {
   const path = usePathname() ?? "/";
   const es = langOf(path) === "es";
-  const offers = OFFERS[es ? "es" : "en"];
+  const promo = usePromo();
+  const base = OFFERS[es ? "es" : "en"];
+  const offers = promo ? [PROMO[es ? "es" : "en"], ...base] : base;
   const [i, setI] = useState(0);
   // Reduced motion: paused from the start (the visitor can still press Play)
   const reduced = useSyncExternalStore((cb) => { const m = matchMedia("(prefers-reduced-motion: reduce)"); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); },

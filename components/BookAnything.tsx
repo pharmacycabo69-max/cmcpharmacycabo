@@ -8,6 +8,10 @@ import { DoctorWizard } from "@/components/DoctorWizard";
 import { HashDialog } from "@/components/HashDialog";
 import { StickyActions, WizardHeader } from "@/components/WizardParts";
 import { IV_DRIPS, IV_GROUP } from "@/lib/ivtherapy";
+import { PHARMACY_PROMO } from "@/lib/promo";
+import { usePromo } from "@/lib/use-promo";
+import { readStay, saveStay, useStay } from "@/lib/stay";
+import { ZONES } from "@/lib/booking";
 import { SITE } from "@/lib/site";
 import { MEDICAL_PRICES } from "@/lib/team";
 import { useT } from "@/lib/use-t";
@@ -36,6 +40,8 @@ export function BookAnything({ label, className, start = "", videoPay }: { label
 function Engine({ close, start, videoPay }: { close: () => void; start: Pick; videoPay: boolean }) {
   const { es } = useT();
   const [pick, setPickRaw] = useState<Pick>(start);
+  const stay = useStay();
+  const promo = usePromo();
   // Same funnel event as the service pages (no content, only the service): the engine itself is not a booking
   const setPick = (p: Pick) => { setPickRaw(p); if (p === "doctor") trackOnce("begin-home-visit", "begin_booking", { service: "home-visit" }); if (p === "iv") trackOnce("begin-iv", "begin_booking", { service: "iv" }); };
   const back = (
@@ -53,10 +59,18 @@ function Engine({ close, start, videoPay }: { close: () => void; start: Pick; vi
     { k: "link", href: "/lab-tests-imaging", t: es ? "Laboratorio e imagen" : "Lab tests & imaging", s: es ? "Análisis, rayos X y ultrasonido." : "Blood work, X-ray and ultrasound.", price: es ? "Cotización" : "Quote" },
     { k: "link", href: "/international-insurance", t: es ? "Seguro de viaje" : "Travel insurance", s: es ? "Pólizas de EE. UU. y Canadá, sujetas a verificación." : "US & Canadian policies, subject to verification.", price: es ? "Verificación" : "Check" },
   ];
+  const zoneOf = (z: string) => { const x = ZONES.find((y) => y.id === z); return x ? (es ? x.es : x.label) : ""; };
   return (
     <>
       <WizardHeader eyebrow={es ? "CMC Pharmacy Cabo · Solicitudes y reservas" : "CMC Pharmacy Cabo · Requests & bookings"} title={es ? "¿Qué necesitas?" : "What do you need?"} step={0} total={1} onClose={close} />
       <div className="p-6">
+        {stay && (
+          <p className="mb-3 flex flex-wrap items-center gap-x-2 rounded-xl border border-teal-200 bg-brand-soft px-4 py-2.5 text-sm text-slate-700">
+            <span>{es ? "Tu estancia:" : "Your stay:"} <strong className="text-navy">{stay.name}</strong>{stay.zone ? ` · ${zoneOf(stay.zone)}` : ""}</span>
+            <button type="button" onClick={() => saveStay(null)} className="min-h-9 font-semibold text-slate-500 underline hover:text-red-700">{es ? "Cambiar" : "Change"}</button>
+          </p>
+        )}
+        {promo && <p className="mb-3 rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-white">{es ? `${PHARMACY_PROMO.pct}% de descuento en farmacia este mes` : `${PHARMACY_PROMO.pct}% off pharmacy orders this month`}</p>}
         <ul className="grid gap-2">
           {OPTIONS.map((o) => {
             const body = (
@@ -83,14 +97,18 @@ function Engine({ close, start, videoPay }: { close: () => void; start: Pick; vi
 function Pharmacy({ close }: { close: () => void }) {
   const { es } = useT();
   const [list, setList] = useState("");
-  const [area, setArea] = useState(AREAS[0]);
-  const [place, setPlace] = useState("");
+  // Stay chosen in the hotel finder: area and place come pre-filled (only in this browser)
+  const [stay] = useState(readStay);
+  const promo = usePromo();
+  const [area, setArea] = useState(() => AREAS[Math.max(0, ZONES.findIndex((z) => z.id === stay?.zone))]);
+  const [place, setPlace] = useState(stay?.name.slice(0, 80) ?? "");
   const ok = list.trim().length >= 2;
   const text = [
     es ? "Hola, quiero pedir a domicilio:" : "Hi! Pharmacy delivery request:",
     ...list.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => `• ${l}`),
     "",
     `${es ? "Entrega" : "Delivery"}: ${place.trim() ? `${place.trim()}, ` : ""}${area}`,
+    ...(promo ? [es ? `Promo: ${PHARMACY_PROMO.pct}% en farmacia este mes` : `Promo: ${PHARMACY_PROMO.pct}% off pharmacy this month`] : []),
     es ? "¿Me confirman disponibilidad, total y hora de entrega?" : "Please confirm availability, total and delivery time.",
   ].join("\n");
   const wa = `${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
@@ -113,6 +131,7 @@ function Pharmacy({ close }: { close: () => void }) {
         <p className="mt-4 rounded-lg bg-brand-soft px-3 py-2.5 text-[13px] leading-relaxed text-navy">
           {es ? "No pagas nada ahora. Un farmacéutico confirma disponibilidad, receta (si aplica), total y hora de entrega por WhatsApp." : "You pay nothing now. A pharmacist confirms availability, prescription needs, the total and delivery time on WhatsApp."}
           {" "}{es ? `Envío gratis desde $${SITE.freeDeliveryFrom} USD.` : `Free delivery from $${SITE.freeDeliveryFrom} USD.`}
+          {promo && <strong className="block pt-1">{es ? `${PHARMACY_PROMO.pct}% de descuento este mes: se aplica al total que te confirmamos.` : `${PHARMACY_PROMO.pct}% off this month: applied to the total we confirm.`}</strong>}
         </p>
         <p className="mt-3 text-[13px] text-slate-600">
           {es ? "¿Prefieres buscar en el catálogo o enviar tus datos por formulario?" : "Prefer to browse the catalog or use the full form?"}{" "}

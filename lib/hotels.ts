@@ -38,3 +38,35 @@ export const HOTEL_ZONE: Record<string, ZoneId> = {
 };
 
 export const hotelZone = (slug: string): ZoneId | "" => HOTEL_ZONE[slug] ?? "";
+
+/** Display name of each hotel page (same as hotelName(page.title)); used by the Concierge, which runs in the browser. */
+export const HOTEL_NAME: Record<string, string> = {
+  "pharmacy-near-breathless-cabo-san-lucas-resort": "Breathless Cabo San Lucas Resort & Spa",
+  "pharmacy-near-esperanza-auberge-resort-cabo": "Esperanza, an Auberge Resort",
+  "pharmacy-near-garza-blanca-resort-los-cabos": "Garza Blanca Resort & Spa Los Cabos",
+  "pharmacy-near-grand-solmar-lands-end-cabo": "Grand Solmar Land’s End Resort",
+  "pharmacy-near-hard-rock-hotel-los-cabos": "Hard Rock Hotel Los Cabos",
+  "pharmacy-near-hilton-los-cabos-beach-golf": "Hilton Los Cabos Beach & Golf Resort",
+  "pharmacy-near-riu-palace-cabo-san-lucas": "Hotel Riu Palace Cabo San Lucas",
+  "pharmacy-near-hyatt-ziva-los-cabos": "Hyatt Ziva Los Cabos",
+  "pharmacy-near-le-blanc-spa-resort-los-cabos": "Le Blanc Spa Resort Los Cabos",
+  "pharmacy-near-marquis-los-cabos-resort": "Marquis Los Cabos Resort",
+  "pharmacy-near-me-cabo-hotel": "ME Cabo by Meliá",
+  "pharmacy-near-nobu-hotel-los-cabos": "Nobu Hotel Los Cabos",
+  "pharmacy-near-one-only-palmilla-cabo": "One&Only Palmilla",
+  "pharmacy-near-pueblo-bonito-pacifica-cabo": "Pueblo Bonito Pacifica Resort",
+  "pharmacy-delivery-pueblo-bonito-sunset-beach-pedregal": "Pueblo Bonito Sunset Beach",
+  "pharmacy-near-waldorf-astoria-pedregal-cabo": "Waldorf Astoria Los Cabos Pedregal",
+  "pharmacy-near-bahia-hotel-cabo-san-lucas-marina-delivery": "Bahia Hotel Cabo San Lucas",
+  "pharmacy-near-barcelo-gran-faro-los-cabos-hotel-delivery": "Barceló Gran Faro Los Cabos",
+  "pharmacy-near-cabo-azul-resort-fast-delivery-san-jose-del-cabo": "Cabo Azul Resort",
+  "pharmacy-near-chileno-bay-resort-auberge-collection-cabo": "Chileno Bay Resort",
+  "pharmacy-near-dreams-los-cabos-resort-fast-delivery": "Dreams Los Cabos Resort",
+  "pharmacy-near-hacienda-del-mar-los-cabos-cabo-del-sol": "Hacienda del Mar Los Cabos",
+  "pharmacy-near-hotel-tesoro-los-cabos-marina-delivery": "Hotel Tesoro Los Cabos",
+  "pharmacy-near-las-ventanas-al-paraiso-premium-pharmacy-service": "Las Ventanas al Paraiso",
+  "pharmacy-near-montage-los-cabos-resort-luxury-delivery-santa-maria-bay": "Montage Los Cabos Resort",
+  "pharmacy-near-sandos-finisterra-los-cabos-fast-delivery": "Sandos Finisterra Los Cabos",
+  "pharmacy-near-secrets-puerto-los-cabos-fast-delivery-adults-only": "Secrets Puerto Los Cabos",
+  "pharmacy-near-the-cape-hotel-cabo-san-lucas-delivery": "The Cape Hotel Cabo San Lucas",
+};
