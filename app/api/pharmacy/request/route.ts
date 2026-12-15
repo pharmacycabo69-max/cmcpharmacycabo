@@ -2,6 +2,7 @@ import { products, money } from "@/lib/products";
 import { SITE } from "@/lib/site";
 import { digest } from "@/lib/pay";
 import { notifyConfigured, notifyTeam } from "@/lib/notify";
+import { promoNote } from "@/lib/promo";
 
 /**
  * POST /api/pharmacy/request — registers a pharmacy order request with the team (email) under the client's reference.
@@ -40,6 +41,7 @@ export async function POST(req: Request) {
     "", `Name: ${s("name")}`, `Phone: ${s("phone", 40)}`, `Delivery: ${s("place", 300)}, ${s("area", 40)}`, `When: ${s("window", 60)}`,
     rx ? `Prescription: ${s("rx", 10) === "have" ? "client has one (photo by WhatsApp)" : "client needs a doctor consultation"}` : "",
     s("instructions", 300) ? `Delivery instructions: ${s("instructions", 300)}` : "",
+    promoNote(),
     "", "Status: REQUEST RECEIVED — not confirmed, nothing charged.",
     `Next: confirm stock, prescription, total (free delivery from $${SITE.freeDeliveryFrom}) and ETA with the client on WhatsApp before charging.`,
   ].filter((l, i, a) => l !== "" || (i > 0 && a[i - 1] !== ""));

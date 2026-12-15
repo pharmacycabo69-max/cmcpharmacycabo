@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { BookAnything } from "@/components/BookAnything";
+import { PromoBanner } from "@/components/PromoBanner";
 import { BookDripButton } from "@/components/BookDripButton";
 import { ConciergeNudge } from "@/components/Concierge";
 import { HeroSearch } from "@/components/HeroSearch";
@@ -57,6 +58,7 @@ export default function Inicio() {
               <Link href={ES_IV} className="btn btn-navy !py-3.5">Sueros a domicilio</Link>
               <Link href={ES_DOCTOR} className="btn btn-outline !py-3.5">Médico a domicilio</Link>
             </div>
+            <PromoBanner es className="mt-4" />
             <p className="mt-4 text-sm text-slate-500">El catálogo de farmacia está en inglés por ahora; las reservas de médico y suero ya están en español. También te atendemos en español por WhatsApp ({SITE.whatsappDisplay}) o teléfono ({SITE.phone}).</p>
           </div>
           <div className="relative aspect-[4/3.4] overflow-hidden rounded-[2rem] shadow-2xl shadow-navy/20">

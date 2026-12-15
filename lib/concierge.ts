@@ -7,8 +7,15 @@ import { ES_CONSULT, ES_DOCTOR, ES_IV } from "@/lib/lang";
 import { IV_GROUP } from "@/lib/ivtherapy";
 import { SITE } from "@/lib/site";
 import { MEDICAL_PRICES } from "@/lib/team";
+import { ZONES, type PlaceId, type ZoneId } from "@/lib/booking";
+import { HOTEL_NAME, HOTEL_ZONE } from "@/lib/hotels";
+import { EXTRA_PLACES } from "@/lib/places";
+import { PHARMACY_PROMO, promoActive } from "@/lib/promo";
 
-export type Intent = "start" | "pharm" | "search" | "photo" | "doctor" | "video" | "iv" | "group" | "hotel" | "hours" | "rx" | "book" | "insurance" | "lab" | "medical" | "emergency" | "help";
+/** A place from our own lists (hotel pages, lib/places) recognised in what the visitor typed. */
+export type Found = { name: string; zone: ZoneId | ""; slug?: string; place: PlaceId; regional: boolean };
+
+export type Intent = "start" | "promo" | "stores" | "place" | "pharm" | "search" | "photo" | "doctor" | "video" | "iv" | "group" | "hotel" | "hours" | "rx" | "book" | "insurance" | "lab" | "medical" | "emergency" | "help";
 type L = "en" | "es";
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
@@ -37,9 +44,52 @@ export function productTerm(q: string): string {
   return t.length >= 3 && t.length <= 40 && /[a-z]/.test(t) ? t : "";
 }
 
-export function route(q: string): { intent: Intent; people: number; term: string } {
+const GENERIC = new Set(["pharmacy", "near", "delivery", "the", "los", "cabo", "cabos", "san", "lucas", "jose", "del", "resort", "resorts", "hotel", "beach", "golf", "spa", "collection", "auberge", "and", "bay", "an", "by", "al"]);
+const words = (s: string) => norm(s).replace(/&/g, " ").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+const tokens = (s: string) => words(s).filter((w) => w.length >= 3 && !GENERIC.has(w));
+/** Short ways guests name a hotel that the token rule misses. */
+const ALIAS: Record<string, string[]> = { "pharmacy-near-me-cabo-hotel": ["me cabo", "me by melia"], "pharmacy-near-one-only-palmilla-cabo": ["one only", "palmilla resort"], "pharmacy-near-the-cape-hotel-cabo-san-lucas-delivery": ["the cape"] };
+const PAGES = Object.entries(HOTEL_NAME).map(([slug, name]) => ({ slug, name, zone: HOTEL_ZONE[slug] ?? "", t: tokens(name) }));
+
+/**
+ * The hotel, villa area or destination the visitor names, from our own lists only. "ambiguous" when the words fit
+ * several hotels (e.g. "Pueblo Bonito"): the guide then offers the hotel finder instead of guessing.
+ */
+export function findPlace(q: string): Found | "ambiguous" | null {
+  const w = new Set(words(q));
+  const flat = ` ${[...words(q)].join(" ")} `;
+  const score = (p: (typeof PAGES)[number]) => {
+    if ((ALIAS[p.slug] ?? []).some((a) => flat.includes(` ${words(a).join(" ")} `))) return 9;
+    const hit = p.t.filter((x) => w.has(x)).length;
+    // the first distinctive word plus a second one, or a single distinctive word long enough to be a name
+    return w.has(p.t[0]) && (hit >= 2 || p.t.length === 1 || p.t[0].length >= 5) ? hit : 0;
+  };
+  const ranked = PAGES.map((p) => ({ p, s: score(p) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
+  if (ranked.length > 1 && ranked[0].s === ranked[1].s) return "ambiguous";
+  if (ranked.length) { const p = ranked[0].p; return { name: p.name, zone: p.zone, slug: p.slug, place: "hotel", regional: false }; }
+  const extra = EXTRA_PLACES.map((p) => ({ p, core: words(p.name.split(/,| \(/)[0]).join(" ").replace(/ (condos|villas)$/, "") }))
+    .filter((x) => x.core.length >= 4 && flat.includes(` ${x.core} `)).sort((a, b) => b.core.length - a.core.length)[0];
+  return extra ? { name: extra.p.name, zone: extra.p.zone, place: extra.p.place, regional: extra.p.kind === "regional" } : null;
+}
+
+export function route(q: string): { intent: Intent; people: number; term: string; found: Found | null } {
   const r = routeIntent(q);
-  return { ...r, term: r.intent === "pharm" || r.intent === "search" ? productTerm(q) : "" };
+  // A place we know, asked together with a service word or alone ("Nobu", "do you deliver to Pedregal?"): answer about it
+  const f = r.intent === "emergency" || r.intent === "medical" || r.intent === "group" ? null : findPlace(q);
+  const open = ["hotel", "pharm", "help", "search", "hours", "book", "start"].includes(r.intent);
+  if (f === "ambiguous" && open) return { ...r, intent: "hotel", term: "", found: null };
+  if (f && f !== "ambiguous" && open) return { ...r, intent: "place", term: "", found: f };
+  return { ...r, term: r.intent === "pharm" || r.intent === "search" ? productTerm(q) : "", found: null };
+}
+
+/** Answer about a recognised place: zone and what we can do there; regional destinations are not promised. */
+export function placeMessage(f: Found, l: L): string {
+  const es = l === "es";
+  const z = ZONES.find((x) => x.id === f.zone);
+  if (f.regional) return es ? `${f.name} está fuera de nuestra zona habitual de entrega. Escríbenos por WhatsApp y te decimos qué podemos coordinar.` : `${f.name} is outside our usual delivery area. Message us on WhatsApp and we'll tell you what we can arrange.`;
+  return es
+    ? `Sí, entregamos en ${f.name}${z ? ` (${z.es})` : ""}, todos los días de 8 am a 11:30 pm. El punto de entrega depende de las reglas del lugar (lobby, recepción o caseta). Guárdalo y lo usamos para farmacia, sueros y médico.`
+    : `Yes, we deliver to ${f.name}${z ? ` (${z.label})` : ""}, every day 8 am – 11:30 pm. The hand-over point depends on the property's rules (lobby, front desk or gate). Save it and we use it for pharmacy, IV and doctor bookings.`;
 }
 
 function routeIntent(q: string): { intent: Intent; people: number } {
@@ -48,6 +98,8 @@ function routeIntent(q: string): { intent: Intent; people: number } {
   const people = Math.min(IV_GROUP.max, Math.max(IV_GROUP.min, n || IV_GROUP.min));
   const is = (re: RegExp) => re.test(s);
   if (is(/^(hi|hello|hey|hola|buenas|buenos dias|good (morning|afternoon|evening)|thanks|thank you|gracias|ok|okay)\W*$/)) return { intent: "start", people };
+  if (is(/descuento|discount|promo|coupon|cupon|offer|oferta|sale\b|rebaja/)) return { intent: "promo", people };
+  if (is(/sucursal|branch|stores?\b|tiendas?\b|location|\brmc\b|ocean|celeste|embarcadero|gali|mercado marina|walk.?in/)) return { intent: "stores", people };
   if (is(/emergenc|urgenc|911|chest pain|dolor de pecho|can.?t breathe|no puedo respirar|unconscious|inconsciente|bleeding|sangrado|overdose|sobredosis/)) return { intent: "emergency", people };
   if (is(/dos(e|is|age|ing)|symptom|sintoma|diagnos|pain|dolor|fever|fiebre|rash|infecci|which (medicine|pill)|que (medicina|pastilla)|interac|pregnan|embaraz|side effect|efecto secundario/)) return { intent: "medical", people };
   if (is(/group|grupo|friends|amigos|wedding|boda|bachelor|despedida/) || (n >= 3 && is(/iv|drip|suero|people|personas/))) return { intent: "group", people };
@@ -70,6 +122,11 @@ export function message(intent: Intent, l: L, people: number = IV_GROUP.min): st
   const t = (en: string, es: string) => (l === "es" ? es : en);
   switch (intent) {
     case "start": return t("What can I help you arrange?", "¿Qué te ayudo a organizar?");
+    case "promo": return promoActive()
+      ? t(`This month: ${PHARMACY_PROMO.pct}% off pharmacy orders (until Dec 31). The pharmacist applies it to the total confirmed with you. Free delivery from $${SITE.freeDeliveryFrom} USD.`, `Este mes: ${PHARMACY_PROMO.pct}% de descuento en farmacia (hasta el 31 de diciembre). El farmacéutico lo aplica al total que te confirma. Envío gratis desde $${SITE.freeDeliveryFrom} USD.`)
+      : t(`Free pharmacy delivery from $${SITE.freeDeliveryFrom} USD.`, `Envío gratis en farmacia desde $${SITE.freeDeliveryFrom} USD.`);
+    case "stores": return t("Five pharmacies in Cabo San Lucas: Ocean Pharmacy (marina), Celeste Pharmacy (downtown) and RMC Pharmacy at Plaza Gali, Plaza Embarcadero and Mercado Marina (open 24 hours). Hotel delivery comes from them.", "Cinco farmacias en Cabo San Lucas: Ocean Pharmacy (marina), Celeste Pharmacy (centro) y RMC Pharmacy en Plaza Gali, Plaza Embarcadero y Mercado Marina (abierta 24 horas). Las entregas a hoteles salen de ellas.");
+    case "place": return t("Tell me your hotel or area.", "Dime tu hotel o zona.");
     case "pharm": return t(`Search the pharmacy, send a box photo or a list. A pharmacist confirms stock, price and delivery time before you pay. Free delivery from $${SITE.freeDeliveryFrom} USD.`, `Busca en la farmacia, manda foto de la caja o una lista. Un farmacéutico confirma existencia, precio y tiempo de entrega antes de cobrar. Envío gratis desde $${SITE.freeDeliveryFrom} USD.`);
     case "search": return t("Here it is in our catalog. Add it to your request: a pharmacist confirms stock, price and delivery time before you pay.", "Aquí está en nuestro catálogo. Agrégalo a tu solicitud: un farmacéutico confirma existencia, precio y tiempo de entrega antes de cobrar.");
     case "hours": return t("Hotel delivery and visits: every day, 8 am – 11:30 pm; we confirm the estimated time when you order. Walk-in stores have their own hours (Mercado Marina is open 24 hours).", "Entregas y visitas: todos los días de 8 am a 11:30 pm; te confirmamos el tiempo estimado al pedir. Las sucursales tienen su propio horario (Mercado Marina abre 24 horas).");
@@ -91,8 +148,17 @@ export function message(intent: Intent, l: L, people: number = IV_GROUP.min): st
 
 export type Action = { key: string; label: string; href: string; external?: boolean };
 
-export function actions(intent: Intent, l: L, term = ""): Action[] {
+export function actions(intent: Intent, l: L, term = "", found: Found | null = null): Action[] {
   const es = l === "es";
+  if (intent === "place" && found) {
+    if (found.regional) return [{ key: "ask", label: es ? "Preguntar por WhatsApp" : "Ask on WhatsApp", external: true, href: `${SITE.whatsapp}?text=${encodeURIComponent(es ? `¡Hola! Me hospedo en ${found.name}. ¿Pueden entregar medicamentos o enviar un médico?` : `Hi! I'm staying in ${found.name}. Can you deliver medicine or send a doctor there?`)}` }];
+    return [
+      { key: "stay", label: es ? "Pedir farmacia aquí" : "Order pharmacy here", href: "/shop" },
+      { key: "stay-iv", label: es ? "Sueros" : "IV Therapy", href: `${es ? ES_IV : "/iv-therapy"}#drips` },
+      { key: "stay-doctor", label: es ? "Médico" : "Home Doctor", href: `${es ? ES_DOCTOR : "/hotel-doctor-cabo"}#book-home-visit` },
+      ...(found.slug ? [{ key: "stay-page", label: es ? "Página del hotel" : "Hotel page", href: `/${found.slug}` }] : []),
+    ];
+  }
   const A: Record<string, Action> = {
     search: { key: "search", label: es ? `Buscar “${term}”` : `Search “${term}”`, href: `/search?q=${encodeURIComponent(term)}` },
     book: { key: "book", label: es ? "Solicitar o reservar" : "Request or book", href: es ? "/es#book" : "/#book" },
@@ -112,6 +178,9 @@ export function actions(intent: Intent, l: L, term = ""): Action[] {
   };
   const keys: Record<Intent, string[]> = {
     start: ["book", "pharmacy", "doctor", "iv", "photo", "group"],
+    promo: ["pharmacy", "book", "photo"],
+    stores: ["stores", "book", "hotel"],
+    place: ["hotel"],
     pharm: [...(term ? ["search"] : []), "book", "pharmacy", "photo", "stores"],
     search: [...(term ? ["search"] : []), "book", "photo", "request"],
     hours: ["book", "stores", "hotel"],

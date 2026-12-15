@@ -46,7 +46,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const [opened] = useState(() => ({ from: location.pathname, open: location.hash.slice(1) })); // where the server sends the client back
   const [stay] = useState(readStay); // hotel chosen on a hotel page: area, place and address come pre-filled
   const [zone, setZone] = useState(d?.zone || start?.zone || stay?.zone || "");
-  const [place, setPlace] = useState(d?.place || start?.place || (stay?.slug ? "hotel" : ""));
+  const [place, setPlace] = useState(d?.place || start?.place || stay?.place || (stay?.slug ? "hotel" : ""));
   const [date, setDate] = useState(d?.date ?? "");
   const [time, setTime] = useState(d?.time ?? "");
   const [f, setF] = useState<Form>(() => { const f0 = d?.f ?? EMPTY; return f0.loc || !stay ? f0 : { ...f0, loc: stay.name }; });

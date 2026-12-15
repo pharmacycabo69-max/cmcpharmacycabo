@@ -6,10 +6,13 @@ import { HeroSearch } from "@/components/HeroSearch";
 import { HotelFinder } from "@/components/HotelFinder";
 import { IconArrow, IconPill } from "@/components/Icons";
 import { ProductCard } from "@/components/ProductCard";
+import { PromoBanner } from "@/components/PromoBanner";
+import { StoreCard } from "@/components/StoreCard";
 import { StickyBar } from "@/components/StickyBar";
 import { categoryContent } from "@/lib/category-content";
 import { deliveryAreas, hotelName } from "@/lib/content";
 import { hotelZone } from "@/lib/hotels";
+import { EXTRA_PLACES } from "@/lib/places";
 import { LOCATIONS } from "@/lib/locations";
 import { categoryBySlug, products } from "@/lib/products";
 import { JsonLd, faqSchema, orgId } from "@/lib/seo";
@@ -50,10 +53,17 @@ const FAQ = [
   { q: "How much is delivery?", a: `Delivery is free on orders of $${SITE.freeDeliveryFrom} USD or more. For smaller orders the pharmacist tells you the delivery fee with the total, before you pay.` },
   { q: "Can I order with a photo?", a: "Yes. Send a photo of the box, the label or your prescription on WhatsApp, or type the name. Please don't send card numbers or medical documents in the first message." },
   { q: "Do I need a prescription?", a: `Only for antibiotics and controlled medicines, as Mexican law requires. If you need one, an English-speaking doctor can see you by video ($${MEDICAL_PRICES.video}) or at your hotel ($${MEDICAL_PRICES.hotel}); the doctor decides what is appropriate.` },
+  { q: "Do you deliver to villas and Airbnb rentals?", a: "Yes. We deliver to villas, vacation rentals, condos and homes in Pedregal, Médano, El Tezal, Cabo del Sol, Cabo Real, Palmilla, Querencia, Costa Azul, Puerto Los Cabos and the rest of our delivery area. Gated communities usually ask us to meet you at the gate." },
+  { q: "Which hotels do you deliver to?", a: "Hotels and resorts in Cabo San Lucas (Médano Beach, the Marina and the Pacific side), along the Tourist Corridor and in San José del Cabo. Search your hotel on this page; if it is not listed, type it and we confirm. Hotel names only describe where we deliver: we are not affiliated with them." },
+  { q: "Where does my order come from?", a: `From the ${LOCATIONS.length} pharmacies in Cabo San Lucas we work with: Ocean Pharmacy, Celeste Pharmacy and the RMC Pharmacy stores at Plaza Gali, Plaza Embarcadero and Mercado Marina. You can also walk in.` },
+  { q: "Do you deliver to Todos Santos, La Paz or the East Cape?", a: "Those are outside our usual delivery area. Message us on WhatsApp first and we tell you what we can arrange; we never promise a delivery there before confirming." },
   { q: "Is this an emergency service?", a: "No. In an emergency, call 911 or go to the nearest hospital." },
 ];
+/** Neighborhoods named in the Service schema: places we deliver to (lib/places), not affiliations. */
+const AREAS_SERVED = EXTRA_PLACES.filter((p) => p.kind === "area").map((p) => p.name.replace(/ \(.*\)$/, "").replace(/ condos$/, ""));
 
 export default function PharmacyDelivery() {
+  const stores = [...LOCATIONS].sort((a, b) => Number(b.slug === "mercado-marina") - Number(a.slug === "mercado-marina"));
   const hotels = deliveryAreas().map((p) => ({ slug: p.slug, name: hotelName(p.title), zone: hotelZone(p.slug) })).sort((a, b) => a.name.localeCompare(b.name));
   const featured = FEATURED_IDS.map((id) => products.find((p) => p.id === id)).filter((p): p is NonNullable<typeof p> => !!p && !!p.img);
   const cats = CATS.map((s) => {
@@ -65,7 +75,11 @@ export default function PharmacyDelivery() {
   const service = {
     "@context": "https://schema.org", "@type": "Service", name: "Pharmacy delivery in Cabo San Lucas & San José del Cabo",
     serviceType: "Pharmacy delivery", url: abs(PATH), provider: { "@id": orgId },
-    areaServed: ["Cabo San Lucas", "San José del Cabo", "Tourist Corridor, Los Cabos"].map((name) => ({ "@type": "City", name })),
+    areaServed: [...["Cabo San Lucas", "San José del Cabo"].map((name) => ({ "@type": "City", name })), ...["Tourist Corridor, Los Cabos", ...AREAS_SERVED].map((name) => ({ "@type": "Place", name }))],
+    audience: { "@type": "Audience", audienceType: "Travelers staying in hotels, resorts, villas and vacation rentals" },
+    availableLanguage: ["English", "Spanish"],
+    offers: { "@type": "Offer", name: `Free delivery on orders of $${SITE.freeDeliveryFrom} USD or more`, price: "0", priceCurrency: "USD", eligibleTransactionVolume: { "@type": "PriceSpecification", minPrice: SITE.freeDeliveryFrom, priceCurrency: "USD" } },
+    brand: { "@type": "Brand", name: SITE.name, slogan: SITE.slogan.en },
     hoursAvailable: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: SITE.deliveryHours.opens, closes: SITE.deliveryHours.closes },
     description: DESCRIPTION,
   };
@@ -79,6 +93,7 @@ export default function PharmacyDelivery() {
           </div>
           <div className="px-4 pb-8 pt-4 lg:py-12 lg:pr-10">
             <div className="hidden lg:block"><Breadcrumbs items={[{ name: "Pharmacy delivery", href: PATH }]} /></div>
+            <p className="eyebrow mt-1 lg:mt-3">{SITE.slogan.en}</p>
             <h1 className="mt-1 font-display text-[clamp(1.75rem,1.3rem+2vw,3rem)] font-extrabold leading-[1.1] tracking-tight text-navy">Pharmacy delivery to hotels and villas in Cabo San Lucas</h1>
             <p className="mt-2 flex items-center gap-2 text-[15px] font-medium text-navy"><svg viewBox="0 0 24 24" className="h-5 w-5 text-brand" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>Daily 8 am – 11:30 pm · Cabo San Lucas, the Corridor and San José del Cabo</p>
             <HeroSearch area={false} className="mt-4" />
@@ -87,10 +102,8 @@ export default function PharmacyDelivery() {
               <a href={wa} target="_blank" rel="noopener" className="btn btn-outline min-h-12 justify-center">Send a photo on WhatsApp</a>
             </div>
             <p className="mt-3 rounded-[14px] bg-brand-soft px-4 py-3 text-sm leading-snug text-navy">A pharmacist confirms availability, the total and where to meet you <strong>before you pay</strong>. Sending a request never charges your card.</p>
-            <details className="band-dark group mt-3 rounded-[14px]">
-              <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 font-display text-[17px] font-bold">Staying at a resort? Find your hotel<span aria-hidden className="text-2xl text-teal-200 transition group-open:rotate-45">+</span></summary>
-              <div className="rounded-b-[14px] bg-white p-4 text-navy"><HotelFinder hotels={hotels} whatsapp={SITE.whatsapp} limit={4} /></div>
-            </details>
+            <PromoBanner className="mt-3" />
+            <a href="#find" className="band-dark mt-3 flex min-h-12 items-center justify-between gap-3 rounded-[14px] px-4 font-display text-[17px] font-bold">Staying at a hotel, villa or Airbnb? Find it<span aria-hidden className="text-2xl text-teal-200">↓</span></a>
             <p className="mt-3 text-sm text-slate-600"><b className="text-navy">Free delivery</b> on orders of ${SITE.freeDeliveryFrom} USD or more.</p>
           </div>
         </div>
@@ -100,6 +113,17 @@ export default function PharmacyDelivery() {
         <p className="min-w-0 flex-1 text-xs leading-tight min-[360px]:text-sm"><b className="block whitespace-nowrap text-navy">Free from ${SITE.freeDeliveryFrom}</b><span className="whitespace-nowrap text-slate-600">8 am–11:30 pm</span></p>
         <Link href="/shop" className="btn btn-primary !px-5">Browse pharmacy</Link>
       </StickyBar>
+
+      <section id="find" className="scroll-mt-20 bg-surface" aria-labelledby="find-h">
+        <div className="section !py-10">
+          <p className="eyebrow">Hotels · Villas · Airbnb</p>
+          <h2 id="find-h" className="h2 mt-1">Find your hotel, villa or Airbnb</h2>
+          <p className="mt-2 max-w-2xl text-slate-600">Type it or filter by area. We remember it on this device, so your pharmacy order, IV therapy and home doctor bookings start with your stay filled in.</p>
+          <div className="mt-6 rounded-[22px] border border-line bg-white p-4 shadow-sm sm:p-6">
+            <HotelFinder hotels={hotels} whatsapp={SITE.whatsapp} limit={9} />
+          </div>
+        </div>
+      </section>
 
       <section className="section !pt-10" aria-labelledby="cats">
         <h2 id="cats" className="h2">What travelers usually need</h2>
@@ -156,6 +180,15 @@ export default function PharmacyDelivery() {
               <p className="card p-4"><b className="block text-navy">San José del Cabo</b>No store there: a driver brings your order (<Link href="/pharmacy-delivery-san-jose-del-cabo-2" className="text-brand underline">San José delivery</Link>).</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="stores">
+        <p className="eyebrow">Walk in or get it delivered</p>
+        <h2 id="stores" className="h2 mt-1">Our {LOCATIONS.length} pharmacies in Cabo San Lucas</h2>
+        <p className="mt-2 max-w-2xl text-slate-600">Hotel deliveries come from the pharmacies we work with in Cabo San Lucas: Ocean Pharmacy, Celeste Pharmacy and the RMC Pharmacy stores. Each one has its own hours and address.</p>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {stores.map((l) => <StoreCard key={l.slug} l={l} />)}
         </div>
       </section>
 

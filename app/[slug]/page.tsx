@@ -13,13 +13,30 @@ import { InsuranceNotice } from "@/components/InsuranceNotice";
 import { Prose } from "@/components/Prose";
 import { allPages, deliveryAreas, getPage, hotelName, related } from "@/lib/content";
 import { guideProducts } from "@/lib/guide-products";
-import { JsonLd, articleSchema } from "@/lib/seo";
-import { SITE } from "@/lib/site";
+import { JsonLd, articleSchema, orgId } from "@/lib/seo";
+import { SITE, abs } from "@/lib/site";
+import { zoneLabel } from "@/lib/booking";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => allPages().map((p) => ({ slug: p.slug }));
 
 const isArea = (slug: string) => deliveryAreas().some((p) => p.slug === slug);
+/**
+ * Service schema of a hotel delivery page: what we do there (pharmacy delivery to guests, by the property's hand-over
+ * rules). The hotel is named as the place served, never as a partner; no rating, no promise of time or room delivery.
+ */
+const hotelService = (slug: string, hotel: string) => {
+  const zone = hotelZone(slug);
+  const city = zone === "sjd" ? "San José del Cabo" : "Cabo San Lucas";
+  return {
+    "@context": "https://schema.org", "@type": "Service", name: `Pharmacy delivery to ${hotel}`, serviceType: "Pharmacy delivery",
+    url: abs(`/${slug}`), provider: { "@id": orgId },
+    areaServed: [{ "@type": "Place", name: hotel, containedInPlace: { "@type": "City", name: city } }, ...(zone === "corridor" ? [{ "@type": "Place", name: `${zoneLabel(zone)}, Los Cabos` }] : [])],
+    hoursAvailable: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: SITE.deliveryHours.opens, closes: SITE.deliveryHours.closes },
+    availableLanguage: ["English", "Spanish"],
+    description: `Medicine and pharmacy products delivered to guests of ${hotel}, every day ${SITE.deliveryHours.label}. A pharmacist confirms availability and the total before you pay. Free delivery from $${SITE.freeDeliveryFrom} USD.`,
+  };
+};
 /** Article topic → product category it links to (internal linking + a path from reading to buying). */
 const SHOP_LINKS: [RegExp, string, string][] = [
   [/sunscreen|sunburn|sun-|beach|medano/i, "sun-care", "Sunscreen & sun care"],
@@ -126,7 +143,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const shop = isPost && !withProducts ? SHOP_LINKS.find(([re]) => re.test(slug)) : undefined;
   return (
     <>
-    {isArea(slug) && <AreaStrip name={hotelName(page.title)} slug={slug} />}
+    {isArea(slug) && <><AreaStrip name={hotelName(page.title)} slug={slug} /><JsonLd data={hotelService(slug, hotelName(page.title))} /></>}
     {isPost && (
       <div className="mx-auto max-w-3xl px-4 pt-8">
         <div className="aspect-[3/1] overflow-hidden rounded-3xl bg-slate-100 md:aspect-[21/9]">
