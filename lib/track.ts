@@ -4,8 +4,10 @@
 // folio, a payment, an area or a place. Do not import these two events into ad platforms.
 // service = a generic service id (home-visit, video, clinic-visit, iv, iv-clinic, pharmacy, lab, imaging),
 // zone = csl | sjd | corridor, modality = mobile | clinic, value = list price in USD, transaction_id = folio.
-export type TrackEvent = "iv_filter" | "iv_view" | "begin_booking" | "booking_request_sent" | "begin_checkout" | "medical_payment_confirmed" | "pharmacy_request_sent";
-export type TrackParams = { need?: string; item?: string; service?: string; zone?: string; modality?: string; value?: number; transaction_id?: string };
+export type TrackEvent = "iv_filter" | "iv_view" | "begin_booking" | "booking_request_sent" | "begin_checkout" | "medical_payment_confirmed" | "pharmacy_request_sent"
+  // Seasonal campaigns (lib/campaigns): only the campaign id, never a product, code typed, name or contact
+  | "seasonal_banner_view" | "seasonal_banner_click" | "coupon_copy" | "holiday_deal_click" | "seasonal_campaign_conversion";
+export type TrackParams = { need?: string; item?: string; service?: string; zone?: string; modality?: string; value?: number; transaction_id?: string; campaign?: string; placement?: string };
 
 const RULES: Record<string, RegExp> = {
   need: /^(flight|workout|nightout|wellness|glutathione)$/,
@@ -13,6 +15,8 @@ const RULES: Record<string, RegExp> = {
   service: /^(home-visit|video|clinic-visit|iv|iv-clinic|pharmacy|lab|imaging)$/,
   zone: /^(csl|sjd|corridor)$/,
   modality: /^(mobile|clinic)$/,
+  campaign: /^[a-z0-9-]{3,40}$/,
+  placement: /^(bar|home|pharmacy|shop|product)$/,
   transaction_id: /^CMC-([A-Z0-9]{6,12}|\d{6}-[A-Z2-9]{4})$/,
 };
 
