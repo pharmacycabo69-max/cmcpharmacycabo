@@ -7,6 +7,7 @@ import { HotelFinder } from "@/components/HotelFinder";
 import { IconArrow, IconPill } from "@/components/Icons";
 import { ProductCard } from "@/components/ProductCard";
 import { PromoBanner } from "@/components/PromoBanner";
+import { SeasonalCampaign } from "@/components/campaign/SeasonalCampaign";
 import { StoreCard } from "@/components/StoreCard";
 import { StickyBar } from "@/components/StickyBar";
 import { categoryContent } from "@/lib/category-content";
@@ -126,6 +127,7 @@ export default function PharmacyDelivery() {
       </section>
 
       <section className="section !pt-10" aria-labelledby="cats">
+        <SeasonalCampaign placement="pharmacy" className="mb-10" />
         <h2 id="cats" className="h2">What travelers usually need</h2>
         <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
           {cats.map((c) => (

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ShopView } from "@/components/ShopView";
 
-type SP = { q?: string; page?: string; sort?: string };
+type SP = { q?: string; page?: string; sort?: string; deals?: string };
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
   const sp = await searchParams;
@@ -11,7 +11,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     title: { absolute: title },
     description: "Browse pharmacy products by category, compare sizes and add items to a request. A pharmacist checks availability before payment.",
     alternates: { canonical: page > 1 ? `/shop?page=${page}` : "/shop" },
-    robots: sp.q || sp.sort ? { index: false, follow: true } : undefined,
+    robots: sp.q || sp.sort || sp.deals ? { index: false, follow: true } : undefined,
   };
 }
 

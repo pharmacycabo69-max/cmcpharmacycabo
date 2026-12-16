@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DealBadge } from "@/components/campaign/DealBadge";
 import { AddToRequest } from "@/components/AddToRequest";
 import { hasPrice, isControlled, isRx, money, type ProductSummary } from "@/lib/products";
 
@@ -53,7 +54,8 @@ export function ProductCard({ p }: { p: ProductSummary }) {
   const rx = isRx(p);
   return (
     <article className="card card-hover group relative flex flex-col overflow-hidden">
-      <div className="flex aspect-square items-center justify-center bg-white p-4">
+      <div className="relative flex aspect-square items-center justify-center bg-white p-4">
+        <DealBadge id={p.id} />
         {p.img ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.img} alt="" width={300} height={300} loading="lazy" decoding="async" className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.03]" />

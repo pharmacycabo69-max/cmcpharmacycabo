@@ -93,3 +93,6 @@ dialog.concierge[open] { animation: cmc-sheet 0.23s ease-out; }
 .prose-cmc th, .prose-cmc td { border: 1px solid #e2e8f0; padding: .6rem .8rem; text-align: left; }
 .prose-cmc blockquote { border-left: 3px solid var(--color-brand); padding-left: 1rem; color: #475569; }
 .prose-cmc strong { color: #0f172a; }
+
+/* Seasonal coupon (components/campaign/Coupon): ticket with round notches at the perforation and rounded corners */
+.ticket { border-radius: 18px; -webkit-mask: radial-gradient(circle 11px at 38% 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 11px at 38% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; mask: radial-gradient(circle 11px at 38% 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 11px at 38% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }

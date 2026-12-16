@@ -121,8 +121,9 @@ const travelRank = (p: ProductSummary) => {
   return i === -1 ? travelSets.length : i;
 };
 
-export function search({ q, cat, page = 1, sort }: { q?: string; cat?: number; page?: number; sort?: string }) {
+export function search({ q, cat, page = 1, sort, ids }: { q?: string; cat?: number; page?: number; sort?: string; ids?: number[] }) {
   let list = products;
+  if (ids) { const set = new Set(ids); list = list.filter((p) => set.has(p.id)); }
   if (cat) { const ids = categoryIds(cat); list = list.filter((p) => p.cats.some((c) => ids.has(c))); }
   if (q) { const t = queryTerms(q); list = list.filter((p) => matches(t, foldedName(p), p.sku)); }
   if (sort === "price-asc") list = [...list].sort((a, b) => (hasPrice(a) ? a.price : Infinity) - (hasPrice(b) ? b.price : Infinity));

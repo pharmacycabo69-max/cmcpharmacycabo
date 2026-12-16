@@ -8,6 +8,8 @@ import { readStay } from "@/lib/stay";
 import { zoneLabel } from "@/lib/booking";
 import { PHARMACY_PROMO, promoActive } from "@/lib/promo";
 import { usePromo } from "@/lib/use-promo";
+import { useCampaign } from "@/lib/use-campaign";
+import { isEligible } from "@/lib/campaigns";
 import { DoctorFirst } from "@/components/DoctorFirst";
 
 const WA_NUMBER = "5216242261023"; // bot line (V4 §4)
@@ -73,6 +75,7 @@ export function RequestView() {
   };
 
   const promo = usePromo();
+  const campaign = useCampaign();
   const hasRx = items.some((i) => i.rx);
   const priced = items.filter((i) => i.price > 0);
   const subtotal = priced.reduce((s, i) => s + i.price * i.qty, 0);
@@ -90,6 +93,8 @@ export function RequestView() {
     const s: Sent = { id: newRequestId(), createdAt: new Date().toISOString(), items, list: list.trim(), contact: { ...c, name: c.name.trim(), place: c.place.trim() }, opened: false };
     s.registered = await register(s);
     if (s.registered) trackOnce(`pharm-${s.id}`, "pharmacy_request_sent", { service: "pharmacy", transaction_id: s.id }); // no products, no personal data
+    // Seasonal campaign: a sent request with a participating product (or any request when the offer covers the whole pharmacy) (campaign id + reference only, no products)
+    if (s.registered && campaign && (campaign.eligibleProductIds.length === 0 ? items.length > 0 || !!list.trim() : items.some((i) => isEligible(campaign, i.id)))) trackOnce(`camp-${s.id}`, "seasonal_campaign_conversion", { campaign: campaign.id, transaction_id: s.id });
     save(s); setBusy(false); sending.current = false;
     window.scrollTo({ top: 0 });
   };

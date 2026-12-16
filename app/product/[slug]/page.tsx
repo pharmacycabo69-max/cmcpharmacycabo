@@ -5,6 +5,7 @@ import { AddToRequest } from "@/components/AddToRequest";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CareLinks } from "@/components/CareLinks";
 import { NoPhoto, ProductCard } from "@/components/ProductCard";
+import { DealBadge } from "@/components/campaign/DealBadge";
 import { HOUSEHOLD_PEST, categoryBySlug, getProduct, hasPrice, isControlled, isRx, money, products } from "@/lib/products";
 import { cleanCopy } from "@/lib/product-copy";
 import { JsonLd, orgId } from "@/lib/seo";
@@ -79,7 +80,8 @@ export default async function Product({ params }: Props) {
         <div className={p.images.length === 0 ? "hidden md:block" : "space-y-3"}>
           {p.images.length === 0 && <div className="rounded-xl border border-line p-4"><NoPhoto name={p.name} className="aspect-[4/3] w-full" /></div>}
           {p.images.slice(0, 1).map((i) => (
-            <div key={i.src} className="flex justify-center rounded-xl border border-line bg-white p-3 md:p-4">
+            <div key={i.src} className="relative flex justify-center rounded-xl border border-line bg-white p-3 md:p-4">
+              <DealBadge id={p.id} placement="product" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={i.src} alt={i.alt || p.name} width={600} height={600} loading="eager" fetchPriority="high" className="h-60 w-auto object-contain md:h-auto md:max-h-[460px]" />
             </div>

@@ -2,19 +2,24 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductCard } from "@/components/ProductCard";
 import { StayBar } from "@/components/StayBar";
+import { SeasonalCampaign } from "@/components/campaign/SeasonalCampaign";
+import { dealCampaign, discountLabel } from "@/lib/campaigns";
 import { categories, isIndexableCategory, search, topCategories, type Category } from "@/lib/products";
 import { categoryContent, relatedGuides } from "@/lib/category-content";
 import { JsonLd, faqSchema } from "@/lib/seo";
 import { SITE, abs } from "@/lib/site";
 
-type Params = { q?: string; page?: string; sort?: string };
+type Params = { q?: string; page?: string; sort?: string; deals?: string };
 
 export function ShopView({ base, params, category }: { base: string; params: Params; category?: Category }) {
-  const res = search({ q: params.q, cat: category?.id, page: Number(params.page) || 1, sort: params.sort });
+  // ?deals=<campaign id>: the participating products of a seasonal campaign (noindex; reached from the campaign only)
+  const deal = category ? undefined : dealCampaign(params.deals);
+  const res = search({ q: params.q, cat: category?.id, page: Number(params.page) || 1, sort: params.sort, ids: deal?.eligibleProductIds });
   const href = (page: number) => {
     const sp = new URLSearchParams();
     if (params.q) sp.set("q", params.q);
     if (params.sort) sp.set("sort", params.sort);
+    if (deal) sp.set("deals", deal.id);
     if (page > 1) sp.set("page", String(page));
     const qs = sp.toString();
     return qs ? `${base}?${qs}` : base;
@@ -51,6 +56,11 @@ export function ShopView({ base, params, category }: { base: string; params: Par
         <span className="text-slate-500">{res.total.toLocaleString()} items in the catalog · availability confirmed by a pharmacist</span>
       </p>
       <StayBar />
+      {deal && (
+        <p className="mt-4 rounded-xl border border-[#d4b26a]/60 bg-[#fbf7ee] px-4 py-3 text-sm text-navy">
+          <b>{deal.campaignName}:</b> {deal.eligibleProductIds.length} participating OTC products. Mention code <b className="font-display tracking-wider">{deal.couponCode}</b> in your request; the pharmacist applies {discountLabel(deal)} to the total confirmed with you. <Link href="/shop" className="font-semibold text-brand underline">All products</Link>
+        </p>
+      )}
       {content && (
         <p className="mt-4 hidden max-w-3xl text-[15px] leading-relaxed text-slate-700 md:block">{content.intro[0]}</p>
       )}
@@ -77,6 +87,8 @@ export function ShopView({ base, params, category }: { base: string; params: Par
           {res.items.map((p) => <ProductCard key={p.id} p={p} />)}
         </div>
       )}
+
+      {!params.q && res.page === 1 && <SeasonalCampaign placement="shop" className="mt-10" />}
 
       {res.pages > 1 && (
         <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-4 text-sm">

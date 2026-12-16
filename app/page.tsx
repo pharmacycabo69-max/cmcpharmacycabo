@@ -11,6 +11,7 @@ import { IconArrow, IconBuilding, IconCamera, IconCard, IconFlask, IconList, Ico
 import { PostCover } from "@/components/PostCover";
 import { ProductCard } from "@/components/ProductCard";
 import { RmcStoreLinks } from "@/components/RmcStores";
+import { SeasonalCampaign } from "@/components/campaign/SeasonalCampaign";
 import { StoreCard } from "@/components/StoreCard";
 import { categoryContent } from "@/lib/category-content";
 import { videoPaymentsEnabled } from "@/lib/booking";
@@ -204,6 +205,7 @@ export default function Home() {
             <li key={c!.slug}><Link href={`/product-category/${c!.slug}`} className="card card-hover flex h-full items-center justify-between gap-2 px-4 py-3.5 text-sm font-semibold text-navy">{(h ?? c!.name).replace(/ in Cabo$/, "")}<IconArrow className="h-4 w-4 shrink-0 text-brand" /></Link></li>
           ))}
         </ul>
+        <SeasonalCampaign placement="home" className="mt-8" />
         <ul className="no-scrollbar -mx-4 mt-8 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-4">
           {featured.map((p) => <li key={p.id} className="w-48 shrink-0 snap-start sm:w-56"><ProductCard p={p} /></li>)}
         </ul>
