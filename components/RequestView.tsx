@@ -93,8 +93,8 @@ export function RequestView() {
     const s: Sent = { id: newRequestId(), createdAt: new Date().toISOString(), items, list: list.trim(), contact: { ...c, name: c.name.trim(), place: c.place.trim() }, opened: false };
     s.registered = await register(s);
     if (s.registered) trackOnce(`pharm-${s.id}`, "pharmacy_request_sent", { service: "pharmacy", transaction_id: s.id }); // no products, no personal data
-    // Seasonal campaign: a sent request with a participating product (campaign id + reference only, no products)
-    if (s.registered && campaign && items.some((i) => isEligible(campaign, i.id))) trackOnce(`camp-${s.id}`, "seasonal_campaign_conversion", { campaign: campaign.id, transaction_id: s.id });
+    // Seasonal campaign: a sent request with a participating product (or any request when the offer covers the whole pharmacy) (campaign id + reference only, no products)
+    if (s.registered && campaign && (campaign.eligibleProductIds.length === 0 ? items.length > 0 || !!list.trim() : items.some((i) => isEligible(campaign, i.id)))) trackOnce(`camp-${s.id}`, "seasonal_campaign_conversion", { campaign: campaign.id, transaction_id: s.id });
     save(s); setBusy(false); sending.current = false;
     window.scrollTo({ top: 0 });
   };

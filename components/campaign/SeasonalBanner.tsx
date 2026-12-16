@@ -42,7 +42,7 @@ export function SeasonalBanner({ placement, art, className = "" }: { placement: 
           <p className="text-[11px] font-bold uppercase tracking-[0.2em]" style={{ color: c.accentColor }}>{c.campaignName} · CMC Pharmacy</p>
           <h2 id={`h-${terms}`} className="mt-2 font-display text-[clamp(1.6rem,1.2rem+1.8vw,2.6rem)] font-extrabold leading-[1.05] tracking-tight">{c.headline}</h2>
           <p className="mt-2 font-display text-[15px] font-bold tracking-wide sm:text-base" style={{ color: c.accentColor }}>{c.slogan}</p>
-          <p className="mt-1.5 max-w-md text-[15px] leading-relaxed text-white/80">{c.description} <b className="text-white">{discountLabel(c)} select OTC products.</b></p>
+          <p className="mt-1.5 max-w-md text-[15px] leading-relaxed text-white/80">{c.description} <b className="text-white">{discountLabel(c)} {c.offer}.</b></p>
           <Coupon c={c} placement={placement} termsId={terms} className="mt-5 max-w-[30rem]" />
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
             <Link href={c.ctaUrl} onClick={() => trackOnce(`sb-click-${c.id}-${placement}`, "seasonal_banner_click", { campaign: c.id, placement })}

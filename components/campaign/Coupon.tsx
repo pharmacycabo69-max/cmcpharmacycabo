@@ -36,11 +36,17 @@ export function Coupon({ c, placement, termsId, className = "" }: { c: Campaign;
       <div className="flex w-[38%] min-w-[6.5rem] flex-col items-center justify-center px-3 py-4 text-center">
         <span className="font-display text-[2rem] font-extrabold leading-none tracking-tight sm:text-[2.35rem]">{c.discountType === "percent" ? `${c.discountValue}%` : `$${c.discountValue}`}</span>
         <span className="mt-1 text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#8a6a2b]">OFF</span>
-        <span className="mt-1.5 text-[11px] leading-tight text-slate-600">Select OTC products</span>
+        <span className="mt-1.5 text-[11px] leading-tight text-slate-600 first-letter:uppercase">{c.offer}</span>
       </div>
       <div aria-hidden className="my-3 border-l-2 border-dashed border-[#d9cfb8]" />
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 px-4 py-4">
-        <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-slate-500">Coupon code</p>
+        <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-slate-500">{c.couponCode ? "Coupon code" : "How it works"}</p>
+        {!c.couponCode ? (
+          <>
+            <span className="self-start rounded-lg border-2 border-dashed border-[#c9a85d] bg-[#fbf7ee] px-3 py-1.5 font-display text-base font-extrabold tracking-wide text-navy">No code needed</span>
+            <p className="text-[12.5px] leading-snug text-slate-700">Your pharmacist applies it to the total confirmed with you.</p>
+          </>
+        ) : (
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-lg border-2 border-dashed border-[#c9a85d] bg-[#fbf7ee] px-3 py-1.5 font-display text-lg font-extrabold tracking-[0.16em] text-navy">{c.couponCode}</span>
           <button type="button" onClick={onCopy} aria-label={`Copy code ${c.couponCode}`}
@@ -50,6 +56,7 @@ export function Coupon({ c, placement, termsId, className = "" }: { c: Campaign;
               : <><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>Copy Code</>}
           </button>
         </div>
+        )}
         <p className="text-[11.5px] leading-snug text-slate-600">
           Valid until {validUntil(c)} · <a href={`#${termsId}`} className="font-semibold text-navy underline underline-offset-2" onClick={() => { const d = document.getElementById(termsId); if (d instanceof HTMLDetailsElement) d.open = true; }}>Terms &amp; conditions</a>
         </p>

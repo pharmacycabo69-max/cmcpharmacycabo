@@ -49,12 +49,13 @@ export function OfferRail() {
   const path = usePathname() ?? "/";
   const es = langOf(path) === "es";
   const promo = usePromo();
-  const campaign = useCampaign();
+  const seasonal = useCampaign();
+  const campaign = es ? null : seasonal; // the seasonal texts are in English
   const base = OFFERS[es ? "es" : "en"];
   // Seasonal campaign first (its own look), then the monthly promo, then the standing offers
   const offers: { text: string; href: string; icon: string; code?: string }[] = [
     ...(campaign ? [{ text: campaign.bar, href: campaign.ctaUrl, icon: "star", code: campaign.couponCode }] : []),
-    ...(promo ? [PROMO[es ? "es" : "en"]] : []),
+    ...(promo && !campaign?.pharmacyPromo ? [PROMO[es ? "es" : "en"]] : []), // same offer: announced once
     ...base,
   ];
   const [i, setI] = useState(0);
@@ -84,16 +85,16 @@ export function OfferRail() {
       onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}
       onFocus={() => setHold(true)} onBlur={(e) => { if (!box.current?.contains(e.relatedTarget as Node)) setHold(false); }}>
       <div className="relative mx-auto flex h-10 max-w-[73.75rem] items-center justify-center pl-3 pr-11 sm:px-12">
-        {o.code && campaign ? (
+        {o.icon === "star" && campaign ? (
           // Seasonal announcement: gold on the same navy bar, so the header keeps its height and look
           <Link key={o.href} href={o.href} onClick={() => trackOnce(`sb-click-${campaign.id}-bar`, "seasonal_banner_click", { campaign: campaign.id, placement: "bar" })}
             className="rail-in flex min-h-10 items-center gap-2 whitespace-nowrap text-[13px] font-semibold hover:text-[#f3dfa6] max-[359px]:gap-1.5 max-[359px]:text-[12px]">
             <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill={campaign.accentColor} aria-hidden><path d={ICON.star} /></svg>
             <span className="hidden font-bold sm:inline" style={{ color: campaign.accentColor }}>{campaign.campaignName}</span>
             <span aria-hidden className="hidden text-white/40 sm:inline">|</span>
-            <span><span className="hidden sm:inline">Get </span>{discountLabel(campaign)} <span className="max-[389px]:hidden">select </span>OTC<span className="hidden md:inline"> products</span></span>
-            <span aria-hidden className="text-white/40">|</span>
-            <span className="rounded-md border border-dashed px-1.5 py-px font-display text-[12px] font-bold tracking-wider" style={{ borderColor: campaign.accentColor, color: "#f3dfa6" }}><span className="hidden sm:inline">Code </span>{o.code}</span>
+            <span><span className="hidden sm:inline">Get </span>{discountLabel(campaign)} {campaign.offer}</span>
+            {o.code && <><span aria-hidden className="text-white/40">|</span>
+            <span className="rounded-md border border-dashed px-1.5 py-px font-display text-[12px] font-bold tracking-wider" style={{ borderColor: campaign.accentColor, color: "#f3dfa6" }}><span className="hidden sm:inline">Code </span>{o.code}</span></>}
           </Link>
         ) : (
           <Link key={o.href} href={o.href} className="rail-in flex min-h-10 items-center gap-2 whitespace-nowrap text-[13px] font-semibold hover:text-teal-200 max-[359px]:text-[12px]">

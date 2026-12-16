@@ -5,8 +5,8 @@
  * previewMode: true → shown only on preview hosts (Vercel previews, localhost) or with ?campaign=preview, never to
  * production visitors. Set previewMode: false only after the owner approves design, discount, products and dates.
  *
- * Rules (owner, 14 Dec 2026): selected OTC pharmacy products only. Never prescription or controlled medicines, never
- * medical services (doctor, video, IV, nursing, lab, imaging). It never changes Stripe, checkout, prices charged,
+ * Rules (owner, Dec 2026): pharmacy only, never medical services (doctor, video, IV, nursing, lab, imaging). Product
+ * badges and deal lists only for OTC products, never prescription or controlled medicines. It never changes Stripe, checkout, prices charged,
  * inventory or the manual confirmation: the pharmacist applies a code to the confirmed total. Old/sale prices appear
  * only when `showSalePrice` is true (real prices + written authorization).
  *
@@ -31,15 +31,20 @@ export type Campaign = {
   bar: string;
   discountType: "percent" | "amount";
   discountValue: number;
+  /** Empty: no code needed (the pharmacist applies the offer to every eligible order). */
   couponCode: string;
-  /** Participating products (OTC only; checked by tests against the prescription rules). */
+  /** What the offer covers, as people read it after "10% OFF": "pharmacy orders", "select OTC products". */
+  offer: string;
+  /** true: this campaign is how the site presents lib/promo (same offer), so the promo notes for the team stay on. */
+  pharmacyPromo?: boolean;
+  /** Products that get a badge and appear in /shop?deals= (OTC only, checked by tests). Empty: no badges, no deals list. */
   eligibleProductIds: number[];
   /** Never discounted, whatever the list says. */
   excludedCategories: string[];
   /** Optional photography; when empty the banner uses the vector artwork with product photos. */
   desktopImage?: string;
   mobileImage?: string;
-  /** Products shown in the artwork (subset of eligibleProductIds). */
+  /** Catalog photos shown in the artwork (OTC). */
   artworkProductIds: number[];
   backgroundColor: string;
   accentColor: string;
@@ -51,37 +56,41 @@ export type Campaign = {
   showSalePrice: boolean;
 };
 
+import { PHARMACY_PROMO } from "@/lib/promo";
+
 export const CAMPAIGNS: Campaign[] = [
   {
     id: "holiday-savings-2026",
     season: "christmas",
     campaignName: "Holiday Savings",
     enabled: true,
-    previewMode: true, // DEMO values: discount, code, products and dates await the owner's confirmation
+    // Owner decision, 15 Dec 2026: keep the December 10% pharmacy promotion (lib/promo) and publish it with the
+    // Holiday Savings design. No code, no product list: same offer, same end date as lib/promo.
+    previewMode: false,
+    pharmacyPromo: true,
     startDate: "2026-12-15T00:00",
-    endDate: "2027-01-06T23:59",
+    endDate: "2026-12-31T23:59",
     timezone: "America/Mazatlan",
     headline: "Holiday Savings Are Here!",
     slogan: "Feel Better. Save More. Enjoy Cabo.",
     description: "Celebrate the holidays with a little extra care.",
-    bar: "Holiday Savings · 15% OFF select OTC products",
+    bar: `Holiday Savings · ${PHARMACY_PROMO.pct}% OFF pharmacy orders`,
     discountType: "percent",
-    discountValue: 15,
-    couponCode: "CABO15",
-    // Sun care, insect repellents, electrolytes and a first aid kit: no medicines
-    eligibleProductIds: [5032, 10303, 5114, 9251, 8341, 3220, 5310, 4792, 4324],
-    excludedCategories: ["prescription", "controlled", "doctor", "home-doctor", "video", "iv-therapy", "nursing", "lab", "imaging", "medical-services"],
+    discountValue: PHARMACY_PROMO.pct,
+    couponCode: "",
+    offer: "pharmacy orders",
+    eligibleProductIds: [],
+    excludedCategories: ["doctor", "home-doctor", "video", "iv-therapy", "nursing", "lab", "imaging", "medical-services"],
     artworkProductIds: [10303, 5310, 9251],
     backgroundColor: "#0f2b3c",
     accentColor: "#d4b26a",
     ctaText: "Shop Holiday Deals",
-    ctaUrl: "/shop?deals=holiday-savings-2026",
+    ctaUrl: "/shop",
     termsAndConditions: [
-      "Valid on select over-the-counter (OTC) pharmacy products marked “Holiday Deal”, while supplies last.",
-      "Mention code CABO15 in your pharmacy request; the pharmacist applies it to the total confirmed with you before you pay.",
-      "Not valid on prescription or controlled medicines, doctor visits, video consultations, IV therapy, nursing, lab tests or imaging.",
-      "Cannot be combined with other offers. One code per order. Delivery fee rules stay the same (free from $99 USD).",
-      "Valid December 15, 2026 – January 6, 2027, Los Cabos time.",
+      `${PHARMACY_PROMO.pct}% off pharmacy orders. No code needed: the pharmacist applies it to the total confirmed with you before you pay.`,
+      "Not valid on doctor visits, video consultations, IV therapy, nursing, lab tests or imaging.",
+      "Cannot be combined with other offers. Delivery fee rules stay the same (free from $99 USD).",
+      "Valid until December 31, 2026, Los Cabos time.",
     ],
     badgeLabels: ["Holiday Deal", "Holiday Special", "Save 15%"],
     showSalePrice: false,
@@ -117,8 +126,8 @@ export function activeCampaign(now: number, preview: boolean, list: Campaign[] =
 }
 
 /** ?deals=<id> on /shop: the campaign when it is running (and, in preview mode, only on preview deployments). */
-export const dealCampaign = (id?: string, now: number = Date.now()) =>
-  id ? CAMPAIGNS.find((c) => c.id === id && c.enabled && visible(c, now, serverPreview()) && (!c.previewMode || serverPreview())) : undefined;
+export const dealCampaign = (id?: string, now: number = Date.now(), list: Campaign[] = CAMPAIGNS) =>
+  id ? list.find((c) => c.id === id && c.eligibleProductIds.length > 0 && c.enabled && visible(c, now, serverPreview()) && (!c.previewMode || serverPreview())) : undefined;
 
 export const discountLabel = (c: Campaign) => (c.discountType === "percent" ? `${c.discountValue}% OFF` : `$${c.discountValue} OFF`);
 export const isEligible = (c: Campaign, id: number) => c.eligibleProductIds.includes(id);
