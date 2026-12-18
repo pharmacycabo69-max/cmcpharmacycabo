@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { actions, faq, intentFromPath, message, route } from "@/lib/concierge";
+import { actions, faq, intentFromPath, message, placeMessage, route } from "@/lib/concierge";
 import { IV_GROUP } from "@/lib/ivtherapy";
 import { MEDICAL_PRICES } from "@/lib/team";
 
@@ -72,4 +72,49 @@ test("concierge: product questions open our catalog search; medical ones never d
   const search = actions("search", "en", "pedialyte")[0];
   assert.equal(search.href, "/search?q=pedialyte");
   assert.ok(actions("book", "es").some((a) => a.href === "/es#book"));
+});
+
+test("concierge: service, place, people and time are read separately (V2)", () => {
+  // Delivery at 5 pm is a pharmacy request with a preferred time, not a group of 5
+  const d = route("delivery at 5 pm");
+  assert.notEqual(d.intent, "group");
+  assert.equal(d.time, "5 pm");
+  assert.equal(route("entrega a las 17:00").time, "17:00");
+  // Doctor in La Paz: a doctor request outside the area, never a pharmacy order or a booking
+  const lp = route("Doctor in La Paz");
+  assert.equal(lp.intent, "place");
+  assert.equal(lp.service, "doctor");
+  assert.match(placeMessage(lp.found!, "en", lp.service), /doctor visit there needs our team to confirm/i);
+  const a = actions(lp.intent, "en", "", lp.found, lp.service);
+  assert.deepEqual(a.map((x) => x.key), ["ask", "edit"]);
+  assert.ok(!a.some((x) => x.href === "/shop" || x.href.includes("#book")));
+  // A hotel for a wedding is not an IV or a group
+  for (const q of ["hotel for a wedding", "we are in Cabo for a wedding, which hotel do you deliver to"]) {
+    const r = route(q);
+    assert.notEqual(r.intent, "group", q);
+    assert.notEqual(r.intent, "iv", q);
+  }
+  // Groups still work when IVs are asked for
+  assert.equal(route("IVs for our wedding party of 8").intent, "group");
+  assert.equal(route("IVs for our wedding party of 8").people, 8);
+  // Doctor at a hotel in the area: the doctor booking goes first
+  const nobu = route("doctor at nobu");
+  assert.equal(nobu.intent, "place");
+  assert.equal(actions(nobu.intent, "en", "", nobu.found, nobu.service)[0].key, "stay-doctor");
+  // IV in Todos Santos: confirm first
+  const ts = route("IV drip in Todos Santos");
+  assert.equal(ts.service, "iv");
+  assert.deepEqual(actions(ts.intent, "en", "", ts.found, ts.service).map((x) => x.key), ["ask", "edit"]);
+});
+
+test("concierge: emergencies and clinical questions come first; a person is always reachable", () => {
+  assert.equal(route("emergency at Plaza Gali").intent, "emergency");
+  assert.equal(route("chest pain, need a doctor at nobu").intent, "emergency");
+  assert.equal(route("fever discount").intent, "medical");
+  assert.equal(route("fever at la paz").found, null);
+  for (const i of ["start", "pharm", "doctor", "iv", "group", "hotel", "help", "medical"] as const) assert.ok(actions(i, "en").some((a) => a.key === "human"), i);
+  assert.ok(!actions("emergency", "en").some((a) => a.key === "human"));
+  assert.equal(actions("emergency", "en")[0].key, "call911");
+  // Spanish copy for the human option
+  assert.equal(actions("help", "es").find((a) => a.key === "human")?.label, "Hablar con el equipo");
 });

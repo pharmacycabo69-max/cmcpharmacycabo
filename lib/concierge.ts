@@ -8,7 +8,7 @@ import { IV_GROUP } from "@/lib/ivtherapy";
 import { SITE } from "@/lib/site";
 import { MEDICAL_PRICES } from "@/lib/team";
 import { ZONES, type PlaceId, type ZoneId } from "@/lib/booking";
-import { matchStay } from "@/lib/stays";
+import { coverage, matchStay, stayById, type Service } from "@/lib/stays";
 import { PHARMACY_PROMO, promoActive } from "@/lib/promo";
 
 /** A place from lib/stays.ts recognised in what the visitor typed. */
@@ -55,21 +55,58 @@ export function findPlace(q: string): Found | "ambiguous" | null {
   return { id: e.id, name: e.name, zone: e.zone, slug: e.page, place: e.place, regional: e.kind === "regional" };
 }
 
-export function route(q: string): { intent: Intent; people: number; term: string; found: Found | null } {
+/** The service a request is about, read apart from the place and the time ("doctor in La Paz", "delivery at 5 pm"). */
+const SERVICE_OF: Partial<Record<Intent, Service>> = { doctor: "doctor", iv: "iv", group: "iv", pharm: "pharmacy", search: "pharmacy", rx: "pharmacy", photo: "pharmacy" };
+
+/** A time the visitor mentions ("at 5 pm", "a las 17:00"): shown back as a preference our team confirms. */
+const TIME = /\b(?:at |a las |by |para las |around |sobre las )?(\d{1,2}(?::\d{2})?\s?(?:am|pm|a\.m\.|p\.m\.|hrs?|h)|\d{1,2}:\d{2}|noon|mediodia|tonight|esta noche|tomorrow|manana)\b/;
+export function timeOf(q: string): string {
+  return norm(q).match(TIME)?.[1]?.replace(/\s+/g, " ").trim() ?? "";
+}
+
+export type Routed = { intent: Intent; people: number; term: string; found: Found | null; service: Service | null; time: string };
+export function route(q: string): Routed {
   const r = routeIntent(q);
-  // A place we know, asked together with a service word or alone ("Nobu", "do you deliver to Pedregal?"): answer about it
-  const f = r.intent === "emergency" || r.intent === "medical" || r.intent === "group" ? null : findPlace(q);
-  const open = ["hotel", "pharm", "help", "search", "hours", "book", "start"].includes(r.intent);
-  if (f === "ambiguous" && open) return { ...r, intent: "hotel", term: "", found: null };
-  if (f && f !== "ambiguous" && open) return { ...r, intent: "place", term: "", found: f };
-  return { ...r, term: r.intent === "pharm" || r.intent === "search" ? productTerm(q) : "", found: null };
+  const time = timeOf(q);
+  const service = SERVICE_OF[r.intent] ?? null;
+  // Emergencies and clinical questions come first: no place, no booking
+  if (r.intent === "emergency" || r.intent === "medical") return { ...r, term: "", found: null, service: null, time: "" };
+  // A place we know, alone or with a service ("Nobu", "doctor in La Paz", "do you deliver to Pedregal?")
+  const f = findPlace(q);
+  const open = ["hotel", "pharm", "help", "search", "hours", "book", "start", "doctor", "iv", "group"].includes(r.intent);
+  if (f === "ambiguous" && open && (!service || service === "pharmacy")) return { ...r, intent: "hotel", term: "", found: null, service, time };
+  if (f && f !== "ambiguous" && open) {
+    // Groups keep their quote flow inside the service area; outside it, the place answer asks to confirm first
+    if (r.intent === "group" && !f.regional && f.zone) return { ...r, term: "", found: f, service, time };
+    return { ...r, intent: "place", term: "", found: f, service, time };
+  }
+  return { ...r, term: r.intent === "pharm" || r.intent === "search" ? productTerm(q) : "", found: null, service, time };
+}
+
+/** A preferred time is only repeated back: our team confirms it. */
+export function timeNote(time: string, l: L): string {
+  if (!time) return "";
+  return l === "es" ? ` Horario preferido: ${time}. El equipo lo confirma contigo.` : ` Preferred time: ${time}. Our team confirms it with you.`;
+}
+
+const SERVICE_NAME = { pharmacy: ["A pharmacy delivery", "Una entrega de farmacia"], doctor: ["A doctor visit", "Una visita médica"], iv: ["An IV visit", "Una visita de sueroterapia"] } as const;
+/** Whether the place can be booked online for a service, from lib/stays.ts (owner-confirmed areas). */
+export function placeCoverage(f: Found, svc: Service | null) {
+  return coverage(stayById(f.id) ?? { zone: f.zone, kind: f.regional ? "regional" : "hotel" }, svc ?? "pharmacy");
 }
 
 /** Answer about a recognised place: zone and what we can do there; regional destinations are not promised. */
-export function placeMessage(f: Found, l: L): string {
+export function placeMessage(f: Found, l: L, svc: Service | null = null): string {
   const es = l === "es";
   const z = ZONES.find((x) => x.id === f.zone);
-  if (f.regional) return es ? `${f.name} está fuera de nuestra zona habitual de entrega. Escríbenos por WhatsApp y te decimos qué podemos coordinar.` : `${f.name} is outside our usual delivery area. Message us on WhatsApp and we'll tell you what we can arrange.`;
+  if (placeCoverage(f, svc) === "check") {
+    const what = svc ? SERVICE_NAME[svc][es ? 1 : 0] : "";
+    return es
+      ? `${f.name} está fuera de nuestra zona habitual de entrega. ${what || "Cualquier servicio"} ahí necesita que el equipo confirme disponibilidad, costo y horario antes de reservar. No se cobra nada.`
+      : `${f.name} is outside our usual delivery area. ${what || "Any service"} there needs our team to confirm availability, fee and timing before anything is booked. Nothing is charged.`;
+  }
+  if (svc === "doctor") return es ? `Podemos enviar un médico a ${f.name}${z ? ` (${z.es})` : ""}: $${MEDICAL_PRICES.hotel} USD. Eliges un horario preferido y el equipo confirma médico, hora y acceso.` : `We can send a doctor to ${f.name}${z ? ` (${z.label})` : ""}: $${MEDICAL_PRICES.hotel} USD. You choose a preferred time; our team confirms the doctor, the time and access.`;
+  if (svc === "iv") return es ? `Sueroterapia en ${f.name}${z ? ` (${z.es})` : ""}: compara opciones y precios; se requiere valoración médica antes de cualquier suero. El equipo confirma hora y acceso.` : `IV therapy at ${f.name}${z ? ` (${z.label})` : ""}: compare options and prices; a medical assessment is required before any drip. Our team confirms the time and access.`;
   return es
     ? `Sí, entregamos en ${f.name}${z ? ` (${z.es})` : ""}, todos los días de 8 am a 11:30 pm. El punto de entrega depende de las reglas del lugar (lobby, recepción o caseta). Guárdalo y lo usamos para farmacia, sueros y médico.`
     : `Yes, we deliver to ${f.name}${z ? ` (${z.label})` : ""}, every day 8 am – 11:30 pm. The hand-over point depends on the property's rules (lobby, front desk or gate). Save it and we use it for pharmacy, IV and doctor bookings.`;
@@ -77,15 +114,21 @@ export function placeMessage(f: Found, l: L): string {
 
 function routeIntent(q: string): { intent: Intent; people: number } {
   const s = norm(q);
-  const n = Number(s.match(/\b([3-9]|1\d|20)\b/)?.[1] ?? 0);
+  // Times and dates are not head counts ("delivery at 5 pm" is not a group of 5)
+  const counted = s.replace(TIME, " ").replace(/\b\d{1,2}(st|nd|rd|th)?\s?(de )?(dec\w*|dic\w*|jan\w*|ene\w*)\b|\b(dec\w*|dic\w*|jan\w*|ene\w*)\s?\d{1,2}\b|\$\s?\d+|\b\d+\s?(usd|dlls?|pesos|mxn|mg|ml)\b/g, " ");
+  const n = Number(counted.match(/\b([3-9]|1\d|20)\b/)?.[1] ?? 0);
   const people = Math.min(IV_GROUP.max, Math.max(IV_GROUP.min, n || IV_GROUP.min));
   const is = (re: RegExp) => re.test(s);
+  const ivWord = is(/\biv\b|\bivs\b|drip|suero|hydrat|hidrat|\bnad\b|hangover|cruda|resaca/);
   if (is(/^(hi|hello|hey|hola|buenas|buenos dias|good (morning|afternoon|evening)|thanks|thank you|gracias|ok|okay)\W*$/)) return { intent: "start", people };
-  if (is(/descuento|discount|promo|coupon|cupon|offer|oferta|sale\b|rebaja/)) return { intent: "promo", people };
-  if (is(/sucursal|branch|stores?\b|tiendas?\b|location|\brmc\b|ocean|celeste|embarcadero|gali|mercado marina|walk.?in/)) return { intent: "stores", people };
+  // Emergencies, then clinical questions, before anything else
   if (is(/emergenc|urgenc|911|chest pain|dolor de pecho|can.?t breathe|no puedo respirar|unconscious|inconsciente|bleeding|sangrado|overdose|sobredosis/)) return { intent: "emergency", people };
   if (is(/dos(e|is|age|ing)|symptom|sintoma|diagnos|pain|dolor|fever|fiebre|rash|infecci|which (medicine|pill)|que (medicina|pastilla)|interac|pregnan|embaraz|side effect|efecto secundario/)) return { intent: "medical", people };
-  if (is(/group|grupo|friends|amigos|wedding|boda|bachelor|despedida/) || (n >= 3 && is(/iv|drip|suero|people|personas/))) return { intent: "group", people };
+  if (is(/descuento|discount|promo|coupon|cupon|offer|oferta|sale\b|rebaja/)) return { intent: "promo", people };
+  if (is(/sucursal|branch|stores?\b|tiendas?\b|location|\brmc\b|ocean|celeste|embarcadero|gali|mercado marina|walk.?in/)) return { intent: "stores", people };
+  // A group IV needs IV words: "hotel for a wedding" or "delivery for 4 people" is not one
+  const otherService = is(/doctor|medic[oa]|physician|pharm|farmac|deliver|entrega|medicine|medicina|hotel|villa|resort|airbnb/);
+  if ((is(/group|grupo|friends|amigos|wedding|boda|bachelor|despedida/) && (ivWord || !otherService)) || (n >= 3 && ivWord) || (n >= 3 && is(/people|personas/) && !otherService)) return { intent: "group", people };
   if (is(/video|telemed|online doctor|en linea/)) return { intent: "video", people };
   if (is(/doctor|doc\b|medic[oa]|physician|consulta|house call|clinic|clinica/)) return { intent: "doctor", people };
   if (is(/\biv\b|drip|suero|hydrat|hidrat|\bnad\b|hangover|cruda|resaca|jet ?lag|vitamin/)) return { intent: "iv", people };
@@ -131,15 +174,32 @@ export function message(intent: Intent, l: L, people: number = IV_GROUP.min): st
 
 export type Action = { key: string; label: string; href: string; external?: boolean };
 
-export function actions(intent: Intent, l: L, term = "", found: Found | null = null): Action[] {
+/** Talk to a person: our team on WhatsApp (the visitor writes the message; nothing typed here is sent). */
+const human = (es: boolean, text?: string): Action => ({ key: "human", label: es ? "Hablar con el equipo" : "Talk to our team", external: true, href: `${SITE.whatsapp}?text=${encodeURIComponent(text ?? (es ? "¡Hola! Necesito ayuda para organizar un servicio." : "Hi! I need help arranging a service."))}` });
+
+export function actions(intent: Intent, l: L, term = "", found: Found | null = null, svc: Service | null = null): Action[] {
   const es = l === "es";
   if (intent === "place" && found) {
-    if (found.regional) return [{ key: "ask", label: es ? "Preguntar por WhatsApp" : "Ask on WhatsApp", external: true, href: `${SITE.whatsapp}?text=${encodeURIComponent(es ? `¡Hola! Me hospedo en ${found.name}. ¿Pueden entregar medicamentos o enviar un médico?` : `Hi! I'm staying in ${found.name}. Can you deliver medicine or send a doctor there?`)}` }];
-    return [
+    if (placeCoverage(found, svc) === "check") {
+      const what = svc === "doctor" ? (es ? "un médico" : "a doctor") : svc === "iv" ? (es ? "sueroterapia" : "IV therapy") : (es ? "una entrega de farmacia" : "a pharmacy delivery");
+      const text = es ? `¡Hola! ¿Pueden confirmar si es posible ${what} en ${found.name}?` : `Hi! Can you confirm whether ${what} is possible in ${found.name}?`;
+      // Pharmacy: a pending delivery check on /request (destination kept). Doctor and IV: only our team, never a booking
+      const other: Action = { key: "edit", label: es ? "Elegir otro lugar" : "Choose another place", href: "/delivery-areas#find" };
+      return svc === "doctor" || svc === "iv"
+        ? [{ key: "ask", label: es ? "Confirmar disponibilidad" : "Check availability", external: true, href: `${SITE.whatsapp}?text=${encodeURIComponent(text)}` }, other]
+        : [{ key: "check", label: es ? "Solicitar verificación" : "Request delivery check", href: "/request" }, { key: "ask", label: es ? "Preguntar por WhatsApp" : "Ask on WhatsApp", external: true, href: `${SITE.whatsapp}?text=${encodeURIComponent(text)}` }, other];
+    }
+    const stay: Action[] = [
       { key: "stay", label: es ? "Pedir farmacia aquí" : "Order pharmacy here", href: "/shop" },
       { key: "stay-iv", label: es ? "Sueros" : "IV Therapy", href: `${es ? ES_IV : "/iv-therapy"}#drips` },
       { key: "stay-doctor", label: es ? "Médico" : "Home Doctor", href: `${es ? ES_DOCTOR : "/hotel-doctor-cabo"}#book-home-visit` },
+    ];
+    // The service asked for goes first ("doctor at Nobu" → Home Doctor)
+    const first = svc === "doctor" ? "stay-doctor" : svc === "iv" ? "stay-iv" : "stay";
+    return [
+      ...stay.filter((a) => a.key === first), ...stay.filter((a) => a.key !== first),
       ...(found.slug ? [{ key: "stay-page", label: es ? "Página del hotel" : "Hotel page", href: `/${found.slug}` }] : []),
+      human(es),
     ];
   }
   const A: Record<string, Action> = {
@@ -181,7 +241,8 @@ export function actions(intent: Intent, l: L, term = "", found: Found | null = n
     emergency: ["call911"],
     help: ["book", "pharmacy", "doctor", "iv", "photo", "hotel"],
   };
-  return keys[intent].map((k) => A[k]);
+  // A person is always one tap away, except in an emergency (911 first)
+  return [...keys[intent].map((k) => A[k]), ...(intent === "emergency" ? [] : [human(es)])];
 }
 
 /** Short, verified answers (same facts as the FAQ pages and the configuration). */
