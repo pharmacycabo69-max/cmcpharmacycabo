@@ -88,7 +88,7 @@ export default function DeliveryAreas() {
         <section className="mt-12" aria-labelledby="find">
           <h2 id="find" className="text-2xl font-bold tracking-tight">Find your hotel</h2>
           <p className="mb-4 mt-1 text-slate-600">Choose your area or search your hotel, then order. <strong>Not listed?</strong> Type it: we confirm whether we can deliver and where to meet you.</p>
-          <HotelFinder hotels={hotels} whatsapp={SITE.whatsapp} />
+          <HotelFinder whatsapp={SITE.whatsapp} />
         </section>
 
         <section className="mt-14" aria-labelledby="how">

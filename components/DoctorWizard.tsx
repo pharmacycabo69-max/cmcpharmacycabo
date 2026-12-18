@@ -6,7 +6,7 @@ import { dlabel, money, newNonce, tlabel } from "@/lib/cabotime";
 import { loadDraft, returnNotice, saveDraft } from "@/lib/draft";
 import { visitEntry, visitSource } from "@/lib/source";
 import { track } from "@/lib/track";
-import { readStay } from "@/lib/stay";
+import { bookableStay } from "@/lib/stay";
 import { VISIT_POLICY } from "@/lib/policy";
 import { waHref } from "@/lib/whatsapp";
 import { useT } from "@/lib/use-t";
@@ -35,12 +35,15 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
   const d = init.d;
   const [svc, setSvc] = useState<DoctorServiceId>(d?.svc ?? service);
   const [step, setStep] = useState(init.back ? 4 : Math.min(d?.step ?? 1, 4));
-  const [stay] = useState(readStay); // hotel chosen on a hotel page: area, place and address come pre-filled
+  const [stay] = useState(bookableStay); // hotel chosen in the finder or on a hotel page (never a pending delivery check)
   const [zone, setZone] = useState(d?.zone || stay?.zone || "");
   const [place, setPlace] = useState(d?.place || stay?.place || (stay?.slug ? "hotel" : ""));
   const [date, setDate] = useState(d?.date ?? "");
   const [time, setTime] = useState(d?.time ?? "");
   const [f, setF] = useState<Form>(() => { const f0 = d?.f ?? EMPTY; return f0.loc || !stay ? f0 : { ...f0, loc: stay.name }; });
+  // Another area or place: the remembered hotel no longer applies, so it is never sent by mistake
+  const pickZone = (z: string) => { if (z !== zone && stay && f.loc === stay.name) setF((p) => ({ ...p, loc: "" })); setZone(z); };
+  const pickPlace = (p: string) => { if (p !== place && stay && f.loc === stay.name) setF((x) => ({ ...x, loc: "" })); setPlace(p); };
   const [nonce] = useState(() => d?.nonce || newNonce());
   const [ret, setRet] = useState(false); // editing from the review: the next "Continue" goes straight back to it
   const [err, setErr] = useState("");
@@ -101,13 +104,13 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
               <>
                 <Section title={t("Area")}>
                   <div className="grid grid-cols-3 gap-2">
-                    {ZONES.map((z) => <button key={z.id} type="button" aria-pressed={zone === z.id} onClick={() => setZone(z.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${zone === z.id ? "border-brand bg-brand-soft" : "border-line"}`}>{t(z.label)}</button>)}
+                    {ZONES.map((z) => <button key={z.id} type="button" aria-pressed={zone === z.id} onClick={() => pickZone(z.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${zone === z.id ? "border-brand bg-brand-soft" : "border-line"}`}>{t(z.label)}</button>)}
                   </div>
                   <p className="mt-2 text-xs text-slate-500">{t("East Cape or elsewhere?")} <a className="font-semibold text-brand underline" href={wa} target="_blank" rel="noopener">{t("Ask on WhatsApp")}</a>.</p>
                 </Section>
                 <Section title={t("Place")}>
                   <div className="grid grid-cols-3 gap-2">
-                    {PLACES.map((p) => <button key={p.id} type="button" aria-pressed={place === p.id} onClick={() => setPlace(p.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${place === p.id ? "border-brand bg-brand-soft" : "border-line"}`}>{t(p.label)}</button>)}
+                    {PLACES.map((p) => <button key={p.id} type="button" aria-pressed={place === p.id} onClick={() => pickPlace(p.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${place === p.id ? "border-brand bg-brand-soft" : "border-line"}`}>{t(p.label)}</button>)}
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-500">{t("How access works: at a hotel the doctor checks in at the front desk with your name and room. At a villa, home or gated community we confirm gate access and a contact on WhatsApp before the visit.")}</p>
                 </Section>
@@ -116,7 +119,7 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
             {svc === "video" && (
               <Section title={t("Where are you? (optional)")}>
                 <div className="grid grid-cols-3 gap-2">
-                  {ZONES.map((z) => <button key={z.id} type="button" aria-pressed={zone === z.id} onClick={() => setZone(zone === z.id ? "" : z.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${zone === z.id ? "border-brand bg-brand-soft" : "border-line"}`}>{t(z.label)}</button>)}
+                  {ZONES.map((z) => <button key={z.id} type="button" aria-pressed={zone === z.id} onClick={() => pickZone(zone === z.id ? "" : z.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${zone === z.id ? "border-brand bg-brand-soft" : "border-line"}`}>{t(z.label)}</button>)}
                 </div>
                 <p className="mt-2 text-xs text-slate-500">{t("Helps us if a prescription or medicine delivery follows. Not for emergencies.")}</p>
               </Section>

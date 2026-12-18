@@ -8,12 +8,11 @@ import { IV_GROUP } from "@/lib/ivtherapy";
 import { SITE } from "@/lib/site";
 import { MEDICAL_PRICES } from "@/lib/team";
 import { ZONES, type PlaceId, type ZoneId } from "@/lib/booking";
-import { HOTEL_NAME, HOTEL_ZONE } from "@/lib/hotels";
-import { EXTRA_PLACES } from "@/lib/places";
+import { matchStay } from "@/lib/stays";
 import { PHARMACY_PROMO, promoActive } from "@/lib/promo";
 
-/** A place from our own lists (hotel pages, lib/places) recognised in what the visitor typed. */
-export type Found = { name: string; zone: ZoneId | ""; slug?: string; place: PlaceId; regional: boolean };
+/** A place from lib/stays.ts recognised in what the visitor typed. */
+export type Found = { id: string; name: string; zone: ZoneId | ""; slug?: string; place: PlaceId; regional: boolean };
 
 export type Intent = "start" | "promo" | "stores" | "place" | "pharm" | "search" | "photo" | "doctor" | "video" | "iv" | "group" | "hotel" | "hours" | "rx" | "book" | "insurance" | "lab" | "medical" | "emergency" | "help";
 type L = "en" | "es";
@@ -44,32 +43,16 @@ export function productTerm(q: string): string {
   return t.length >= 3 && t.length <= 40 && /[a-z]/.test(t) ? t : "";
 }
 
-const GENERIC = new Set(["pharmacy", "near", "delivery", "the", "los", "cabo", "cabos", "san", "lucas", "jose", "del", "resort", "resorts", "hotel", "beach", "golf", "spa", "collection", "auberge", "and", "bay", "an", "by", "al"]);
-const words = (s: string) => norm(s).replace(/&/g, " ").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
-const tokens = (s: string) => words(s).filter((w) => w.length >= 3 && !GENERIC.has(w));
-/** Short ways guests name a hotel that the token rule misses. */
-const ALIAS: Record<string, string[]> = { "pharmacy-near-me-cabo-hotel": ["me cabo", "me by melia"], "pharmacy-near-one-only-palmilla-cabo": ["one only", "palmilla resort"], "pharmacy-near-the-cape-hotel-cabo-san-lucas-delivery": ["the cape"] };
-const PAGES = Object.entries(HOTEL_NAME).map(([slug, name]) => ({ slug, name, zone: HOTEL_ZONE[slug] ?? "", t: tokens(name) }));
-
 /**
- * The hotel, villa area or destination the visitor names, from our own lists only. "ambiguous" when the words fit
- * several hotels (e.g. "Pueblo Bonito"): the guide then offers the hotel finder instead of guessing.
+ * The hotel, villa area or destination the visitor names, from lib/stays.ts only (the same list as the hotel finder
+ * and the bookings). "ambiguous" when the words fit several places (e.g. "Pueblo Bonito", "Gran Velas"): the guide
+ * then offers the hotel finder instead of guessing.
  */
 export function findPlace(q: string): Found | "ambiguous" | null {
-  const w = new Set(words(q));
-  const flat = ` ${[...words(q)].join(" ")} `;
-  const score = (p: (typeof PAGES)[number]) => {
-    if ((ALIAS[p.slug] ?? []).some((a) => flat.includes(` ${words(a).join(" ")} `))) return 9;
-    const hit = p.t.filter((x) => w.has(x)).length;
-    // the first distinctive word plus a second one, or a single distinctive word long enough to be a name
-    return w.has(p.t[0]) && (hit >= 2 || p.t.length === 1 || p.t[0].length >= 5) ? hit : 0;
-  };
-  const ranked = PAGES.map((p) => ({ p, s: score(p) })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s);
-  if (ranked.length > 1 && ranked[0].s === ranked[1].s) return "ambiguous";
-  if (ranked.length) { const p = ranked[0].p; return { name: p.name, zone: p.zone, slug: p.slug, place: "hotel", regional: false }; }
-  const extra = EXTRA_PLACES.map((p) => ({ p, core: words(p.name.split(/,| \(/)[0]).join(" ").replace(/ (condos|villas)$/, "") }))
-    .filter((x) => x.core.length >= 4 && flat.includes(` ${x.core} `)).sort((a, b) => b.core.length - a.core.length)[0];
-  return extra ? { name: extra.p.name, zone: extra.p.zone, place: extra.p.place, regional: extra.p.kind === "regional" } : null;
+  const m = matchStay(q);
+  if (!m || m === "ambiguous") return m;
+  const e = m.entry;
+  return { id: e.id, name: e.name, zone: e.zone, slug: e.page, place: e.place, regional: e.kind === "regional" };
 }
 
 export function route(q: string): { intent: Intent; people: number; term: string; found: Found | null } {

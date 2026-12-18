@@ -14,6 +14,9 @@ import { DoctorFirst } from "@/components/DoctorFirst";
 
 const WA_NUMBER = "5216242261023"; // bot line (V4 §4)
 const AREAS = ["Cabo San Lucas", "Tourist Corridor", "San José del Cabo", "Other / not sure"];
+/** Outside the service area or area unknown: the request is a delivery check, confirmed by our team before anything else. */
+const CHECK_AREA = AREAS[3];
+const CHECK_LINE = "Delivery check: PENDING — confirm route, fee and timing with the client first";
 const WINDOWS = ["As soon as possible", "Morning (8 am – 12 pm)", "Afternoon (12 – 6 pm)", "Evening (6 – 11:30 pm)"];
 const LAST = "cmc-request-last";
 
@@ -45,6 +48,7 @@ function message(s: Sent) {
     `Delivery: ${c.place}, ${c.area}`,
     `When: ${c.window}`,
   ];
+  if (c.area === CHECK_AREA) lines.push(CHECK_LINE);
   if (s.items.some((i) => i.rx)) lines.push(`Prescription: ${c.rx === "have" ? "I have one and will send a photo here" : "I need a doctor consultation"}`);
   if (c.instructions) lines.push(`Delivery instructions: ${c.instructions}`);
   if (promoActive(Date.parse(s.createdAt))) lines.push(`Promo: ${PHARMACY_PROMO.pct}% off pharmacy this month`);
@@ -61,12 +65,19 @@ export function RequestView() {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const sending = useRef(false); // synchronous guard: a double tap fires twice before React re-renders
+  const fromStay = useRef({ place: "", area: "" }); // the remembered stay that filled the form (cleared if the area changes)
 
   useEffect(() => {
     try { const v = localStorage.getItem(LAST); if (v) setSent(JSON.parse(v)); } catch { /* nothing saved */ }
     // Hotel chosen on a hotel page or /delivery-areas: the guest does not type it again
     const stay = readStay();
-    if (stay) setC((p) => (p.place ? p : { ...p, place: stay.name, area: AREAS.includes(zoneLabel(stay.zone)) ? zoneLabel(stay.zone) : p.area }));
+    // A delivery check (regional or unknown area) keeps its destination and is marked as pending, never as a delivery
+    if (stay) setC((p) => {
+      if (p.place) return p;
+      const area = stay.status === "check" ? CHECK_AREA : AREAS.includes(zoneLabel(stay.zone)) ? zoneLabel(stay.zone) : p.area;
+      fromStay.current = { place: stay.name, area };
+      return { ...p, place: stay.name, area };
+    });
     setReady(true);
   }, []);
   const save = (s: Sent | null) => {
@@ -208,7 +219,12 @@ export function RequestView() {
         <h2 id="req-form" className="font-semibold text-navy">Where should we deliver?</h2>
         <div><label htmlFor="r-name" className="text-sm font-medium text-navy">Name</label><input id="r-name" autoComplete="name" className="field mt-1" value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} /></div>
         <div><label htmlFor="r-phone" className="text-sm font-medium text-navy">WhatsApp or phone</label><input id="r-phone" type="tel" autoComplete="tel" placeholder="+1 555 123 4567" className="field mt-1" value={c.phone} onChange={(e) => setC({ ...c, phone: e.target.value })} /></div>
-        <div><label htmlFor="r-area" className="text-sm font-medium text-navy">Area</label><select id="r-area" className="field mt-1" value={c.area} onChange={(e) => setC({ ...c, area: e.target.value })}>{AREAS.map((a) => <option key={a}>{a}</option>)}</select></div>
+        <div><label htmlFor="r-area" className="text-sm font-medium text-navy">Area</label><select id="r-area" className="field mt-1" value={c.area} onChange={(e) => {
+          // Another area: never keep the remembered place from the previous one
+          const stale = !!fromStay.current.place && c.place === fromStay.current.place && e.target.value !== fromStay.current.area;
+          setC({ ...c, area: e.target.value, place: stale ? "" : c.place });
+        }}>{AREAS.map((a) => <option key={a}>{a}</option>)}</select>
+          {c.area === CHECK_AREA && <p className="mt-1 text-xs text-amber-800">Delivery check: our team confirms whether we can deliver there, the fee and the timing before anything else.</p>}</div>
         <div><label htmlFor="r-place" className="text-sm font-medium text-navy">Hotel and room, villa or address</label><input id="r-place" className="field mt-1" value={c.place} onChange={(e) => setC({ ...c, place: e.target.value })} /><p className="mt-1 text-xs text-slate-500">Add your room or villa number if you wish. We confirm the hand-over point with you according to the property&apos;s rules.</p></div>
         <div><label htmlFor="r-win" className="text-sm font-medium text-navy">Preferred time</label><select id="r-win" className="field mt-1" value={c.window} onChange={(e) => setC({ ...c, window: e.target.value })}>{WINDOWS.map((w) => <option key={w}>{w}</option>)}</select></div>
         {hasRx && (
