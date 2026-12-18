@@ -77,7 +77,7 @@ export default function IvTherapy() {
         <div className="wrap py-5 md:py-9">
           <div className="hidden sm:block [&_a]:text-white/75 [&_a:hover]:text-white [&_nav]:text-white/60 [&_span]:text-white/80"><Breadcrumbs items={[{ name: "IV therapy", href: "/iv-therapy" }]} /></div>
           <h1 className="font-display text-[clamp(1.75rem,1.3rem+1.8vw,2.6rem)] font-extrabold leading-tight tracking-tight text-white sm:mt-3">IV therapy in Cabo</h1>
-          <p className="mt-1 text-[15px] text-white/85 md:text-lg">Mobile IV drips · Medical assessment required</p>
+          <p className="mt-1 text-[15px] text-white/85 md:text-lg">Mobile IV therapy and IV drips in Cabo · Medical assessment required · <a href="#safety" className="underline underline-offset-2 hover:text-white">Who can&apos;t have an IV</a></p>
           <p className="mt-1 text-sm text-white/75">From ${ivPrice(ref, "mobile")} USD per person at your hotel or villa in Cabo San Lucas, the Corridor and San José del Cabo · <a href={wa} target="_blank" rel="noopener" className="font-semibold text-white underline underline-offset-2">Ask on WhatsApp</a></p>
         </div>
       </section>
