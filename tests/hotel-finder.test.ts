@@ -48,9 +48,10 @@ test("concierge: regional destinations are never promised a delivery", () => {
   const r = route("can you deliver to La Paz");
   assert.equal(r.found?.regional, true);
   assert.match(placeMessage(r.found!, "en"), /outside our usual delivery area/);
-  const a = actions(r.intent, "en", "", r.found);
-  assert.deepEqual(a.map((x) => x.key), ["ask"]);
-  assert.ok(a[0].external && a[0].href.startsWith("https://wa.me/"));
+  const a = actions(r.intent, "en", "", r.found, r.service);
+  assert.deepEqual(a.map((x) => x.key), ["check", "ask", "edit"], "pharmacy: a pending delivery check, our team, or another place");
+  assert.equal(a[0].href, "/request");
+  assert.ok(a[1].external && a[1].href.startsWith("https://wa.me/"));
 });
 
 test("concierge: a known hotel offers pharmacy, IV and doctor with the stay remembered", () => {
@@ -58,6 +59,7 @@ test("concierge: a known hotel offers pharmacy, IV and doctor with the stay reme
   const keys = actions(r.intent, "en", "", r.found).map((x) => x.key);
   assert.deepEqual(keys.slice(0, 3), ["stay", "stay-iv", "stay-doctor"]);
   assert.match(src("components/Concierge.tsx"), /a\.key\.startsWith\("stay"\) && !found\.regional\) saveStay/);
+  assert.match(src("components/Concierge.tsx"), /a\.key === "check"\) saveStay\(\{[^}]*status: "check"/);
 });
 
 test("promo: 10% pharmacy only, ends Dec 31 2026 (Los Cabos time)", () => {

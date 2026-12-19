@@ -9,7 +9,8 @@ import { loadDraft, returnNotice, saveDraft } from "@/lib/draft";
 import { groupWaHref } from "@/lib/ivgroup";
 import { IV_DRAFT as KEY, IV_RETURN, readIvStart } from "@/lib/ivstart";
 import { visitEntry, visitSource } from "@/lib/source";
-import { readStay } from "@/lib/stay";
+import { bookableStay } from "@/lib/stay";
+import { coverage, stayById } from "@/lib/stays";
 import { track } from "@/lib/track";
 import { waHref as waLink } from "@/lib/whatsapp";
 import { useT } from "@/lib/use-t";
@@ -44,7 +45,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const [people, setPeople] = useState(d?.people ?? start?.people ?? 1);
   const [k2, setK2] = useState(d?.k2 ?? ""); // second person's drip, when different
   const [opened] = useState(() => ({ from: location.pathname, open: location.hash.slice(1) })); // where the server sends the client back
-  const [stay] = useState(readStay); // hotel chosen on a hotel page: area, place and address come pre-filled
+  const [stay] = useState(bookableStay); // hotel chosen in the finder or on a hotel page: area, place and address come pre-filled
   const [zone, setZone] = useState(d?.zone || start?.zone || stay?.zone || "");
   const [place, setPlace] = useState(d?.place || start?.place || stay?.place || (stay?.slug ? "hotel" : ""));
   const [date, setDate] = useState(d?.date ?? "");
@@ -57,6 +58,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const [ret, setRet] = useState(false); // editing from the review: the next "Continue" goes straight back to it
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [editWhere, setEditWhere] = useState(false);
   const notice = init.back ? ERRORS[init.r.code] ?? ERRORS.invalid : "";
 
   useEffect(() => { saveDraft<Draft>(KEY, { k, mod, zone, place, date, time, f, tip, custom, customUsd, step, nonce, people, k2 }); },
@@ -74,6 +76,13 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const drips = svc ? (svc2 ? `${svc.short} + ${svc2.short}` : svc.short) : "";
   const tipUsd = !price || mod !== "mobile" ? 0 : custom ? Math.min(Math.max(Number(customUsd) || 0, 0), price) : Math.round(price * tip) / 100;
   const whereOk = mod === "clinic" || (mod === "mobile" && !!zone && !!place && !group);
+  // A place from our list in the service area: show it as a summary with Edit instead of the area and place buttons
+  const known = !!stay?.id && coverage(stayById(stay.id), "iv") === "book" && !editWhere && zone === stay.zone && place === stay.place && f.loc === stay.name;
+  // Another area, place or the clinic: the remembered hotel no longer applies, so it is never sent by mistake
+  const fromStay = (loc: string) => !!stay && loc === stay.name;
+  const pickZone = (z: string) => { if (z !== zone && fromStay(f.loc)) setF((p) => ({ ...p, loc: "" })); setZone(z); };
+  const pickPlace = (p: string) => { if (p !== place && fromStay(f.loc)) setF((x) => ({ ...x, loc: "" })); setPlace(p); };
+  const pickMod = (m: IvModality) => { if (m === "clinic" && fromStay(f.loc)) setF((x) => ({ ...x, loc: "" })); setMod(m); };
 
   const validate = () => {
     if (!f.name.trim()) return "Please enter your name.";
@@ -122,24 +131,31 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
             </div>
             <Section title={t("Where")}>
               <div className="grid gap-2.5">
-                <Choice pressed={mod === "mobile"} onClick={() => setMod("mobile")} title={t("At your hotel, villa or home")} sub={t("A licensed nurse comes to you")} right={money(ivPrice(svc, "mobile"))} />
-                <Choice pressed={mod === "clinic"} onClick={() => setMod("clinic")} title={t("In clinic · Cabo San Lucas")} sub={t("We confirm the address with your time")} right={money(ivPrice(svc, "clinic"))} />
+                <Choice pressed={mod === "mobile"} onClick={() => pickMod("mobile")} title={t("At your hotel, villa or home")} sub={t("A licensed nurse comes to you")} right={money(ivPrice(svc, "mobile"))} />
+                <Choice pressed={mod === "clinic"} onClick={() => pickMod("clinic")} title={t("In clinic · Cabo San Lucas")} sub={t("We confirm the address with your time")} right={money(ivPrice(svc, "clinic"))} />
               </div>
             </Section>
             {mod === "mobile" && (
               <>
+                {known && stay ? (
+                  <div className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-brand-soft p-3.5 text-sm" role="status">
+                    <span><span className="block text-xs text-slate-500">{t("Your stay")}</span><b className="block">{stay.name}</b>{t(zoneLabel(zone))} · {t(placeLabel(place))}</span>
+                    <button type="button" className="min-h-11 font-semibold text-brand-dark underline" onClick={() => setEditWhere(true)}>{t("Edit")}</button>
+                  </div>
+                ) : <>
                 <Section title={t("Area")}>
                   <div className="grid grid-cols-3 gap-2">
-                    {ZONES.map((z) => <button key={z.id} type="button" aria-pressed={zone === z.id} onClick={() => setZone(z.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${zone === z.id ? "border-brand bg-brand-soft" : "border-line"}`}>{t(z.label)}</button>)}
+                    {ZONES.map((z) => <button key={z.id} type="button" aria-pressed={zone === z.id} onClick={() => pickZone(z.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${zone === z.id ? "border-brand bg-brand-soft" : "border-line"}`}>{t(z.label)}</button>)}
                   </div>
                   <p className="mt-2 text-xs text-slate-500">{t("East Cape or elsewhere?")} <a className="font-semibold text-brand underline" href={waHref} target="_blank" rel="noopener">{t("Ask on WhatsApp")}</a>.</p>
                 </Section>
                 <Section title={t("Place")}>
                   <div className="grid grid-cols-3 gap-2">
-                    {PLACES.map((p) => <button key={p.id} type="button" aria-pressed={place === p.id} onClick={() => setPlace(p.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${place === p.id ? "border-brand bg-brand-soft" : "border-line"}`}>{t(p.label)}</button>)}
+                    {PLACES.map((p) => <button key={p.id} type="button" aria-pressed={place === p.id} onClick={() => pickPlace(p.id)} className={`rounded-lg border-2 px-2 py-2.5 text-sm font-semibold ${place === p.id ? "border-brand bg-brand-soft" : "border-line"}`}>{t(p.label)}</button>)}
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-slate-500">{t("Hotels: the nurse checks in at the front desk with your name and room. Villas and gated communities: we confirm gate access with you on WhatsApp before the visit.")}</p>
                 </Section>
+                </>}
                 <Section title={t("People")}>
                   <PeoplePicker people={people} onChange={setPeople} />
                   {people === 2 && (
@@ -154,11 +170,29 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
                 </Section>
               </>
             )}
+            {mod && !group && (
+              // Subtotal, optional tip and total from the first step; the tip is the same choice as in the review
+              <div className="mt-2 rounded-xl border border-line p-4 text-sm" aria-live="polite">
+                <div className="flex justify-between py-0.5"><span>{t("Subtotal")}{n > 1 ? ` · ${n} × IV` : ""}</span><b>{money(price)}</b></div>
+                {mod === "mobile" && (
+                  <fieldset className="mt-2">
+                    <legend className="text-xs font-semibold text-slate-500">{t("Tip for the care team (optional)")}</legend>
+                    <div className="mt-1.5 grid grid-cols-5 gap-1.5">
+                      {TIPS.map((p) => <button key={p} type="button" aria-pressed={!custom && tip === p} onClick={() => { setCustom(false); setTip(p); }} className={`min-h-11 rounded-lg border-2 text-xs font-semibold ${!custom && tip === p ? "border-brand bg-brand-soft" : "border-line"}`}>{p === 0 ? t("No tip") : `${p}%`}</button>)}
+                      <button type="button" aria-pressed={custom} onClick={() => setCustom(true)} className={`min-h-11 rounded-lg border-2 text-xs font-semibold ${custom ? "border-brand bg-brand-soft" : "border-line"}`}>{t("Other")}</button>
+                    </div>
+                    {custom && <label className="mt-2 block text-sm font-medium">{t("Tip in USD")}<input className={field} inputMode="decimal" value={customUsd} onChange={(e) => setCustomUsd(e.target.value.replace(/[^\d.]/g, ""))} /></label>}
+                    <div className="flex justify-between pt-1.5"><span>{t("Tip (optional)")}</span><b>{money(tipUsd)}</b></div>
+                  </fieldset>
+                )}
+                <div className="mt-1.5 flex justify-between border-t border-line pt-2 text-base"><b>{t("Total")}</b><b className="text-brand">{money(price + tipUsd)} USD</b></div>
+              </div>
+            )}
             <StickyActions>
               <button type="button" className={ghost} onClick={back}>{t(onClose ? "Close" : "← Back")}</button>
               {group
                 ? <a href={groupWaHref(people, place, zone, es, svc.short)} target="_blank" rel="noopener" className={`${primary} flex-1 text-center`}>{t("Request group booking")}</a>
-                : <button type="button" className={`${primary} flex-1`} disabled={!whereOk} onClick={next}>{whereOk ? t("Continue · {p}", { p: money(price) }) : t(!mod ? "Choose where" : !zone ? "Choose your area" : "Choose the place")}</button>}
+                : <button type="button" className={`${primary} flex-1`} disabled={!whereOk} onClick={next}>{whereOk ? t("Continue · {p}", { p: money(price + tipUsd) }) : t(!mod ? "Choose where" : !zone ? "Choose your area" : "Choose the place")}</button>}
             </StickyActions>
           </>
         )}

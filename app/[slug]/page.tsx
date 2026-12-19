@@ -18,7 +18,9 @@ import { SITE, abs } from "@/lib/site";
 import { zoneLabel } from "@/lib/booking";
 
 export const dynamicParams = false;
-export const generateStaticParams = () => allPages().map((p) => ({ slug: p.slug }));
+/** Pages with their own route (same URL, rebuilt content): app/about-us-pharmacy-delivery. */
+const OWN_ROUTE = new Set(["about-us-pharmacy-delivery"]);
+export const generateStaticParams = () => allPages().filter((p) => !OWN_ROUTE.has(p.slug)).map((p) => ({ slug: p.slug }));
 
 const isArea = (slug: string) => deliveryAreas().some((p) => p.slug === slug);
 /**
