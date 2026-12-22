@@ -11,8 +11,6 @@ import { SeasonalCampaign } from "@/components/campaign/SeasonalCampaign";
 import { StoreCard } from "@/components/StoreCard";
 import { StickyBar } from "@/components/StickyBar";
 import { categoryContent } from "@/lib/category-content";
-import { deliveryAreas, hotelName } from "@/lib/content";
-import { hotelZone } from "@/lib/hotels";
 import { EXTRA_PLACES } from "@/lib/places";
 import { LOCATIONS } from "@/lib/locations";
 import { categoryBySlug, products } from "@/lib/products";
@@ -65,7 +63,6 @@ const AREAS_SERVED = EXTRA_PLACES.filter((p) => p.kind === "area").map((p) => p.
 
 export default function PharmacyDelivery() {
   const stores = [...LOCATIONS].sort((a, b) => Number(b.slug === "mercado-marina") - Number(a.slug === "mercado-marina"));
-  const hotels = deliveryAreas().map((p) => ({ slug: p.slug, name: hotelName(p.title), zone: hotelZone(p.slug) })).sort((a, b) => a.name.localeCompare(b.name));
   const featured = FEATURED_IDS.map((id) => products.find((p) => p.id === id)).filter((p): p is NonNullable<typeof p> => !!p && !!p.img);
   const cats = CATS.map((s) => {
     const c = categoryBySlug(s);
@@ -121,7 +118,7 @@ export default function PharmacyDelivery() {
           <h2 id="find-h" className="h2 mt-1">Find your hotel, villa or Airbnb</h2>
           <p className="mt-2 max-w-2xl text-slate-600">Type it or filter by area. We remember it on this device, so your pharmacy order, IV therapy and home doctor bookings start with your stay filled in.</p>
           <div className="mt-6 rounded-[22px] border border-line bg-white p-4 shadow-sm sm:p-6">
-            <HotelFinder hotels={hotels} whatsapp={SITE.whatsapp} limit={9} />
+            <HotelFinder whatsapp={SITE.whatsapp} limit={9} />
           </div>
         </div>
       </section>

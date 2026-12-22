@@ -19,7 +19,6 @@ import { deliveryAreas, hotelName, posts } from "@/lib/content";
 import { dripHref } from "@/lib/ivpages";
 import { dripImage } from "@/lib/ivphotos";
 import { IV_DRIPS, IV_GROUP, ivPrice } from "@/lib/ivtherapy";
-import { hotelZone } from "@/lib/hotels";
 import { LOCATIONS } from "@/lib/locations";
 import { categoryBySlug, products } from "@/lib/products";
 import { JsonLd, clinicSchema, faqSchema, pharmacySchema, websiteSchema } from "@/lib/seo";
@@ -65,7 +64,6 @@ const TRAVEL_CATS = ["sun-care", "digestive-gi-care", "pain-fever-relief", "alle
 
 export default function Home() {
   const hotels = deliveryAreas();
-  const finder = hotels.map((p) => ({ slug: p.slug, name: hotelName(p.title), zone: hotelZone(p.slug) })).sort((a, b) => a.name.localeCompare(b.name));
   const featured = FEATURED_IDS.map((id) => products.find((p) => p.id === id)).filter((p): p is NonNullable<typeof p> => !!p && !!p.img);
   const cats = TRAVEL_CATS.map((s) => ({ c: categoryBySlug(s), h: categoryContent(s)?.h1 })).filter((x) => x.c && x.c.count > 0);
   const blog = posts().slice(0, 3);
@@ -129,7 +127,7 @@ export default function Home() {
               <span className="flex items-center gap-2"><IconBuilding className="h-5 w-5 text-brand" />Staying at a hotel? Find it by area</span>
               <span aria-hidden className="text-xl text-brand transition group-open:rotate-45">+</span>
             </summary>
-            <div className="border-t border-line p-4"><HotelFinder hotels={finder} whatsapp={SITE.whatsapp} limit={6} /></div>
+            <div className="border-t border-line p-4"><HotelFinder whatsapp={SITE.whatsapp} limit={6} /></div>
           </details>
           <ConciergeNudge text="Tell me what you need. I’ll open it for you." />
         </div>
@@ -273,7 +271,10 @@ export default function Home() {
                 <div key={k} className="rounded-xl bg-white p-4 ring-1 ring-line"><dt className="text-xs font-semibold uppercase tracking-wider text-brand">{k}</dt><dd className="mt-1 text-sm text-navy">{v}</dd></div>
               ))}
             </dl>
-            <Link href="/doctor-consultation" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">Meet the doctor<IconArrow /></Link>
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+              <Link href="/about-us-pharmacy-delivery#team" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand">Meet the team<IconArrow /></Link>
+              <Link href="/doctor-consultation" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand">Meet the doctor<IconArrow /></Link>
+            </div>
           </div>
         </div>
       </section>
