@@ -35,6 +35,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {area && <input type="hidden" name="area" value={area} />}
         <button className="btn btn-primary">Search</button>
       </form>
+      {term && (
+        <div className="mt-4 max-w-2xl rounded-xl bg-white p-4 ring-1 ring-line">
+          {/* catálogo completo del sistema central en /tienda (dueño, 2026-12-22); enlace normal: /tienda es un rewrite */}
+          <a className="btn btn-primary" href={`/tienda?${new URLSearchParams({ q: term })}`}>Search “{term}” in the full catalog</a>
+          <p className="mt-2 text-sm text-slate-600">Every product we carry, including prescription medicines (those only with a video consultation).</p>
+        </div>
+      )}
       {area && <p className="mt-3 text-sm text-slate-600">Delivery area: <strong className="text-navy">{area}</strong>. We deliver {SITE.deliveryHours.label}; delivery time is confirmed with your order.</p>}
 
       {term && services.length > 0 && (
