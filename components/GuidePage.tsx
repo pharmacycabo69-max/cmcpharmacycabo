@@ -58,7 +58,7 @@ export function GuidePage(p: {
 
         <div className="mt-10 rounded-3xl bg-navy px-6 py-8 text-white">
           <p className="text-xl font-bold">Ready to ask?</p>
-          <div className="mt-4 flex flex-wrap gap-3 [&_.btn-outline]:border-white/40 [&_.btn-outline]:text-white">{p.actions.map(btn)}</div>
+          <div className="mt-4 flex flex-wrap gap-3 [&_.btn-outline]:border-white/40 [&_.btn-outline]:bg-transparent [&_.btn-outline]:text-white">{p.actions.map(btn)}</div>
         </div>
         {p.note && <p className="mt-8 text-xs leading-relaxed text-slate-500">{p.note}</p>}
         <div className="mt-10"><RelatedServices /></div>
