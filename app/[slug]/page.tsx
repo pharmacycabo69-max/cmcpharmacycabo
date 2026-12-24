@@ -18,7 +18,9 @@ import { SITE, abs } from "@/lib/site";
 import { zoneLabel } from "@/lib/booking";
 
 export const dynamicParams = false;
-export const generateStaticParams = () => allPages().map((p) => ({ slug: p.slug }));
+/** Pages with their own route (same URL, rebuilt content): app/about-us-pharmacy-delivery, app/returns-and-refunds. */
+const OWN_ROUTE = new Set(["about-us-pharmacy-delivery", "returns-and-refunds"]);
+export const generateStaticParams = () => allPages().filter((p) => !OWN_ROUTE.has(p.slug)).map((p) => ({ slug: p.slug }));
 
 const isArea = (slug: string) => deliveryAreas().some((p) => p.slug === slug);
 /**
@@ -48,6 +50,9 @@ const SHOP_LINKS: [RegExp, string, string][] = [
   [/first-aid|emergency|wound|kit/i, "wound-care-first-aid", "First aid supplies"],
   [/cold|flu/i, "cold-flu", "Cold & flu medicine"],
 ];
+/** Older pages about delivery point to the one page per town that takes the order: they support it instead of competing with it. */
+const ORDER_TOPIC = /deliver|prescription|refill|pharmacy|otc|over-the-counter|medication|buy-/;
+const sanJose = (slug: string) => /san-jose/.test(slug);
 /** Pages that carry the international insurance notice (master data §2.1: home, medical services, FAQ, contact). */
 const INSURANCE_PAGES = new Set(["doctor-consultation", "contact-us", "faq", "about-us-pharmacy-delivery", "for-concierges"]);
 /**
@@ -68,7 +73,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "for-concierges": "Hotel and villa concierges: one WhatsApp for pharmacy delivery, doctor visits and IV therapy for your guests anywhere in Los Cabos.",
   "prescription-requirements": "Which medicines need a prescription in Mexico, how to get one from our English-speaking doctors, and what to bring when you order in Cabo.",
   "privacy-policy": "How CMC Pharmacy Cabo collects, uses and protects your personal and health information when you order, consult a doctor or browse our website.",
-  "returns-and-refunds": "CMC Pharmacy Cabo returns and refunds policy: which products can be returned, time limits, damaged or wrong deliveries and how refunds are issued.",
+  "returns-and-refunds": "Refunds at CMC Pharmacy Cabo: doctor visits, IV therapy and pharmacy orders, and what to do if something arrives damaged or wrong.",
 };
 
 /** Search titles for pages whose imported title was longer than what Google shows (~60 characters). */
@@ -166,9 +171,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       <div className="mt-8"><Prose html={page.html} /></div>
 
       {withProducts && <GuideProducts slug={slug} />}
-      {/pharmacy-delivery/.test(slug) && !isArea(slug) && (
-        <Link href="/pharmacy-delivery-cabo-san-lucas" className="group mt-10 flex items-center justify-between gap-4 rounded-2xl border border-line bg-white p-5 transition hover:border-brand hover:shadow-md">
-          <span><span className="block text-xs font-bold uppercase tracking-[0.16em] text-brand">Order</span><span className="mt-1 block font-semibold">Pharmacy delivery in Cabo San Lucas &amp; San José del Cabo</span><span className="mt-0.5 block text-sm text-slate-600">Products, prices in USD and your hotel. A pharmacist confirms before you pay.</span></span>
+      {ORDER_TOPIC.test(slug) && !isArea(slug) && (
+        <Link href={sanJose(slug) ? "/pharmacy-delivery-san-jose-del-cabo-2" : "/pharmacy-delivery-cabo-san-lucas"} className="group mt-10 flex items-center justify-between gap-4 rounded-2xl border border-line bg-white p-5 transition hover:border-brand hover:shadow-md">
+          <span><span className="block text-xs font-bold uppercase tracking-[0.16em] text-brand">Order</span><span className="mt-1 block font-semibold">Pharmacy delivery in {sanJose(slug) ? "San José del Cabo" : "Cabo San Lucas"}</span><span className="mt-0.5 block text-sm text-slate-600">Products, prices in USD and your hotel. A pharmacist confirms before you pay.</span></span>
           <span aria-hidden className="text-xl text-brand transition group-hover:translate-x-1">→</span>
         </Link>
       )}

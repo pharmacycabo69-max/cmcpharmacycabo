@@ -56,12 +56,12 @@ export const NAV_ES = [
 export const MORE_SERVICES_ES: { title: string; links: [string, string][] }[] = [
   { title: "Atención médica", links: [["/es/medico-a-domicilio", "Médico a domicilio"], ["/es/consulta-medica", "Consulta médica y video"], ["/es/sueros-a-domicilio", "Sueros a domicilio"], ["/lab-tests-imaging", "Laboratorio e imagen (inglés)"]] },
   { title: "Farmacia", links: [["/es", "Farmacia a domicilio"], ["/price-list", "Lista de precios (inglés)"], ["/delivery-areas", "Hoteles y zonas (inglés)"], ["/locations", "Nuestras 5 farmacias (inglés)"]] },
-  { title: "Ayuda", links: [["/international-insurance", "Seguro internacional (inglés)"], ["/contact-us", "Contacto (inglés)"], ["/", "English"]] },
+  { title: "Ayuda", links: [["/international-insurance", "Seguro internacional (inglés)"], ["/about-us-pharmacy-delivery", "Quiénes somos (inglés)"], ["/contact-us", "Contacto (inglés)"], ["/", "English"]] },
 ];
 export const MORE_SERVICES: { title: string; links: [string, string][] }[] = [
   { title: "Medical care", links: [["/hotel-doctor-cabo", "Doctor at your hotel"], ["/lab-tests-imaging", "Lab tests, X-ray & ultrasound"], ["/aesthetic-medicine", "Aesthetic medicine"], ["/prescription-requirements", "Prescriptions in Mexico"]] },
   { title: "Pharmacy", links: [["/pharmacy-delivery-cabo-san-lucas", "Pharmacy delivery"], ["/price-list", "Price list"], ["/delivery-areas", "Hotels & delivery areas"], ["/locations", "Our 5 pharmacies"], ["/for-concierges", "For hotels & concierges"]] },
-  { title: "Help", links: [["/faq", "FAQ"], ["/blog", "Travel health guides"], ["/contact-us", "Contact"], ["/es", "Español"]] },
+  { title: "Help", links: [["/about-us-pharmacy-delivery", "About us"], ["/faq", "FAQ"], ["/blog", "Travel health guides"], ["/contact-us", "Contact"], ["/es", "Español"]] },
 ];
 
 export const abs = (path: string) => `${SITE.url}${path === "/" ? "" : path}`;

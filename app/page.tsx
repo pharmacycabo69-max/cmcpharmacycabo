@@ -273,7 +273,10 @@ export default function Home() {
                 <div key={k} className="rounded-xl bg-white p-4 ring-1 ring-line"><dt className="text-xs font-semibold uppercase tracking-wider text-brand">{k}</dt><dd className="mt-1 text-sm text-navy">{v}</dd></div>
               ))}
             </dl>
-            <Link href="/doctor-consultation" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">Meet the doctor<IconArrow /></Link>
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+              <Link href="/about-us-pharmacy-delivery#team" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand">Meet the team<IconArrow /></Link>
+              <Link href="/doctor-consultation" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand">Meet the doctor<IconArrow /></Link>
+            </div>
           </div>
         </div>
       </section>

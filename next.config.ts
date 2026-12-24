@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
     ],
     };
   },
+  // <html lang> is set on the client for /es; this states the language in the response itself
+  async headers() {
+    return [
+      { source: "/es", headers: [{ key: "Content-Language", value: "es" }] },
+      { source: "/es/:path*", headers: [{ key: "Content-Language", value: "es" }] },
+    ];
+  },
   async redirects() {
     return [
       { source: "/favicon.ico", destination: "/icon.svg", permanent: false },

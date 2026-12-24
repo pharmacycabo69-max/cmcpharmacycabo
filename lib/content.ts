@@ -51,6 +51,13 @@ const HOURS = "8 am–11:30 pm";
 const FREE_FROM = `$$${SITE.freeDeliveryFrom}`;
 const FREE_DELIVERY_SENTENCE = `Delivery is free on orders of ${FREE_FROM} or more; for smaller orders we confirm the delivery fee with your total before we go.`;
 const capFirst = (match: string, repl: string) => (/^[A-Z]/.test(match) ? repl[0].toUpperCase() + repl.slice(1) : repl);
+/** A sentence is dropped when it talks about us AND makes one of these claims (general advice is left alone). */
+const OWN_SERVICE = /\bCMC\b|\b(?:our|we|us)\b|[Ww]e[’']re|orders? are delivered|kit typically arrives|repeat customers|regular customers|quick response times|delivery tracking/i;
+const UNSUPPORTED =
+  /\bwithin (?:an?|one|1|a few|24) (?:few )?hours?\b|\breal[- ]time\b|\btracking (?:system|capability|process|your delivery)|\bdelivery tracking\b|\b(?:mobile|delivery|our) app\b|\bapp development\b|\bloyalty\b|\bsurvey\b|\bdiscount packages\b|\bpromotion(?:s|al)?\b|\b(?:happy|satisfied) customers\b|\btestimonials?\b|\bpositive (?:reviews|feedback)\b|\bguarantee(?:s|d|ing)?\b|\b(?:the )?best (?:pharmacy|choice) in\b|\btrusted by\b|\bthousands of tourists\b|\bregular checks\b|\bdeveloped partnerships\b|\btravel insurance providers\b|\binsurance compatibility\b|\bsurpasses expectations\b/i;
+/** Delivery speed, live tracking and an ordering app: never offered, whoever the sentence names as the subject. */
+const SPEED = /\b(?:within|under|in) (?:an|one|1|two|2) hours?\b|\breal[- ]time\b|\bGPS tracking\b|\bapp-based\b|\buser-friendly app\b/i;
+const DELIVERY_TOPIC = /\bdeliver|\border|\bprescription|\bpackage|\bkit\b|\bapp\b|\btracking\b(?! for the area)/i;
 const CLAIMS: [RegExp, string | ((m: string) => string)][] = [
   [/24\s*hours?\s+a\s+day(,?\s*(and\s+)?7\s+days\s+a\s+week)?/gi, `${HOURS}, every day`],
   [/anytime,?\s+day\s+or\s+night/gi, (m) => capFirst(m, `any day, ${HOURS}`)],
@@ -131,6 +138,35 @@ const CLAIMS: [RegExp, string | ((m: string) => string)][] = [
   [/<table\b[\s\S]*?<\/table>/gi, (t) => (/delivery/i.test(t) && /\$\s?\d/.test(t) ? "" : t)],
   [/Free Delivery on Orders \$99\+/g, `Free delivery on orders of ${FREE_FROM}+`],
   [/\bFree delivery to ([^<.]+)(?!<\/strong> on orders)(?![^<.])/g, `Free delivery on orders of ${FREE_FROM}+ to $1`],
+  // SEO audit, 22 Dec 2026: template leftovers, the retired WhatsApp number and claims about our own service that nobody
+  // can back up (tracking, an app, loyalty plans, "within an hour", surveys, testimonials, guarantees).
+  [/\[insert phone number\]/gi, SITE.phone],
+  [/(?:<(p|li)>)?\s*(?:<strong>)?(?:COFEPRIS Authorization #|Responsable Sanitario):(?:<\/strong>)?\s*\[PLACEHOLDER[^\]]*\]\s*(?:<br\s*\/?>)?(?:<\/\1>)?/gi, ""],
+  [/(Phone:(?:<\/?strong>|\s)*)\+52 624 409 5065/g, `$1${SITE.phone}`],
+  [/\+52 624 409 5065/g, SITE.whatsappDisplay],
+  [/wa\.me\/52(?:1)?6244095065/g, "wa.me/5216242261023"],
+  [/tel:\+?526244095065/g, SITE.tel],
+  [/\bat any time of every day\b/gi, "every day"],
+  [/\bany time of (?:the )?every day\b/gi, "every day"],
+  // The number shown on a WhatsApp link is the one it opens (the call line is a different number)
+  [/(<a href="https:\/\/wa\.me\/5216242261023">[^<]*?)\+52 624 267 3177/g, `$1${SITE.whatsappDisplay}`],
+  // Prescription page: the site has no email and no checkout upload; the photo goes on WhatsApp
+  [/✉️\s*<strong>Email<\/strong>[^<📎🏪]*/gu, ""],
+  [/📎\s*<strong>Photo upload at checkout<\/strong>[^<]*/gu, ""],
+  // Hotel concierge page
+  [/is the trusted bilingual pharmacy and doctor network serving Los Cabos hotels, resorts, villas, and concierge teams\. We handle guest medical needs end-to-end so your team can focus on hospitality\./g, "is one contact for hotel, resort and villa teams in Los Cabos: pharmacy delivery, doctor visits and IV therapy for your guests, in English and Spanish."],
+  [/ — English, Spanish, and basic French\./g, " — English and Spanish."],
+  [/ — uniformed couriers, sealed packaging, factura available\./g, " — sealed packaging, factura available."],
+  [/We confirm price and ETA within minutes\./g, "We confirm the price and the estimated delivery time."],
+  [/ and we will follow up within minutes during business hours\./g, " and we will follow up."],
+  // Invented anecdotes and review summaries
+  [/[^.!?<>]*\bnamed Maria shared[\s\S]*?(?=<\/p>)/g, ""],
+  [/[^.!?<>]*\b(?:Many users report that orders|customer reviews serve as an invaluable resource|Review platforms like TripAdvisor)[^.!?<>]*[.!?]?/g, ""],
+  [/[^.!?<>]+[.!?]?/g, (s) => (OWN_SERVICE.test(s) && UNSUPPORTED.test(s) ? "" : s)],
+  [/>\s*(?:Delivery )?within (?:an|one|1) hour(?: \([^)<]*\))?\s*</gi, ">Confirmed with your order<"],
+  [/[^.!?<>]+[.!?]?/g, (s) => (SPEED.test(s) && DELIVERY_TOPIC.test(s) && !/pollen/i.test(s) ? "" : s)],
+  [/<(li|p|h[1-6]|strong|em)>[\s:–—-]*<\/\1>/g, ""],
+  [/<(ul|ol)>\s*<\/\1>/g, ""],
 ];
 const deClaim = (s: string) => CLAIMS.reduce((acc, [re, to]) => acc.replace(re, to as string), s);
 

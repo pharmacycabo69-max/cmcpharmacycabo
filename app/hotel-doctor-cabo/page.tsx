@@ -80,6 +80,7 @@ const FAQ = [
   { q: "What if my hotel denies access?", a: `If your hotel or property does not let the doctor in and we cannot see you, we refund 100%. It helps to ask reception about medical visitors first; if they need the doctor's name, we give it to you when we confirm. You can also choose a video consultation ($${MEDICAL_PRICES.video}) or the clinic ($${MEDICAL_PRICES.clinic}) instead.` },
   { q: "Can I cancel?", a: "Yes. Cancellation is free at least 24 hours before your visit: message us on WhatsApp with your folio." },
   { q: "Can the doctor come right now?", a: "Visits are by appointment. We confirm the doctor's availability and the time when you contact us. If it's an emergency, call 911." },
+  { q: "Is there a doctor on call at night in Cabo?", a: "We don't offer an on-call doctor through the night. Hotel visits are by appointment and start between 9 AM and 9 PM, Los Cabos time, and our associated clinic in Centro, Cabo San Lucas is open every day from 9 AM to 11 PM. For an emergency at any hour, call 911." },
   { q: "What hours can I book a doctor visit?", a: "You can book online at any time of day. The visit itself is by appointment: you choose a preferred start time between 9 AM and 9 PM, Los Cabos time, and we confirm the doctor and the exact time on WhatsApp." },
   { q: "Is there a home doctor in Cabo for villas and residents?", a: `Yes. The same home doctor visit is available at villas, vacation rentals and private homes in Cabo San Lucas, San José del Cabo and the Corridor, for $${MEDICAL_PRICES.hotel} USD, taxes included.` },
   { q: "Is there an English-speaking doctor near me in Cabo?", a: `Yes. Wherever you are staying in Cabo San Lucas, San José del Cabo or the Tourist Corridor, a PharmacyDoctors physician can come to your hotel, villa or home by appointment ($${MEDICAL_PRICES.hotel} USD). If you prefer, see a doctor by video ($${MEDICAL_PRICES.video}) or at the clinic in Centro, Cabo San Lucas ($${MEDICAL_PRICES.clinic}).` },
@@ -112,7 +113,7 @@ export default function HotelDoctor() {
       <DoctorHero
         crumbs={<Breadcrumbs items={[{ name: "Doctor consultation", href: "/doctor-consultation" }, { name: "Hotel doctor", href: "/hotel-doctor-cabo" }]} />}
         h1="Home & hotel doctor in Cabo"
-        lead={<>An English-speaking PharmacyDoctors physician comes to your hotel, villa or home in <strong>Cabo San Lucas, the Tourist Corridor and San José del Cabo</strong>. Book online, choose your time and pay here.</>}
+        lead={<>House calls by an English-speaking PharmacyDoctors physician at your hotel, villa, Airbnb or home in <strong>Cabo San Lucas, the Tourist Corridor and San José del Cabo</strong>. Book online, choose your time and pay here.</>}
         price={MEDICAL_PRICES.hotel}
         priceNote="USD per visit, taxes included"
         cta={<BookDoctorButton service="home-visit" label="Book a doctor visit" className={`${PD_BUTTON} w-full justify-center !px-8 !py-3.5 sm:w-auto`} from="/hotel-doctor-cabo" videoPay={videoPaymentsEnabled()} />}
@@ -164,6 +165,7 @@ export default function HotelDoctor() {
           <h2 id="resort" className="text-2xl font-bold tracking-tight md:text-3xl">Can a doctor visit my resort?</h2>
           <div className="mt-3 max-w-3xl space-y-3 text-slate-700">
             <p>Usually, yes, but each property sets its own rules. Many resorts ask outside medical visitors to register at reception or security, and some need you, as the guest, to authorize the visit or meet the doctor in the lobby. At a villa or gated community we agree on the gate with you.</p>
+            <p><strong>Who arrives:</strong> a licensed PharmacyDoctors physician; we tell you their name when we confirm. Vacation rentals and Airbnbs: send the address or location pin and how to get in.</p>
             <p>When you book, tell us the property and your room. When we confirm, we send you the doctor&apos;s name in case reception asks for it. We can&apos;t promise that a property will grant access or a set arrival time: we confirm the exact time with you on WhatsApp. {VISIT_POLICY}</p>
           </div>
         </section>
@@ -211,7 +213,7 @@ export default function HotelDoctor() {
             Staying in the San José hotel zone, downtown Cabo San Lucas or along the Tourist Corridor? Looking for a doctor near you? Send us your hotel name or location pin and your preferred time. If reception needs the doctor&apos;s name for access, let us know. We&apos;ll confirm the visit time and total with you.
           </p>
           <p className="mt-2 max-w-3xl text-sm text-slate-600">
-            Step by step: <Link href="/how-to-book-a-doctor-at-your-hotel-san-jose-del-cabo" className="font-medium text-brand">how to book a doctor at your hotel or villa in San José del Cabo</Link>. Need medicine afterwards? See our <Link href="/delivery-areas" className="font-medium text-brand">delivery areas</Link>. <span lang="es">En español: <Link href={ES_DOCTOR} hrefLang="es" className="font-medium text-brand">médico a domicilio en Los Cabos</Link>.</span> We are an independent service, not affiliated with any hotel.
+            Step by step: <Link href="/how-to-book-a-doctor-at-your-hotel-san-jose-del-cabo" className="font-medium text-brand">how to book a doctor at your hotel or villa in San José del Cabo</Link>. Comparing options? <Link href="/hotel-doctor-vs-video-consultation-cabo" className="font-medium text-brand">Hotel doctor or video consultation</Link>. Still planning the trip? <Link href="/arrange-healthcare-before-cabo-trip" className="font-medium text-brand">What to arrange before you arrive</Link>. Need medicine afterwards? See our <Link href="/delivery-areas" className="font-medium text-brand">delivery areas</Link>. <span lang="es">En español: <Link href={ES_DOCTOR} hrefLang="es" className="font-medium text-brand">médico a domicilio en Los Cabos</Link>.</span> We are an independent service, not affiliated with any hotel.
           </p>
           <ul className="mt-5 grid gap-4 md:grid-cols-3">
             {AREAS.map((a) => (
