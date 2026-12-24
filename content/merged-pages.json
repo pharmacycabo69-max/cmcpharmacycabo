@@ -1,5 +1,5 @@
 {
-  "_comment": "Blog posts merged into the hotel landing page on the same topic: the post's content is appended to the page and the post URL 301-redirects there.",
+  "_comment": "Blog posts merged into the hotel landing page on the same topic: the post's content is appended to the page and the post URL 301-redirects there. The last seven are old delivery pages that competed with the main page of each town; that page has its own content, so theirs is not appended.",
   "pharmacy-near-breathless-cabo-san-lucas-resort-delivery": "pharmacy-near-breathless-cabo-san-lucas-resort",
   "pharmacy-delivery-to-esperanza-auberge-resort-premium-cabo-pharmacy-service": "pharmacy-near-esperanza-auberge-resort-cabo",
   "pharmacy-near-grand-solmar-lands-end-resort-trusted-cabo-pharmacy-delivery": "pharmacy-near-grand-solmar-lands-end-cabo",
@@ -14,5 +14,12 @@
   "pharmacy-near-riu-palace-cabo-san-lucas-delivery": "pharmacy-near-riu-palace-cabo-san-lucas",
   "pharmacy-near-hotel-riu-palace-cabo-san-lucas-fast-delivery-to-your-room": "pharmacy-near-riu-palace-cabo-san-lucas",
   "pharmacy-delivery-to-waldorf-astoria-los-cabos-pedregal-five-star-pharmacy-service": "pharmacy-near-waldorf-astoria-pedregal-cabo",
-  "pharmacy-near-me-cabo-resort-fast-delivery-marina": "pharmacy-near-me-cabo-hotel"
+  "pharmacy-near-me-cabo-resort-fast-delivery-marina": "pharmacy-near-me-cabo-hotel",
+  "pharmacy-delivery-cabo-san-lucas-2": "pharmacy-delivery-cabo-san-lucas",
+  "pharmacy-delivery-cabo-san-lucas-4": "pharmacy-delivery-cabo-san-lucas",
+  "247-pharmacy-delivery-cabo-san-lucas-2": "pharmacy-delivery-cabo-san-lucas",
+  "24-7-pharmacy-delivery-cabo-san-lucas": "pharmacy-delivery-cabo-san-lucas",
+  "overnight-medication-delivery-cabo-san-lucas": "pharmacy-delivery-cabo-san-lucas",
+  "24-hour-pharmacy-delivery-san-jose-del-cabo": "pharmacy-delivery-san-jose-del-cabo-2",
+  "fast-prescription-delivery-san-jose-del-cabo-2": "pharmacy-delivery-san-jose-del-cabo-2"
 }

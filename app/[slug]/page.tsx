@@ -78,7 +78,6 @@ const DESCRIPTIONS: Record<string, string> = {
 
 /** Search titles for pages whose imported title was longer than what Google shows (~60 characters). */
 const TITLES: Record<string, string> = {
-  "overnight-medication-delivery-cabo-san-lucas": "Late-Evening Medication Delivery in Cabo San Lucas",
   "vitamins-supplements-cabo-san-lucas-cmc-pharmacy": "Which Vitamins to Buy in Cabo San Lucas",
   "about-us-pharmacy-delivery": "About CMC Pharmacy Cabo: Delivery & Concierge Service",
   "allergy-medicine-cabo-san-lucas-delivered-hotel": "Allergy Medicine in Cabo: Options Delivered to Your Hotel",

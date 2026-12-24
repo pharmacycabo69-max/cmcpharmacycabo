@@ -46,3 +46,16 @@ test("contact: each schedule on its own line, and the phone is not called a What
   assert.doesNotMatch(s, /Same number as WhatsApp|Clinic & doctor visits/);
   assert.match(s, /start times 9:00 am – 9:00 pm/);
 });
+
+test("old delivery pages redirect to the main page of each town and are not listed anywhere", async () => {
+  const { MERGED, allPages, fixLinks } = await import("@/lib/content");
+  const old = Object.entries(MERGED).filter(([, to]) => /^pharmacy-delivery-(cabo-san-lucas|san-jose-del-cabo-2)$/.test(to));
+  assert.equal(old.length, 7);
+  const listed = new Set(allPages().map((p) => p.slug));
+  for (const [from, to] of old) {
+    assert.ok(!listed.has(from), from);
+    assert.ok(existsSync(new URL(`../app/${to}/page.tsx`, import.meta.url)), to);
+    assert.ok(!MERGED[to], `${to} must not redirect again`);
+    assert.match(fixLinks(`<a href="/${from}/">x</a>`), new RegExp(`/${to}"`), from);
+  }
+});
