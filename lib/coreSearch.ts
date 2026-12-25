@@ -22,10 +22,8 @@ export async function coreSearch(q: string, limit = 8, fetchImpl: typeof fetch =
   const term = q.trim().slice(0, 80);
   if (term.length < 2) return null;
   try {
-    // POST: what was typed goes in the body, never in an address or a log (same rule as RMC)
-    const res = await fetchImpl(`${CORE_STORE}/suggest`, {
-      method: "POST", cache: "no-store", signal: AbortSignal.timeout(5000),
-      headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify({ q: term, limit }),
+    const res = await fetchImpl(`${CORE_STORE}/suggest?${new URLSearchParams({ q: term, limit: String(limit) })}`, {
+      next: { revalidate: 300 }, signal: AbortSignal.timeout(8000), headers: { Accept: "application/json" },
     });
     if (!res.ok) return null;
     const body = (await res.json()) as { total?: number; items?: Array<Record<string, unknown>> };

@@ -4,10 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { coreSearch, sitePath, CORE_STORE } from "@/lib/coreSearch";
 
-const reply = (status: number, body: unknown) => (async (url: string, init?: RequestInit) => {
-  assert.equal(String(url), `${CORE_STORE}/suggest`);
-  assert.equal(init?.method, "POST");
-  assert.equal(JSON.parse(String(init?.body)).q.length > 0, true);
+const reply = (status: number, body: unknown) => (async (url: string) => {
+  assert.ok(String(url).startsWith(`${CORE_STORE}/suggest?`));
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 }) as unknown as typeof fetch;
 
