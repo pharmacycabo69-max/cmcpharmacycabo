@@ -11,7 +11,7 @@ import { SITE } from "@/lib/site";
 export const metadata: Metadata = {
   title: { absolute: "Contact CMC Pharmacy Cabo: WhatsApp, Phone & Hours" },
   description:
-    "Contact CMC Pharmacy Cabo by WhatsApp +52 624 226 1023 or phone. Delivery 8 am–11:30 pm, clinic 9 am–11 pm, 5 stores open every day (hours by store).",
+    "Contact CMC Pharmacy Cabo by WhatsApp +52 624 318 6477 or phone. Delivery 8 am–11:30 pm, clinic 9 am–11 pm, 5 stores open every day (hours by store).",
   alternates: { canonical: "/contact-us" },
   openGraph: { url: "/contact-us", images: ["/opengraph-image"] },
 };
@@ -45,7 +45,8 @@ export default function Contact() {
         <div className="rounded-2xl border border-line bg-white p-6">
           <h2 className="font-semibold">Phone</h2>
           <p className="mt-1 text-lg font-bold text-brand"><a href={SITE.tel}>{SITE.phone}</a></p>
-          <p className="mt-1 text-sm text-slate-600">For calls. For messages, use our WhatsApp number.</p>
+          <p className="mt-1 text-sm text-slate-600">Calls and WhatsApp on the same number.</p>
+          <p className="mt-1 text-sm text-slate-600">Emergencies and complaints: <a href={SITE.helpTel} className="font-semibold text-brand">{SITE.helpPhone}</a></p>
           <a href={SITE.tel} className="btn btn-outline mt-4">Call us</a>
         </div>
         <div className="rounded-2xl border border-line bg-white p-6">

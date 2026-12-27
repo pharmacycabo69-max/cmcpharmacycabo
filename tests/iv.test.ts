@@ -29,7 +29,7 @@ test("no unverified durations or unsupported medical claims in visible IV copy",
 
 test("free delivery threshold is $99", () => {
   assert.equal(SITE.freeDeliveryFrom, 99);
-  assert.equal(SITE.whatsapp, "https://wa.me/5216242261023");
+  assert.equal(SITE.whatsapp, "https://wa.me/5216243186477");
 });
 
 test("tip: 0/10/15/20 % of the catalog price, custom capped at the price, anything else ignored", () => {

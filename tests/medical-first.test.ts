@@ -79,7 +79,7 @@ test("owner prices: hotel doctor $189, Total Wellness IV $189", async () => {
 
 test("WhatsApp: confirmed line, message in the visitor's language, nothing private", async () => {
   const { waHref, waTextFor } = await import("@/lib/whatsapp");
-  assert.ok(waHref("x").startsWith("https://wa.me/5216242261023?text="));
+  assert.ok(waHref("x").startsWith("https://wa.me/5216243186477?text="));
   assert.equal(waTextFor("/hotel-doctor-cabo"), "Hi! I'd like to check availability for a doctor at my hotel.");
   assert.match(waTextFor("/iv-therapy-at-your-resort-cabo"), /IV therapy/);
   assert.match(waTextFor("/product/loperamide-2-mg"), /^Hi! I need help with a pharmacy delivery in Cabo\.$/, "never the product name");
