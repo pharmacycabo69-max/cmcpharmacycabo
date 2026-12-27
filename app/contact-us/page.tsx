@@ -20,7 +20,7 @@ const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
 
 const HOURS = [
   ["Pharmacy delivery", "Every day, 8:00 am – 11:30 pm"],
-  ["Pharmacies (RMC Pharmacy network)", "Every day: Plaza Gali and Ocean 8 am – 8 pm, Plaza Embarcadero 9 am – 6 pm, Celeste 9 am – 9 pm, Mercado Marina 24 hours"],
+  ["Pharmacies (RMC Pharmacy network)", "Every day: Plaza Gali 8 am – 10 pm, Ocean 8 am – 8 pm, Plaza Embarcadero 9 am – 6 pm, Celeste 9 am – 9 pm, Mercado Marina 24 hours"],
   ["Clinic (Cabo Walk-In Clinic)", "Every day, 9:00 am – 11:00 pm"],
   ["Doctor and IV visits at your hotel or villa", "By appointment, start times 9:00 am – 9:00 pm"],
 ];
