@@ -22,6 +22,7 @@ export function Footer() {
             <div className="flex gap-2"><dt className="text-white/50">{s("Delivery", "Entregas")}</dt><dd>{es ? "8 am – 11:30 pm, todos los días" : SITE.deliveryHours.label}</dd></div>
             <div className="flex gap-2"><dt className="text-white/50">WhatsApp</dt><dd><a href={SITE.whatsapp} className="text-white">{SITE.whatsappDisplay}</a></dd></div>
             <div className="flex gap-2"><dt className="text-white/50">{s("Phone", "Teléfono")}</dt><dd><a href={SITE.tel} className="text-white">{SITE.phone}</a></dd></div>
+            <div className="flex gap-2"><dt className="text-white/50">{s("Emergencies & complaints", "Emergencias y quejas")}</dt><dd><a href={SITE.helpTel} className="text-white">{SITE.helpPhone}</a></dd></div>
           </dl>
           <address className="mt-4 text-sm not-italic leading-relaxed text-white/60">{es ? SITE.street.replace(" between ", " entre ").replace(" and ", " y ") : SITE.street}, {SITE.postalCode} {SITE.locality}, B.C.S., {s("Mexico", "México")}</address>
         </div>

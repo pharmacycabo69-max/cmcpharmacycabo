@@ -12,7 +12,7 @@ import { useCampaign } from "@/lib/use-campaign";
 import { isEligible } from "@/lib/campaigns";
 import { DoctorFirst } from "@/components/DoctorFirst";
 
-const WA_NUMBER = "5216242261023"; // bot line (V4 §4)
+const WA_NUMBER = "5216243186477";
 const AREAS = ["Cabo San Lucas", "Tourist Corridor", "San José del Cabo", "Other / not sure"];
 const WINDOWS = ["As soon as possible", "Morning (8 am – 12 pm)", "Afternoon (12 – 6 pm)", "Evening (6 – 11:30 pm)"];
 const LAST = "cmc-request-last";

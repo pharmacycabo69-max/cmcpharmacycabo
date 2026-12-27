@@ -5,12 +5,14 @@
 export const SITE = {
   name: "CMC Pharmacy Cabo",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.cmcpharmacycabo.com").replace(/\/$/, ""),
-  /** Phone line kept as before (alternative number per master data). */
-  phone: "+52 624 267 3177",
-  tel: "tel:+526242673177",
-  /** Main WhatsApp, the only number connected to the bot (master data §2). */
-  whatsapp: "https://wa.me/5216242261023",
-  whatsappDisplay: "+52 624 226 1023",
+  /** Main line for pharmacies and clinics, calls and WhatsApp (owner, 26 Dec 2026). */
+  phone: "+52 624 318 6477",
+  tel: "tel:+526243186477",
+  whatsapp: "https://wa.me/5216243186477",
+  whatsappDisplay: "+52 624 318 6477",
+  /** Emergencies and complaints: the same line on every site of the group (owner, 26 Dec 2026). It is the line with the bot. */
+  helpPhone: "+52 624 226 1023",
+  helpTel: "tel:+526242261023",
   street: "Francisco I. Madero S/N, between Vicente Guerrero and Miguel Hidalgo, Centro",
   locality: "Cabo San Lucas",
   region: "Baja California Sur",
@@ -38,7 +40,7 @@ export const INSURANCE = {
   body: "We accept international health and travel insurance from the United States and Canada, subject to policy verification and coverage confirmation. Contact our team to verify your eligibility and payment arrangements before receiving medical services.",
   cta: "Verify My Insurance",
   /** Generic first message: no symptoms, policy numbers or documents in the URL. */
-  href: `https://wa.me/5216242261023?text=${encodeURIComponent("Hi! I'd like to verify my international insurance before a medical service.")}`,
+  href: `https://wa.me/5216243186477?text=${encodeURIComponent("Hi! I'd like to verify my international insurance before a medical service.")}`,
 };
 
 /** Main navigation (V4 §5.1): Pharmacy, Doctors, IV Therapy, More services, Insurance. */
