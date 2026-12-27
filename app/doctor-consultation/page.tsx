@@ -41,6 +41,7 @@ const steps = (videoPay: boolean) => [
 const FAQ = [
   { q: "How much does a doctor visit cost in Cabo?", a: "A doctor at your hotel or villa is $189, a video consultation $59 and a clinic visit $99. Prices are in US dollars and include taxes. Medicine and tests are quoted separately." },
   { q: "Can I see a doctor online in Cabo?", a: "Yes, by video call from your phone or laptop, in English or Spanish. There is no physical exam, so the doctor may tell you that you need to be seen in person." },
+  { q: "Should I choose a hotel visit, a video consultation or the clinic?", a: `If you may need a physical exam, choose a visit at your hotel ($${MEDICAL_PRICES.hotel}) or at the clinic ($${MEDICAL_PRICES.clinic}). Video ($${MEDICAL_PRICES.video}) works for questions a doctor can answer without examining you. If you are not sure, ask us before you book.` },
   { q: "Where is the clinic?", a: `At ${DOCTOR.clinic}, our associated clinic at ${SITE.street.split(",")[0]}, Centro, Cabo San Lucas. Open every day from 9:00 am to 11:00 pm.` },
   { q: "Are you available after hours?", a: "You can book online at any time of day. The clinic is open every day from 9:00 am to 11:00 pm; hotel visits and video consultations are by appointment and we confirm the time with you." },
   { q: "Is this an emergency service?", a: "No. We provide general medical consultations by appointment. In an emergency, call 911 or go to the nearest hospital." },
@@ -81,7 +82,7 @@ export default function DoctorConsultation() {
       </p>
       <DoctorOptions from="/doctor-consultation" videoPay={videoPay} bar={{ wa: waHref(WA.doctor), waLabel: "Ask on WhatsApp" }} />
       <p className="mt-4 text-sm text-slate-600">
-        Staying at a hotel or villa? <Link href="/hotel-doctor-cabo" className="font-semibold text-brand underline">How a hotel doctor visit works</Link>. Not sure which one? <a href={waHref(WA.doctor)} target="_blank" rel="noopener" className="font-semibold text-brand underline">Ask on WhatsApp</a>. <span lang="es">En español: <Link href={ES_CONSULT} hrefLang="es" className="font-semibold text-brand underline">consulta médica</Link>.</span>
+        Staying at a hotel or villa? <Link href="/hotel-doctor-cabo" className="font-semibold text-brand underline">How a hotel doctor visit works</Link>. Not sure which one? Read <Link href="/hotel-doctor-vs-video-consultation-cabo" className="font-semibold text-brand underline">hotel doctor or video consultation</Link>, or <a href={waHref(WA.doctor)} target="_blank" rel="noopener" className="font-semibold text-brand underline">ask on WhatsApp</a>. <span lang="es">En español: <Link href={ES_CONSULT} hrefLang="es" className="font-semibold text-brand underline">consulta médica</Link>.</span>
       </p>
 
       {/* Ref 05: the clinic visit in Centro, with directions, the doctor, insurance and tests one tap away */}

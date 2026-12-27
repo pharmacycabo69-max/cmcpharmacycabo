@@ -55,6 +55,13 @@ export function ShopView({ base, params, category }: { base: string; params: Par
         {category ? `Shop ${category.name.toLowerCase()} with delivery to your hotel or villa in Los Cabos, 8 am – 11:30 pm daily.` : "Medications, vitamins, personal care and health essentials, delivered daily in Cabo San Lucas and San José del Cabo."}{" "}
         <span className="text-slate-500">{res.total.toLocaleString()} items in the catalog · availability confirmed by a pharmacist</span>
       </p>
+      {params.q && (
+        <p className="mt-3 text-sm">
+          {/* catálogo completo del sistema central (dueño, 2026-12-22); enlace normal: /tienda es un rewrite */}
+          <a className="font-semibold text-teal-700 underline" href={`/tienda?${new URLSearchParams({ q: params.q })}`}>Search “{params.q}” in the full catalog</a>{" "}
+          <span className="text-slate-500">— every product we carry, prescription medicines only with a video consultation.</span>
+        </p>
+      )}
       <StayBar />
       {deal && (
         <p className="mt-4 rounded-xl border border-[#d4b26a]/60 bg-[#fbf7ee] px-4 py-3 text-sm text-navy">

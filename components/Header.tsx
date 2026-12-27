@@ -23,8 +23,8 @@ export function Header() {
   useEffect(() => { document.querySelectorAll<HTMLDetailsElement>("header details[open]").forEach((d) => { d.open = false; }); }, [path]); // a menu left open covers the page just opened
   // Phones: the six things people come for, one tap away
   const top = es
-    ? [{ href: "/es/sueros-a-domicilio", label: "Sueros a domicilio" }, { href: "/es/medico-a-domicilio", label: "Médico a domicilio" }, { href: "/shop", label: "Farmacia" }, { href: "/es/consulta-medica", label: "Video o clínica" }, { href: "/international-insurance", label: "Seguro de viaje" }, { href: "/request", label: "Mi solicitud" }]
-    : [{ href: "/iv-therapy", label: "Mobile IV Therapy" }, { href: "/hotel-doctor-cabo", label: "Hotel Doctor" }, { href: "/shop", label: "Pharmacy" }, { href: "/doctor-consultation", label: "Doctors" }, { href: "/international-insurance", label: "Insurance" }, { href: "/request", label: "My request" }];
+    ? [{ href: "/es/sueros-a-domicilio", label: "Sueros a domicilio" }, { href: "/es/medico-a-domicilio", label: "Médico a domicilio" }, { href: "/shop", label: "Farmacia" }, { href: "/tienda?l=es", label: "Catálogo completo" }, { href: "/es/consulta-medica", label: "Video o clínica" }, { href: "/international-insurance", label: "Seguro de viaje" }, { href: "/request", label: "Mi solicitud" }]
+    : [{ href: "/iv-therapy", label: "Mobile IV Therapy" }, { href: "/hotel-doctor-cabo", label: "Hotel Doctor" }, { href: "/shop", label: "Pharmacy" }, { href: "/tienda", label: "Full catalog" }, { href: "/doctor-consultation", label: "Doctors" }, { href: "/international-insurance", label: "Insurance" }, { href: "/request", label: "My request" }];
   const link = "rounded-lg px-3 py-2 text-[0.94rem] font-medium text-navy/85 transition hover:bg-surface hover:text-navy";
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
@@ -42,7 +42,7 @@ export function Header() {
         <Link href={es ? "/es" : "/"} aria-label={s(`${SITE.name} home`, `${SITE.name}, inicio`)} className="shrink-0"><Logo /></Link>
 
         <nav aria-label={s("Main", "Principal")} className="hidden items-center gap-1 lg:flex">
-          {nav.map((n) => <Link key={n.href} href={n.href} className={link}>{n.label}</Link>)}
+          {nav.map((n) => n.href.startsWith("/tienda") ? <a key={n.href} href={n.href} className={link}>{n.label}</a> : <Link key={n.href} href={n.href} className={link}>{n.label}</Link>)}
           <details className="group relative">
             <summary className={`${link} flex cursor-pointer items-center gap-1`}>{s("More services", "Más servicios")}<svg viewBox="0 0 20 20" className="h-4 w-4 transition group-open:rotate-180" fill="currentColor" aria-hidden><path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4Z" /></svg></summary>
             <div className="absolute left-1/2 top-full mt-3 grid w-[40rem] -translate-x-1/2 grid-cols-3 gap-6 rounded-2xl border border-line bg-white p-6 shadow-2xl shadow-navy/15">
@@ -71,7 +71,7 @@ export function Header() {
             <nav aria-label={s("Mobile", "Menú")} className="fixed inset-x-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-white px-4 pb-28 pt-4 shadow-xl">
               <div className="grid grid-cols-2 gap-2">
                 {top.map((n) => (
-                  <Link key={n.href} href={n.href} className="rounded-xl bg-surface px-4 py-3 font-semibold text-navy">{n.label}</Link>
+                  n.href.startsWith("/tienda") ? <a key={n.href} href={n.href} className="rounded-xl bg-surface px-4 py-3 font-semibold text-navy">{n.label}</a> : <Link key={n.href} href={n.href} className="rounded-xl bg-surface px-4 py-3 font-semibold text-navy">{n.label}</Link>
                 ))}
               </div>
               {more.map((g) => (

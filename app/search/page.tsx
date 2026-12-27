@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { CoreResults } from "@/components/CoreResults";
 import { ProductCard } from "@/components/ProductCard";
+import { coreSearch } from "@/lib/coreSearch";
 import { posts } from "@/lib/content";
 import { search } from "@/lib/products";
 import { searchServices } from "@/lib/services";
@@ -21,6 +23,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const term = q.trim().slice(0, 80);
   const services = term ? searchServices(term) : [];
   const products = term ? search({ q: term }) : { items: [], total: 0 };
+  const core = term ? await coreSearch(term) : null;
   const words = term.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
   const guides = words.length ? posts().filter((p) => words.every((w) => `${p.title} ${p.description}`.toLowerCase().includes(w))).slice(0, 4) : [];
   const wa = `${SITE.whatsapp}?text=${encodeURIComponent("Hi! I'm looking for something I couldn't find on the website.")}`;
@@ -35,6 +38,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {area && <input type="hidden" name="area" value={area} />}
         <button className="btn btn-primary">Search</button>
       </form>
+      {term && <CoreResults term={term} r={core} />}
       {area && <p className="mt-3 text-sm text-slate-600">Delivery area: <strong className="text-navy">{area}</strong>. We deliver {SITE.deliveryHours.label}; delivery time is confirmed with your order.</p>}
 
       {term && services.length > 0 && (

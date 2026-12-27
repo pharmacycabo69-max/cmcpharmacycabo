@@ -21,7 +21,8 @@ const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
 const HOURS = [
   ["Pharmacy delivery", "Every day, 8:00 am – 11:30 pm"],
   ["Pharmacies (RMC Pharmacy network)", "Every day: Plaza Gali and Ocean 8 am – 8 pm, Plaza Embarcadero 9 am – 6 pm, Celeste 9 am – 9 pm, Mercado Marina 24 hours"],
-  ["Clinic & doctor visits", "Every day, 9:00 am – 11:00 pm"],
+  ["Clinic (Cabo Walk-In Clinic)", "Every day, 9:00 am – 11:00 pm"],
+  ["Doctor and IV visits at your hotel or villa", "By appointment, start times 9:00 am – 9:00 pm"],
 ];
 
 export default function Contact() {
@@ -44,7 +45,7 @@ export default function Contact() {
         <div className="rounded-2xl border border-line bg-white p-6">
           <h2 className="font-semibold">Phone</h2>
           <p className="mt-1 text-lg font-bold text-brand"><a href={SITE.tel}>{SITE.phone}</a></p>
-          <p className="mt-1 text-sm text-slate-600">Same number as WhatsApp.</p>
+          <p className="mt-1 text-sm text-slate-600">For calls. For messages, use our WhatsApp number.</p>
           <a href={SITE.tel} className="btn btn-outline mt-4">Call us</a>
         </div>
         <div className="rounded-2xl border border-line bg-white p-6">

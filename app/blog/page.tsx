@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PostCover } from "@/components/PostCover";
 import { RelatedServices } from "@/components/RelatedServices";
 import { posts } from "@/lib/content";
+import { CARE_GUIDES } from "@/lib/guides";
 import { JsonLd } from "@/lib/seo";
 import { abs } from "@/lib/site";
 
@@ -57,6 +58,13 @@ export default function Blog() {
           {lead && <Card p={lead} big />}
           {rest.map((p) => <Card key={p.slug} p={p} />)}
         </div>
+
+        <section className="mt-12" aria-labelledby="care-guides">
+          <h2 id="care-guides" className="text-2xl font-bold tracking-tight">Doctor and IV therapy guides</h2>
+          <ul className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            {CARE_GUIDES.map((g) => <li key={g.href}><Link href={g.href} className="row-link"><span className="flex-1">{g.t}</span><span aria-hidden className="text-brand">›</span></Link></li>)}
+          </ul>
+        </section>
 
         <RelatedServices />
       </div>

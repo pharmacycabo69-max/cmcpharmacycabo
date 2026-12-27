@@ -6,12 +6,27 @@ const nextConfig: NextConfig = {
   images: { formats: ["image/avif", "image/webp"], qualities: [60, 75] },
   // Pre-migration (WordPress/Yoast) sitemap URLs and /sitemap.xml serve the current sitemap index
   async rewrites() {
-    return [
+    // Full catalog from the group's central inventory (owner, 2026-12-21): served by Pharmacy Inventory Core on this domain.
+    const CORE = "https://pharmacy-inventory-core.vercel.app/store/cmc";
+    return {
+      beforeFiles: [
+        { source: "/tienda", destination: CORE },
+        { source: "/tienda/:path*", destination: `${CORE}/:path*` },
+      ],
+      afterFiles: [
       { source: "/sitemap.xml", destination: "/sitemap-index.xml" },
       { source: "/sitemap_index.xml", destination: "/sitemap-index.xml" },
       { source: "/wp-sitemap.xml", destination: "/sitemap-index.xml" },
       { source: "/:name(page|post|product|product_cat|category|post_tag|product_tag|author|local)-sitemap.xml", destination: "/sitemap-index.xml" },
       { source: "/:name(page|post|product|product_cat|category|post_tag|product_tag|author|local)-sitemap:n(\\d+).xml", destination: "/sitemap-index.xml" },
+    ],
+    };
+  },
+  // <html lang> is set on the client for /es; this states the language in the response itself
+  async headers() {
+    return [
+      { source: "/es", headers: [{ key: "Content-Language", value: "es" }] },
+      { source: "/es/:path*", headers: [{ key: "Content-Language", value: "es" }] },
     ];
   },
   async redirects() {
