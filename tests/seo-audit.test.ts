@@ -16,9 +16,9 @@ test("imported pages: no placeholders, retired numbers or claims nobody can back
   }
 });
 
-test("a WhatsApp link shows the number it opens", async () => {
+test("the articles show only the current line (26 Dec 2026)", async () => {
   const { allPages } = await import("@/lib/content");
-  for (const p of allPages()) assert.doesNotMatch(p.html, /wa\.me\/5216242261023"[^>]*>[^<]*267 3177/, p.slug);
+  for (const p of allPages()) assert.doesNotMatch(p.html, /226[ .-]?1023|267[ .-]?3177|267[ .-]?1023|409[ .-]?5065/, p.slug);
 });
 
 test("about us: no invented reviews, counters, rankings or old hours", () => {

@@ -14,7 +14,7 @@ patient or insurance data, competitor research or business strategy. Those live 
   Multivitamin $154 / NAD+ $279; groups of 3+ $139 per person. **Direct pay (owner, 2026-12-07):** the online IV booking charges the full price by card at booking plus an optional tip (0/10/15/20 % or other, 15 % pre-selected); 100% refund if we cannot attend. The team gets the full request by email before payment (`/api/iv-therapy/checkout`); if that email fails nothing is charged. Stripe gets only folio, brand `cmc`, type and amounts. Webhook `/api/stripe-webhook` events: checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, charge.refunded. Env: STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY, NOTIFY_EMAIL, NOTIFY_FROM. High-dose vitamin C,
   iron and custom drips are not sold until medically validated (`lib/ivtherapy.ts`).
 - Clinic (Cabo Walk-In Clinic): every day 9:00–23:00, as on its Google profile (owner, 2026-12-07). Not an emergency service: always point emergencies to **911**.
-- **Main WhatsApp (bot): +52 624 226 1023** → `SITE.whatsapp`. Call line kept: +52 624 267 3177.
+- **Main line, calls and WhatsApp: +52 624 318 6477** → `SITE.phone`, `SITE.whatsapp` (owner, 26 Dec 2026). **Emergencies and complaints: +52 624 226 1023** → `SITE.helpPhone`, on every page footer. +52 624 267 3177 is no longer published.
 - International insurance (US & Canada) accepted **subject to verification**: use `INSURANCE` in `lib/site.ts` /
   `components/InsuranceNotice.tsx`. Never promise coverage, direct billing or reimbursement; never accept Mexican
   national insurance; never collect policy documents through the website.

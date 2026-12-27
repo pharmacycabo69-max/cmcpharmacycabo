@@ -320,8 +320,8 @@ export const IV_FAQ: { q: string; a: string }[] = [
 ];
 
 export const IV = {
-  whatsapp: "5216242261023", // IV therapy / nursing team number
-  phoneDisplay: "+52 (624) 226 1023",
+  whatsapp: "5216243186477", // IV therapy / nursing team number
+  phoneDisplay: "+52 (624) 318 6477",
   timezone: "America/Mazatlan", // Cabo time
   hours: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], // first-visit start hours (9 AM – 9 PM)
   maxDays: 90,

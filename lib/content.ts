@@ -75,7 +75,7 @@ const CLAIMS: [RegExp, string | ((m: string) => string)][] = [
   [/Open Now\s*·?\s*/g, ""],
   [/<p>\s*●\s*Live\s*<\/p>/g, ""],
   // Contact is WhatsApp only (owner, 2026-12-07): no email addresses or mailto links on any page
-  [/Email us\s*<p>[^<]*<\/p>/gi, "WhatsApp <p> +52 624 226 1023 </p>"],
+  [/Email us\s*<p>[^<]*<\/p>/gi, "WhatsApp <p> +52 624 318 6477 </p>"],
   [/<a\b[^>]*href=\\?"mailto:[^>]*>[\s\S]*?<\/a>/gi, ""],
   [/[A-Za-z0-9._%+-]+@[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*\.(?!(?:png|jpe?g|webp|svg|gif|avif)\b)[A-Za-z]{2,}\b/g, ""],
   // No unsupported medical claims (owner, 2026-12-07): no "medical director", no free consultation
@@ -85,7 +85,7 @@ const CLAIMS: [RegExp, string | ((m: string) => string)][] = [
   [/\s*Our medical director is available by phone during all sessions\./g, ""],
   [/\bour medical director\b/gi, "our medical team"],
   // WhatsApp: the bot-connected main line (master data §2)
-  [/wa\.me\/521?6242673177/g, "wa.me/5216242261023"],
+  [/wa\.me\/521?6242673177/g, "wa.me/5216243186477"],
   // Hotel pages (owner, 8 Dec 2026): only verifiable facts. No 2 am, no promised minutes, no "straight to your
   // room" (the hand-over point depends on each property's rules), no concierge endorsements or "partner" claims,
   // no keyword lists, no "most ordered" data we do not publish, no IV in the pharmacy (it is a separate service).
@@ -144,12 +144,14 @@ const CLAIMS: [RegExp, string | ((m: string) => string)][] = [
   [/(?:<(p|li)>)?\s*(?:<strong>)?(?:COFEPRIS Authorization #|Responsable Sanitario):(?:<\/strong>)?\s*\[PLACEHOLDER[^\]]*\]\s*(?:<br\s*\/?>)?(?:<\/\1>)?/gi, ""],
   [/(Phone:(?:<\/?strong>|\s)*)\+52 624 409 5065/g, `$1${SITE.phone}`],
   [/\+52 624 409 5065/g, SITE.whatsappDisplay],
-  [/wa\.me\/52(?:1)?6244095065/g, "wa.me/5216242261023"],
+  [/wa\.me\/52(?:1)?6244095065/g, "wa.me/5216243186477"],
   [/tel:\+?526244095065/g, SITE.tel],
   [/\bat any time of every day\b/gi, "every day"],
   [/\bany time of (?:the )?every day\b/gi, "every day"],
   // The number shown on a WhatsApp link is the one it opens (the call line is a different number)
-  [/(<a href="https:\/\/wa\.me\/5216242261023">[^<]*?)\+52 624 267 3177/g, `$1${SITE.whatsappDisplay}`],
+  [/(<a href="https:\/\/wa\.me\/5216243186477">[^<]*?)\+52 624 267 3177/g, `$1${SITE.whatsappDisplay}`],
+  // One line for calls and WhatsApp since 26 Dec 2026: every older number in the imported copy becomes it.
+  [/624 ?(?:226 ?1023|267 ?3177|267 ?1023)/g, (m) => (m.includes(" ") ? "624 318 6477" : "6243186477")],
   // Prescription page: the site has no email and no checkout upload; the photo goes on WhatsApp
   [/✉️\s*<strong>Email<\/strong>[^<📎🏪]*/gu, ""],
   [/📎\s*<strong>Photo upload at checkout<\/strong>[^<]*/gu, ""],
