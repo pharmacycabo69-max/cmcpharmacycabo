@@ -79,3 +79,13 @@ test("stays: finder, bookings and assistant read lib/stays.ts; the finder never 
   assert.ok(type, "Stay type");
   assert.doesNotMatch(type, /room|notes|phone|email|code/i);
 });
+
+test("bookings: three steps (where · when & details · review) and no health details in the commercial form", () => {
+  for (const f of ["components/BookingWizard.tsx", "components/DoctorWizard.tsx"]) {
+    const s = src(f);
+    assert.match(s, /total=\{3\}/, f);
+    assert.doesNotMatch(s, /step === 3 &&/, `${f}: step 3 is merged into step 2`);
+    assert.doesNotMatch(s, /Allergies|current medication|Anything the doctor should know/, `${f}: no clinical prompts`);
+    assert.match(s, /Please don’t write health details here/, f);
+  }
+});

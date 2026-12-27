@@ -40,7 +40,7 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
   const d = init.d;
   const [start] = useState(readIvStart); // place, people and area chosen on the IV page
   const [k, setK] = useState(d?.k ?? (getDrip(drip) ? drip : ""));
-  const [step, setStep] = useState(!getDrip(k) ? 0 : init.back ? 4 : Math.min(d?.step ?? 1, 4));
+  const [step, setStep] = useState(!getDrip(k) ? 0 : init.back ? 4 : d?.step === 3 ? 2 : Math.min(d?.step ?? 1, 4));
   const [mod, setMod] = useState<IvModality | "">(d?.mod || start?.mod || "mobile");
   const [people, setPeople] = useState(d?.people ?? start?.people ?? 1);
   const [k2, setK2] = useState(d?.k2 ?? ""); // second person's drip, when different
@@ -88,17 +88,18 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
     if (!f.name.trim()) return "Please enter your name.";
     if (f.phone.replace(/\D/g, "").length < 7) return "Please enter a valid WhatsApp / phone number.";
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) return "Please enter a valid email so we can send your receipt.";
-    if (mod === "mobile" && !f.loc.trim()) return `Please tell us the ${place === "hotel" ? "hotel and room number" : "address"}.`;
+    if (mod === "mobile" && !f.loc.trim()) return place === "hotel" ? "Please tell us the hotel name." : "Please tell us the address.";
     return "";
   };
   const go = (s: number) => { setErr(""); setStep(s); };
-  const next = () => { if (step === 3) { const e = validate(); if (e) return setErr(e); } 
-    const to = ret ? (validate() ? 3 : 4) : Math.min(4, step + 1);
+  // Three steps: 1 where · 2 when & details · 4 review (3 is no longer used; old drafts on 3 open on 2)
+  const next = () => { if (step === 2) { const e = validate(); if (e) return setErr(e); }
+    const to = step === 2 ? 4 : ret ? (validate() || !date || !time ? 2 : 4) : Math.min(4, step + 1);
     if (to === 4) setRet(false);
     go(to);
   };
   const edit = (s: number) => () => { setRet(true); go(s); };
-  const back = () => { if (step <= 1) return onClose?.(); go(step - 1); };
+  const back = () => { if (step <= 1) return onClose?.(); go(step === 4 ? 2 : step - 1); };
 
   const waText = es ? (svc
     ? `¡Hola! Quiero reservar sueroterapia: ${drips}${n > 1 ? ` para ${n} personas` : ""}${mod ? ` (${mod === "clinic" ? "en clínica" : `${t(placeLabel(place)) || "a domicilio"}${zone ? `, ${t(zoneLabel(zone))}` : ""}`}, ${money(price)} USD)` : ""}${date ? ` el ${dlabel(date, true)}${time ? `, ${tlabel(time, true)}` : ""} (hora de Los Cabos)` : ""}.`
@@ -106,11 +107,11 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
     ? `Hi! I would like to book IV therapy: ${drips}${n > 1 ? ` for ${n} people` : ""}${mod ? ` (${mod === "clinic" ? "in clinic" : `at my ${placeLabel(place).toLowerCase() || "location"}${zone ? `, ${zoneLabel(zone)}` : ""}`}, ${money(price)})` : ""}${date ? ` on ${dlabel(date)}${time ? `, ${tlabel(time)}` : ""} (Cabo time)` : ""}.`
     : "Hi! I have a question about IV therapy.";
   const waHref = waLink(waText);
-  const titles = ["Choose your drip", "Where & price", "Date & time", "Your details", "Review & pay"];
+  const titles = ["Choose your drip", "Where & price", "When & your details", "Your details", "Review & pay"];
 
   return (
     <section aria-labelledby="wiz-h" className="bg-white">
-      <WizardHeader eyebrow={t("CMC Pharmacy Cabo · IV therapy")} title={t(titles[step])} step={Math.max(step, 1)} total={4} onClose={onClose} />
+      <WizardHeader eyebrow={t("CMC Pharmacy Cabo · IV therapy")} title={t(titles[step])} step={step === 4 ? 3 : Math.max(step, 1)} total={3} onClose={onClose} />
       <div className="p-6">
         {notice && <p role="alert" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{t(notice)}</p>}
 
@@ -202,26 +203,18 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
             {k === "jet-lag-recovery" && <p className="mb-4 rounded-lg bg-surface p-3 text-sm text-slate-700">{t("Flying in? Choose your landing day and a time after you expect to be at your hotel.")}</p>}
             <DateTimePicker date={date} time={time} onDate={setDate} onTime={setTime} hours={IV.hours} maxDays={IV.maxDays} />
             <p className="mt-4 text-xs text-slate-500">{t("Times are preferences in Los Cabos time. Our team confirms the exact time with you.")}</p>
-            <StickyActions>
-              <button type="button" className={ghost} onClick={back}>{t("← Back")}</button>
-              <button type="button" className={`${primary} flex-1`} disabled={!date || !time} onClick={next}>{t(date && time ? "Continue" : date ? "Choose a time" : "Choose a date")}</button>
-            </StickyActions>
-          </>
-        )}
-
-        {step === 3 && (
-          <>
+            <h3 className="mb-2 mt-6 text-sm font-semibold text-navy">{t("Your details")}</h3>
             <div className="space-y-3 text-sm font-medium">
               <label className="block">{t("Full name *")}<input className={field} autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
               <label className="block">{t("WhatsApp / phone *")}<input className={field} type="tel" autoComplete="tel" placeholder="+1 555 000 0000" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
               <label className="block">{t("Email *")}<input className={field} type="email" autoComplete="email" placeholder={t("you@email.com")} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
-              {mod === "mobile" && <label className="block">{t(place === "hotel" ? "Hotel name and room *" : "Address or villa name *")}<input className={field} autoComplete="street-address" value={f.loc} onChange={(e) => setF({ ...f, loc: e.target.value })} /></label>}
-              <label className="block">{t("Notes for the medical team (optional)")}<textarea className={field} rows={2} placeholder={t("Allergies, current medication")} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
+              {mod === "mobile" && <label className="block">{t(place === "hotel" ? "Hotel name (room number optional) *" : "Address or villa name *")}<input className={field} autoComplete="street-address" value={f.loc} onChange={(e) => setF({ ...f, loc: e.target.value })} /></label>}
+              <label className="block">{t("Notes for the visit (optional)")}<textarea className={field} rows={2} placeholder={t("e.g. I’ll meet you in the lobby")} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /><span className="mt-1 block text-xs font-normal text-slate-500">{t("Please don’t write health details here: the medical team asks what it needs before the session.")}</span></label>
             </div>
             {err && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{t(err)}</p>}
             <StickyActions>
               <button type="button" className={ghost} onClick={back}>{t("← Back")}</button>
-              <button type="button" className={`${primary} flex-1`} onClick={next}>{t("Review")}</button>
+              <button type="button" className={`${primary} flex-1`} disabled={!date || !time} onClick={next}>{t(date && time ? "Review" : date ? "Choose a time" : "Choose a date")}</button>
             </StickyActions>
           </>
         )}
@@ -242,8 +235,8 @@ export function BookingWizard({ drip, onClose }: { drip: string; onClose?: () =>
               [t("Where"), mod === "clinic" ? t("In clinic · Cabo San Lucas") : `${t(placeLabel(place))} · ${t(zoneLabel(zone))}`, edit(1)],
               ...(mod === "mobile" ? [[t("People"), String(n), edit(1)] as [string, string, () => void]] : []),
               [t("Requested time"), `${dlabel(date, es)}, ${tlabel(time, es)} (Los Cabos)`, edit(2)],
-              [t("Name"), f.name, edit(3)],
-              ...(mod === "mobile" ? [[t("Location"), f.loc, edit(3)] as [string, string, () => void]] : []),
+              [t("Name"), f.name, edit(2)],
+              ...(mod === "mobile" ? [[t("Location"), f.loc, edit(2)] as [string, string, () => void]] : []),
             ]} />
             <p className="mt-4 rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
               <b>{t("Confirmed after you book:")}</b> {t(mod === "mobile" ? "the nurse, your exact time and access to your hotel or villa. If we cannot attend you, we refund 100%. Prefer to check first?" : "your exact time and the clinic address. If we cannot attend you, we refund 100%. Prefer to check first?")} <a href={waHref} target="_blank" rel="noopener" className="font-semibold underline">{t("Ask on WhatsApp")}</a>.

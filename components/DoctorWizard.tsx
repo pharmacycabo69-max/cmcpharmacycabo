@@ -34,7 +34,7 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
   });
   const d = init.d;
   const [svc, setSvc] = useState<DoctorServiceId>(d?.svc ?? service);
-  const [step, setStep] = useState(init.back ? 4 : Math.min(d?.step ?? 1, 4));
+  const [step, setStep] = useState(init.back ? 4 : d?.step === 3 ? 2 : Math.min(d?.step ?? 1, 4));
   const [stay] = useState(bookableStay); // hotel chosen in the finder or on a hotel page (never a pending delivery check)
   const [zone, setZone] = useState(d?.zone || stay?.zone || "");
   const [place, setPlace] = useState(d?.place || stay?.place || (stay?.slug ? "hotel" : ""));
@@ -61,31 +61,32 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
     if (!f.name.trim()) return "Please enter your name.";
     if (f.phone.replace(/\D/g, "").length < 7) return "Please enter a valid WhatsApp / phone number.";
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) return "Please enter a valid email for your confirmation and receipt.";
-    if (home && !f.loc.trim()) return `Please tell us the ${place === "hotel" ? "hotel and room number" : "address"}.`;
+    if (home && !f.loc.trim()) return place === "hotel" ? "Please tell us the hotel name." : "Please tell us the address.";
     return "";
   };
   const go = (n: number) => { setErr(""); setStep(n); };
-  const next = () => { if (step === 3) { const e = validate(); if (e) return setErr(e); } 
-    const to = ret ? (validate() ? 3 : 4) : Math.min(4, step + 1);
+  // Three steps: 1 where · 2 when & details · 4 review (3 is no longer used; old drafts on 3 open on 2)
+  const next = () => { if (step === 2) { const e = validate(); if (e) return setErr(e); }
+    const to = step === 2 ? 4 : ret ? (validate() || !date || !time ? 2 : 4) : Math.min(4, step + 1);
     if (to === 4) setRet(false);
     go(to);
   };
   const edit = (n: number) => () => { setRet(true); go(n); };
-  const back = () => { if (step <= 1) return onClose?.(); go(step - 1); };
+  const back = () => { if (step <= 1) return onClose?.(); go(step === 4 ? 2 : step - 1); };
 
   const where = zone ? ` (${t(zoneLabel(zone))})` : "";
   const wa = waHref(es
     ? `¡Hola! Quiero reservar: ${t(s.short)}${where}${date ? ` el ${dlabel(date, true)}${time ? `, ${tlabel(time, true)}` : ""} (hora de Los Cabos)` : ""}.`
     : `Hi! I'd like to book: ${s.short}${where}${date ? ` on ${dlabel(date)}${time ? `, ${tlabel(time)}` : ""} (Cabo time)` : ""}.`);
   const pay = isDirectPay(svc, videoPay);
-  const titles = ["", home ? "Where is the visit?" : "Your consultation", "Preferred date & time", "Your details", pay ? "Review & pay" : "Review & send"];
+  const titles = ["", home ? "Where is the visit?" : "Your consultation", "When & your details", "Your details", pay ? "Review & pay" : "Review & send"];
   const payLine = videoPay
     ? "We send you a secure Stripe link to pay 100% (USD, taxes included)."
     : "We tell you how to pay for the confirmed consultation.";
 
   return (
     <section aria-labelledby="wiz-h" className="bg-white">
-      <WizardHeader eyebrow={t("CMC Pharmacy Cabo · Doctor")} title={t(titles[step])} step={step} total={4} onClose={onClose} />
+      <WizardHeader eyebrow={t("CMC Pharmacy Cabo · Doctor")} title={t(titles[step])} step={step === 4 ? 3 : step} total={3} onClose={onClose} />
       <div className="p-6">
         {notice && <p role="alert" className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{t(notice)}</p>}
 
@@ -135,26 +136,18 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
           <>
             <DateTimePicker date={date} time={time} onDate={setDate} onTime={setTime} hours={PREFERRED_HOURS} maxDays={MAX_DAYS} />
             <p className="mt-4 text-xs text-slate-500">{t(pay ? "This is your preferred time in Los Cabos time. We confirm the doctor and the exact time with you on WhatsApp after you book; if we cannot attend you, we refund 100%." : "This is your preferred time in Los Cabos time. We confirm the doctor and the exact time with you on WhatsApp.")}</p>
-            <StickyActions>
-              <button type="button" className={ghost} onClick={back}>{t("← Back")}</button>
-              <button type="button" className={`${primary} flex-1`} disabled={!date || !time} onClick={next}>{t(date && time ? "Continue" : date ? "Choose a time" : "Choose a date")}</button>
-            </StickyActions>
-          </>
-        )}
-
-        {step === 3 && (
-          <>
+            <h3 className="mb-2 mt-6 text-sm font-semibold text-navy">{t("Your details")}</h3>
             <div className="space-y-3 text-sm font-medium">
               <label className="block">{t("Full name *")}<input className={field} autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
               <label className="block">{t("WhatsApp / phone *")}<input className={field} type="tel" autoComplete="tel" placeholder="+1 555 000 0000" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></label>
               <label className="block">{t("Email *")}<input className={field} type="email" autoComplete="email" placeholder={t("you@email.com")} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
-              {home && <label className="block">{t(place === "hotel" ? "Hotel name and room *" : "Address or villa name *")}<input className={field} autoComplete="street-address" value={f.loc} onChange={(e) => setF({ ...f, loc: e.target.value })} /></label>}
-              <label className="block">{t("Anything the doctor should know (optional)")}<textarea className={field} rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></label>
+              {home && <label className="block">{t(place === "hotel" ? "Hotel name (room number optional) *" : "Address or villa name *")}<input className={field} autoComplete="street-address" value={f.loc} onChange={(e) => setF({ ...f, loc: e.target.value })} /></label>}
+              <label className="block">{t("Notes for the visit (optional)")}<textarea className={field} rows={2} placeholder={t("e.g. I’ll meet you in the lobby")} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /><span className="mt-1 block text-xs font-normal text-slate-500">{t("Please don’t write health details here: the doctor asks you directly during the visit.")}</span></label>
             </div>
             {err && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{t(err)}</p>}
             <StickyActions>
               <button type="button" className={ghost} onClick={back}>{t("← Back")}</button>
-              <button type="button" className={`${primary} flex-1`} onClick={next}>{t("Review")}</button>
+              <button type="button" className={`${primary} flex-1`} disabled={!date || !time} onClick={next}>{t(date && time ? "Review" : date ? "Choose a time" : "Choose a date")}</button>
             </StickyActions>
           </>
         )}
@@ -165,8 +158,8 @@ export function DoctorWizard({ service, from, videoPay, onClose }: { service: Do
               .map(([n, v]) => <input key={n} type="hidden" name={n} value={v} />)}
             <Rows rows={[
               [t("Service"), t(s.short), edit(1)],
-              ...(home ? [[t("Where"), `${t(placeLabel(place))} · ${t(zoneLabel(zone))}`, edit(1)] as [string, string, () => void], [t("Address"), f.loc, edit(3)] as [string, string, () => void]] : zone ? [[t("City"), t(zoneLabel(zone)), edit(1)] as [string, string, () => void]] : []),
-              [t("Requested time"), `${dlabel(date, es)}, ${tlabel(time, es)} (Los Cabos)`, edit(2)], [t("Name"), f.name, edit(3)],
+              ...(home ? [[t("Where"), `${t(placeLabel(place))} · ${t(zoneLabel(zone))}`, edit(1)] as [string, string, () => void], [t("Address"), f.loc, edit(2)] as [string, string, () => void]] : zone ? [[t("City"), t(zoneLabel(zone)), edit(1)] as [string, string, () => void]] : []),
+              [t("Requested time"), `${dlabel(date, es)}, ${tlabel(time, es)} (Los Cabos)`, edit(2)], [t("Name"), f.name, edit(2)],
             ]} />
             <dl className="mt-4 rounded-xl border border-line p-4 text-sm">
               <div className="flex justify-between text-base"><dt className="font-bold">{t(pay ? "You pay today" : "Total (USD, taxes included)")}</dt><dd className="font-bold text-brand">{money(s.priceUsd)} USD</dd></div>
