@@ -13,31 +13,31 @@
   "hours": {
    "monday": {
     "opens": "08:00",
-    "closes": "20:00"
+    "closes": "22:00"
    },
    "tuesday": {
     "opens": "08:00",
-    "closes": "20:00"
+    "closes": "22:00"
    },
    "wednesday": {
     "opens": "08:00",
-    "closes": "20:00"
+    "closes": "22:00"
    },
    "thursday": {
     "opens": "08:00",
-    "closes": "20:00"
+    "closes": "22:00"
    },
    "friday": {
     "opens": "08:00",
-    "closes": "20:00"
+    "closes": "22:00"
    },
    "saturday": {
     "opens": "08:00",
-    "closes": "20:00"
+    "closes": "22:00"
    },
    "sunday": {
     "opens": "08:00",
-    "closes": "20:00"
+    "closes": "22:00"
    }
   },
   "geo": {
@@ -92,7 +92,7 @@
     "alt": "Team member serving at the counter of RMC Pharmacy, Plaza Gali"
    }
   ],
-  "intro": "RMC Pharmacy at Plaza Gali is a pharmacy and minimarket on Blvd. Paseo de la Marina, in the Centro and Marina area of Cabo San Lucas. You will find us at Loc 47, open every day from 8 am to 8 pm. Our team speaks English and Spanish, so you can ask for what you need in the language you prefer.\n\nCome in for everyday essentials such as sun care, first aid, hydration and personal care, or message us on WhatsApp at +52 624 318 6477 to check what we have before you walk over.\n\nIf you would rather stay where you are, we deliver to hotels and villas in Cabo San Lucas and San José del Cabo, and we confirm the estimated delivery time when you order. You place the order in a WhatsApp chat and pay by card through a secure link.\n\nThis store also connects you with our services: IV therapy at your villa or hotel, doctor consultations by video, and home nursing with our sister brand Cabo Nurse.",
+  "intro": "RMC Pharmacy at Plaza Gali is a pharmacy and minimarket on Blvd. Paseo de la Marina, in the Centro and Marina area of Cabo San Lucas. You will find us at Loc 47, open every day from 8 am to 10 pm. Our team speaks English and Spanish, so you can ask for what you need in the language you prefer.\n\nCome in for everyday essentials such as sun care, first aid, hydration and personal care, or message us on WhatsApp at +52 624 318 6477 to check what we have before you walk over.\n\nIf you would rather stay where you are, we deliver to hotels and villas in Cabo San Lucas and San José del Cabo, and we confirm the estimated delivery time when you order. You place the order in a WhatsApp chat and pay by card through a secure link.\n\nThis store also connects you with our services: IV therapy at your villa or hotel, doctor consultations by video, and home nursing with our sister brand Cabo Nurse.",
   "faq": [
    {
     "q": "Do you deliver to hotels?",
