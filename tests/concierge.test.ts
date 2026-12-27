@@ -118,3 +118,17 @@ test("concierge: emergencies and clinical questions come first; a person is alwa
   // Spanish copy for the human option
   assert.equal(actions("help", "es").find((a) => a.key === "human")?.label, "Hablar con el equipo");
 });
+
+test("concierge: VNext examples open the right action", () => {
+  assert.equal(route("I need a doctor at my hotel").intent, "doctor");
+  for (const q of ["Can I book IV therapy for four people?", "¿Puedo reservar sueros para cuatro personas?"]) {
+    assert.equal(route(q).intent, "group", q);
+    assert.equal(route(q).people, 4, q);
+  }
+  assert.equal(route("Do you deliver to my resort?").intent, "hotel");
+  for (const q of ["Where is the closest pharmacy?", "¿Dónde está la farmacia más cercana?"]) assert.equal(route(q).intent, "stores", q);
+  assert.equal(route("Can I request a video consultation?").intent, "video");
+  assert.notEqual(route("doctor near me").intent, "stores");
+  assert.notEqual(route("IV once I arrive").intent, "group");
+  assert.equal(route("what time do you close").intent, "hours");
+});

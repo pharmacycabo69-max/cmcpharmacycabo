@@ -112,8 +112,15 @@ export function placeMessage(f: Found, l: L, svc: Service | null = null): string
     : `Yes, we deliver to ${f.name}${z ? ` (${z.label})` : ""}, every day 8 am – 11:30 pm. The hand-over point depends on the property's rules (lobby, front desk or gate). Save it and we use it for pharmacy, IV and doctor bookings.`;
 }
 
+/** Head counts written as words ("four people", "cuatro personas"), 3–20. */
+const NUMBER_WORDS: Record<string, number> = {
+  three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20,
+  tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, doce: 12, quince: 15, veinte: 20,
+};
+const words = (s: string) => s.replace(new RegExp(`\\b(${Object.keys(NUMBER_WORDS).join("|")})\\b`, "g"), (w) => String(NUMBER_WORDS[w]));
+
 function routeIntent(q: string): { intent: Intent; people: number } {
-  const s = norm(q);
+  const s = words(norm(q));
   // Times and dates are not head counts ("delivery at 5 pm" is not a group of 5)
   const counted = s.replace(TIME, " ").replace(/\b\d{1,2}(st|nd|rd|th)?\s?(de )?(dec\w*|dic\w*|jan\w*|ene\w*)\b|\b(dec\w*|dic\w*|jan\w*|ene\w*)\s?\d{1,2}\b|\$\s?\d+|\b\d+\s?(usd|dlls?|pesos|mxn|mg|ml)\b/g, " ");
   const n = Number(counted.match(/\b([3-9]|1\d|20)\b/)?.[1] ?? 0);
@@ -125,7 +132,7 @@ function routeIntent(q: string): { intent: Intent; people: number } {
   if (is(/emergenc|urgenc|911|chest pain|dolor de pecho|can.?t breathe|no puedo respirar|unconscious|inconsciente|bleeding|sangrado|overdose|sobredosis/)) return { intent: "emergency", people };
   if (is(/dos(e|is|age|ing)|symptom|sintoma|diagnos|pain|dolor|fever|fiebre|rash|infecci|which (medicine|pill)|que (medicina|pastilla)|interac|pregnan|embaraz|side effect|efecto secundario/)) return { intent: "medical", people };
   if (is(/descuento|discount|promo|coupon|cupon|offer|oferta|sale\b|rebaja/)) return { intent: "promo", people };
-  if (is(/sucursal|branch|stores?\b|tiendas?\b|location|\brmc\b|ocean|celeste|embarcadero|gali|mercado marina|walk.?in/)) return { intent: "stores", people };
+  if (is(/sucursal|branch|stores?\b|tiendas?\b|location|\brmc\b|ocean|celeste|embarcadero|gali|mercado marina|walk.?in/) || (is(/closest|nearest|nearby|near me|cercan|mas cerca/) && is(/pharm|farmac/))) return { intent: "stores", people };
   // A group IV needs IV words: "hotel for a wedding" or "delivery for 4 people" is not one
   const otherService = is(/doctor|medic[oa]|physician|pharm|farmac|deliver|entrega|medicine|medicina|hotel|villa|resort|airbnb/);
   if ((is(/group|grupo|friends|amigos|wedding|boda|bachelor|despedida/) && (ivWord || !otherService)) || (n >= 3 && ivWord) || (n >= 3 && is(/people|personas/) && !otherService)) return { intent: "group", people };
@@ -134,7 +141,7 @@ function routeIntent(q: string): { intent: Intent; people: number } {
   if (is(/\biv\b|drip|suero|hydrat|hidrat|\bnad\b|hangover|cruda|resaca|jet ?lag|vitamin/)) return { intent: "iv", people };
   if (is(/photo|foto|picture|imagen|box|caja/)) return { intent: "photo", people };
   if (is(/prescri|receta|rx\b|antibiotic|antibiotico|controlled|controlad/)) return { intent: "rx", people };
-  if (is(/\bopen\b|abiert|hours|horario|where are you|donde estan|located|ubicacion|address|direccion|what time|a que hora|close|cierran|24 ?h|how long|cuanto tarda|tiempo de entrega|when.*deliver/)) return { intent: "hours", people };
+  if (is(/\bopen\b|abiert|hours|horario|where are you|donde estan|located|ubicacion|address|direccion|what time|a que hora|\bclose\b|closing|cierran|24 ?h|how long|cuanto tarda|tiempo de entrega|when.*deliver/)) return { intent: "hours", people };
   if (is(/\bbook\b|reserv|appointment|\bcita\b|agendar|request|solicit|pay|pagar/)) return { intent: "book", people };
   if (is(/insur|seguro|poliza|policy/)) return { intent: "insurance", people };
   if (is(/lab|x-?ray|rayos|ultras|blood|sangre|analisis/)) return { intent: "lab", people };
