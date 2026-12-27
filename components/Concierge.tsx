@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { QUIET_PATHS } from "@/components/WhatsAppFab";
-import { actions, faq, intentFromPath, message, placeMessage, route, type Found, type Intent } from "@/lib/concierge";
+import { actions, faq, intentFromPath, message, placeMessage, route, timeNote, type Found, type Intent } from "@/lib/concierge";
+import type { Service } from "@/lib/stays";
 import { saveStay } from "@/lib/stay";
 import { langOf } from "@/lib/lang";
 import { waHref, waTextFor } from "@/lib/whatsapp";
@@ -30,10 +31,12 @@ export function Concierge() {
   const [people, setPeople] = useState(3);
   const [term, setTerm] = useState(""); // product asked for (catalog search only); cleared on every page change
   const [found, setFound] = useState<Found | null>(null); // hotel or area from our own lists, never the typed text
+  const [svc, setSvc] = useState<Service | null>(null); // service asked for, read apart from the place
+  const [time, setTime] = useState(""); // preferred time mentioned ("5 pm"): repeated back, never stored
   const [scroll, setScroll] = useState<"up" | "down">("up");
 
   const open = () => {
-    setL(pageLang); setIntent(intentFromPath(path)); setPeople(3); setTerm(""); setFound(null);
+    setL(pageLang); setIntent(intentFromPath(path)); setPeople(3); setTerm(""); setFound(null); setSvc(null); setTime("");
     const el = ref.current;
     if (el && !el.open) { el.showModal(); document.body.style.overflow = "hidden"; }
   };
@@ -89,15 +92,19 @@ export function Concierge() {
           <div className="band-dark rounded-[14px] p-4">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-teal-200">CMC Concierge</p>
             <h2 className="mt-1.5 font-display text-xl font-bold text-white">{t("Hi, I’m your virtual guide.", "Hola, soy tu guía virtual.")}</h2>
-            <p aria-live="polite" className="mt-1.5 text-[15px] leading-relaxed text-white/90">{intent === "place" && found ? placeMessage(found, l) : message(intent, l, people)}</p>
+            <p aria-live="polite" className="mt-1.5 text-[15px] leading-relaxed text-white/90">{intent === "place" && found ? placeMessage(found, l, svc) : message(intent, l, people)}{intent !== "emergency" && intent !== "medical" ? timeNote(time, l) : ""}</p>
           </div>
 
           <ul className="mt-4 flex flex-wrap gap-2">
-            {actions(intent, l, term, found).map((a, i) => (
+            {actions(intent, l, term, found, svc).map((a, i) => (
               <li key={a.key}>
                 {a.external
                   ? <a href={a.href} target={a.href.startsWith("tel:") ? undefined : "_blank"} rel="noopener" className={`chip-action ${i === 0 ? "chip-primary" : ""}`}>{a.label}</a>
-                  : <Link href={a.href} onClick={() => { if (found && a.key.startsWith("stay") && !found.regional) saveStay({ name: found.name, zone: found.zone, slug: found.slug, place: found.place }); close(); if (a.href.includes("#book")) setTimeout(() => window.dispatchEvent(new HashChangeEvent("hashchange")), 60); }} className={`chip-action ${i === 0 ? "chip-primary" : ""}`}>{a.label}</Link>}
+                  : <Link href={a.href} onClick={() => {
+                    // Remember the place: a stay in the service area, or a pending delivery check (destination kept)
+                    if (found && a.key.startsWith("stay") && !found.regional) saveStay({ id: found.id, name: found.name, zone: found.zone, slug: found.slug, place: found.place });
+                    if (found && a.key === "check") saveStay({ id: found.id, name: found.name, zone: found.zone, place: found.place, status: "check" });
+                    close(); if (a.href.includes("#book")) setTimeout(() => window.dispatchEvent(new HashChangeEvent("hashchange")), 60); }} className={`chip-action ${i === 0 ? "chip-primary" : ""}`}>{a.label}</Link>}
               </li>
             ))}
           </ul>
@@ -106,7 +113,7 @@ export function Concierge() {
             e.preventDefault();
             const v = input.current?.value ?? "";
             if (!v.trim()) return;
-            const r = route(v); setIntent(r.intent); setPeople(r.people); setTerm(r.term); setFound(r.found);
+            const r = route(v); setIntent(r.intent); setPeople(r.people); setTerm(r.term); setFound(r.found); setSvc(r.service); setTime(r.time);
             if (input.current) input.current.value = ""; // nothing typed is kept
           }}>
             <label className="sr-only" htmlFor="concierge-q">{t("What do you need?", "¿Qué necesitas?")}</label>

@@ -41,6 +41,7 @@ export async function POST(req: Request) {
     "", `Name: ${s("name")}`, `Phone: ${s("phone", 40)}`, `Delivery: ${s("place", 300)}, ${s("area", 40)}`, `When: ${s("window", 60)}`,
     rx ? `Prescription: ${s("rx", 10) === "have" ? "client has one (photo by WhatsApp)" : "client needs a doctor consultation"}` : "",
     s("instructions", 300) ? `Delivery instructions: ${s("instructions", 300)}` : "",
+    s("area", 40) === "Other / not sure" ? "Delivery check: PENDING — outside the usual area or area not confirmed. Confirm route, fee and timing first." : "",
     promoNote(),
     "", "Status: REQUEST RECEIVED — not confirmed, nothing charged.",
     `Next: confirm stock, prescription, total (free delivery from $${SITE.freeDeliveryFrom}) and ETA with the client on WhatsApp before charging.`,

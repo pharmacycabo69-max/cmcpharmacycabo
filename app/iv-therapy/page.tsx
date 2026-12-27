@@ -16,10 +16,10 @@ import { ivPrice } from "@/lib/ivtherapy";
 import { hlabel } from "@/lib/cabotime";
 
 export const metadata: Metadata = {
-  title: { absolute: "IV Therapy & Mobile IV Drips in Cabo San Lucas | CMC" },
-  description: "Compare IV drips, see hotel and clinic prices and choose a preferred time in Los Cabos. A medical assessment is required before treatment.",
+  title: { absolute: "IV Therapy in Cabo San Lucas | Hotel & Villa Visits | CMC" },
+  description: `Mobile IV drips at your hotel or villa in Los Cabos, or in clinic. Compare ${IV_DRIPS.length} IVs and prices from $${Math.min(...IV_DRIPS.map((d) => ivPrice(d, "clinic")))} USD. Medical assessment required before treatment.`,
   alternates: { canonical: "/iv-therapy", languages: languages("/iv-therapy") },
-  openGraph: { url: "/iv-therapy", title: "IV Therapy & Mobile IV Drips in Cabo San Lucas | CMC", images: ["/images/iv/hydration-boost.jpg"] },
+  openGraph: { url: "/iv-therapy", title: "IV Therapy in Cabo San Lucas | Hotel & Villa Visits | CMC", images: ["/images/iv/hydration-boost.jpg"] },
 };
 
 const BENEFITS = [
