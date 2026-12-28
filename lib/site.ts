@@ -34,6 +34,15 @@ export const SITE = {
   parent: "RMC Pharmacy",
 };
 
+/**
+ * What we say about prescriptions (owner, 28 Dec 2026). Never say that only antibiotics and controlled medicines need one:
+ * Mexican law (Ley General de Salud, art. 226) also requires it for fraction IV medicines. Details: /prescription-requirements.
+ */
+export const RX_NOTE = {
+  en: "Some medicines need a prescription. We'll confirm on WhatsApp whether yours does.",
+  es: "Algunos medicamentos requieren receta médica. Te confirmamos por WhatsApp si el tuyo la necesita.",
+};
+
 /** International insurance policy (master data §2.1). Copy approved by the owner; never promise coverage. */
 export const INSURANCE = {
   title: "International Health & Travel Insurance Accepted — Subject to Verification",

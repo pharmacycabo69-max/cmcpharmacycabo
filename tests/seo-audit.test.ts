@@ -59,3 +59,11 @@ test("old delivery pages redirect to the main page of each town and are not list
     assert.match(fixLinks(`<a href="/${from}/">x</a>`), new RegExp(`/${to}"`), from);
   }
 });
+
+test("prescriptions: no page or answer says that only antibiotics and controlled medicines need one", async () => {
+  const { allPages } = await import("@/lib/content");
+  const only = /only for antibiotics|only antibiotics|solo para antibi|most common medications, you do\W/i;
+  for (const f of ["app/page.tsx", "app/es/page.tsx", "app/faq/page.tsx", "app/locations/page.tsx", "app/price-list/page.tsx", "app/pharmacy-delivery-cabo-san-lucas/page.tsx", "lib/concierge.ts"])
+    assert.doesNotMatch(src(f), only, f);
+  for (const p of allPages()) assert.doesNotMatch(p.html.replace(/<[^>]+>/g, ""), only, p.slug);
+});

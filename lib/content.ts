@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import pages from "@/content/pages.json";
 import mergedJson from "@/content/merged-pages.json";
-import { SITE } from "@/lib/site";
+import { RX_NOTE, SITE } from "@/lib/site";
 
 export type Page = {
   slug: string;
@@ -155,6 +155,8 @@ const CLAIMS: [RegExp, string | ((m: string) => string)][] = [
   // Prescription page: the site has no email and no checkout upload; the photo goes on WhatsApp
   [/✉️\s*<strong>Email<\/strong>[^<📎🏪]*/gu, ""],
   [/📎\s*<strong>Photo upload at checkout<\/strong>[^<]*/gu, ""],
+  // Fraction IV medicines also need a prescription (see RX_NOTE)
+  [/For most common medications, you do (?:<[^>]+>)?not(?:<\/[^>]+>)? need a prescription at CMC Pharmacy\./gi, RX_NOTE.en],
   // Hotel concierge page
   [/is the trusted bilingual pharmacy and doctor network serving Los Cabos hotels, resorts, villas, and concierge teams\. We handle guest medical needs end-to-end so your team can focus on hospitality\./g, "is one contact for hotel, resort and villa teams in Los Cabos: pharmacy delivery, doctor visits and IV therapy for your guests, in English and Spanish."],
   [/ — English, Spanish, and basic French\./g, " — English and Spanish."],

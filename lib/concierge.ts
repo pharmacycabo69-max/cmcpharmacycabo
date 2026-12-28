@@ -5,7 +5,7 @@
 // Medical questions never reach the search. Answers use only published, configured facts.
 import { ES_CONSULT, ES_DOCTOR, ES_IV } from "@/lib/lang";
 import { IV_GROUP } from "@/lib/ivtherapy";
-import { SITE } from "@/lib/site";
+import { RX_NOTE, SITE } from "@/lib/site";
 import { MEDICAL_PRICES } from "@/lib/team";
 import { ZONES, type PlaceId, type ZoneId } from "@/lib/booking";
 import { coverage, matchStay, stayById, type Service } from "@/lib/stays";
@@ -163,7 +163,7 @@ export function message(intent: Intent, l: L, people: number = IV_GROUP.min): st
     case "pharm": return t(`Search the pharmacy, send a box photo or a list. A pharmacist confirms stock, price and delivery time before you pay. Free delivery from $${SITE.freeDeliveryFrom} USD.`, `Busca en la farmacia, manda foto de la caja o una lista. Un farmacéutico confirma existencia, precio y tiempo de entrega antes de cobrar. Envío gratis desde $${SITE.freeDeliveryFrom} USD.`);
     case "search": return t("Here it is in our catalog. Add it to your request: a pharmacist confirms stock, price and delivery time before you pay.", "Aquí está en nuestro catálogo. Agrégalo a tu solicitud: un farmacéutico confirma existencia, precio y tiempo de entrega antes de cobrar.");
     case "hours": return t("Hotel delivery and visits: every day, 8 am – 11:30 pm; we confirm the estimated time when you order. Walk-in stores have their own hours (Mercado Marina is open 24 hours).", "Entregas y visitas: todos los días de 8 am a 11:30 pm; te confirmamos el tiempo estimado al pedir. Las sucursales tienen su propio horario (Mercado Marina abre 24 horas).");
-    case "rx": return t(`Mexican law requires a prescription only for antibiotics and controlled medicines. If you need one, a doctor can see you by video ($${MEDICAL_PRICES.video}), at the clinic or at your hotel.`, `La ley mexicana pide receta solo para antibióticos y medicamentos controlados. Si la necesitas, un médico te atiende por video ($${MEDICAL_PRICES.video}), en clínica o en tu hotel.`);
+    case "rx": return t(`${RX_NOTE.en} If you need one, a doctor can see you by video ($${MEDICAL_PRICES.video}), at the clinic or at your hotel.`, `${RX_NOTE.es} Si no tienes receta, un médico te atiende por video ($${MEDICAL_PRICES.video}), en clínica o en tu hotel.`);
     case "book": return t("Open the booking: pharmacy delivery, doctor (hotel, clinic or video) or IV therapy, in one place.", "Abre la reserva: farmacia a domicilio, médico (hotel, clínica o video) o sueroterapia, en un solo lugar.");
     case "photo": return t("Show the package: name, strength and size. Keep names, prescription labels and personal details out of the photo.", "Muestra el empaque: nombre, concentración y tamaño. Deja fuera nombres, etiquetas de receta y datos personales.");
     case "doctor": return t(`A doctor at your hotel, villa or home is $${MEDICAL_PRICES.hotel} USD. Clinic visit $${MEDICAL_PRICES.clinic}, video $${MEDICAL_PRICES.video}. You choose a preferred time; our team confirms the doctor and the exact time.`, `Médico en tu hotel, villa o casa: $${MEDICAL_PRICES.hotel} USD. Consulta en clínica $${MEDICAL_PRICES.clinic}, video $${MEDICAL_PRICES.video}. Eliges un horario preferido; el equipo confirma médico y hora exacta.`);
@@ -258,13 +258,13 @@ export function faq(l: L): { q: string; a: string }[] {
   return l === "es" ? [
     { q: "¿En qué horario entregan?", a: `Todos los días de 8 am a 11:30 pm, en hoteles, villas y casas de Cabo San Lucas, el Corredor y San José del Cabo. Las solicitudes en línea se reciben a cualquier hora.` },
     { q: "¿Cuánto cuesta el envío?", a: `Gratis desde $${SITE.freeDeliveryFrom} USD. En pedidos menores te confirmamos el costo de envío con el total antes de salir.` },
-    { q: "¿Necesito receta?", a: "Solo para antibióticos y medicamentos controlados, como exige la ley mexicana. Un farmacéutico revisa cada solicitud antes de entregar." },
+    { q: "¿Necesito receta?", a: `${RX_NOTE.es} Un farmacéutico revisa cada solicitud antes de entregar.` },
     { q: "¿Cuánto cuesta un médico?", a: `Video $${MEDICAL_PRICES.video}, clínica $${MEDICAL_PRICES.clinic} y en tu hotel o villa $${MEDICAL_PRICES.hotel}, en USD con impuestos.` },
     { q: "¿Atienden emergencias?", a: "No. En una emergencia llama al 911 o acude al hospital más cercano." },
   ] : [
     { q: "When do you deliver?", a: `Every day, ${hours}, to hotels, villas and homes in Cabo San Lucas, the Corridor and San José del Cabo. Online requests are received at any time.` },
     { q: "How much is delivery?", a: `Free from $${SITE.freeDeliveryFrom} USD. For smaller orders we confirm the delivery fee with your total before we go.` },
-    { q: "Do I need a prescription?", a: "Only for antibiotics and controlled medicines, as Mexican law requires. A pharmacist checks every request before delivery." },
+    { q: "Do I need a prescription?", a: `${RX_NOTE.en} A pharmacist checks every request before delivery.` },
     { q: "How much is a doctor?", a: `Video $${MEDICAL_PRICES.video}, clinic $${MEDICAL_PRICES.clinic} and at your hotel or villa $${MEDICAL_PRICES.hotel}, USD with taxes.` },
     { q: "Is this an emergency service?", a: "No. In an emergency, call 911 or go to the nearest hospital." },
   ];

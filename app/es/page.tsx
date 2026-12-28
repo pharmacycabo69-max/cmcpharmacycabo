@@ -14,7 +14,7 @@ import { dripImage } from "@/lib/ivphotos";
 import { IV_DRIPS_ES, IV_GROUP, ivPrice } from "@/lib/ivtherapy";
 import { LOCATIONS } from "@/lib/locations";
 import { JsonLd, faqSchema } from "@/lib/seo";
-import { SITE } from "@/lib/site";
+import { RX_NOTE, SITE } from "@/lib/site";
 import { DOCTOR, MEDICAL_PRICES } from "@/lib/team";
 
 export const metadata: Metadata = {
@@ -37,7 +37,7 @@ const FAQ = [
   { q: "¿Hay una farmacia cerca de mí en Cabo San Lucas?", a: `Sí. La red ${SITE.parent} tiene ${LOCATIONS.length} farmacias en Cabo San Lucas abiertas todos los días (el horario varía por sucursal; Mercado Marina abre 24 horas), y ${SITE.name}, su servicio a domicilio, entrega en hoteles, villas y casas de 8 am a 11:30 pm.` },
   { q: "¿Cuánto cuesta el envío?", a: `Es gratis en pedidos desde $${SITE.freeDeliveryFrom} USD. En pedidos menores confirmamos el costo de envío junto con el total antes de salir.` },
   { q: "¿Pago en línea?", a: `Sí, si quieres. En la tienda en línea, los productos sin receta se pueden pagar con tarjeta; la cobramos solo después de confirmar que hay existencia. También puedes enviar una solicitud y acordar el pago con el farmacéutico. La sueroterapia, la visita médica a tu hotel${videoPaymentsEnabled() ? ", la videoconsulta" : ""} y la consulta en clínica se pagan con tarjeta al reservar; si no podemos atenderte, te reembolsamos el 100%. ${videoPaymentsEnabled() ? "Los estudios son solicitudes" : "La videoconsulta y los estudios son solicitudes"}: no se cobra nada al enviarlas.` },
-  { q: "¿Venden medicamentos con receta?", a: "Sí. La ley mexicana exige receta para antibióticos y medicamentos controlados; los demás se pueden solicitar sin ella y un farmacéutico confirma cada pedido. Si necesitas receta y no tienes una, nuestros médicos te atienden por video, en la clínica o en tu hotel." },
+  { q: "¿Venden medicamentos con receta?", a: `Sí. ${RX_NOTE.es} Si necesitas receta y no tienes una, nuestros médicos te atienden por video, en la clínica o en tu hotel.` },
   { q: "¿Aceptan seguros internacionales?", a: "Aceptamos seguros internacionales de gastos médicos y de viaje de Estados Unidos y Canadá, sujetos a verificación de la póliza y confirmación de cobertura, antes de recibir servicios médicos." },
   { q: "¿Es un servicio de urgencias?", a: "No. En una emergencia llama al 911 o acude al hospital más cercano." },
 ];
