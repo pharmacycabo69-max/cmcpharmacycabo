@@ -15,7 +15,7 @@ import { EXTRA_PLACES } from "@/lib/places";
 import { LOCATIONS } from "@/lib/locations";
 import { categoryBySlug, products } from "@/lib/products";
 import { JsonLd, faqSchema, orgId } from "@/lib/seo";
-import { SITE, abs } from "@/lib/site";
+import { RX_NOTE, SITE, abs } from "@/lib/site";
 import { MEDICAL_PRICES } from "@/lib/team";
 
 /**
@@ -51,7 +51,7 @@ const FAQ = [
   { q: "When do I pay?", a: "After a pharmacist confirms availability, prescription requirements and the total. Then we tell you how to pay. Pharmacy orders are not charged online when you send the request." },
   { q: "How much is delivery?", a: `Delivery is free on orders of $${SITE.freeDeliveryFrom} USD or more. For smaller orders the pharmacist tells you the delivery fee with the total, before you pay.` },
   { q: "Can I order with a photo?", a: "Yes. Send a photo of the box, the label or your prescription on WhatsApp, or type the name. Please don't send card numbers or medical documents in the first message." },
-  { q: "Do I need a prescription?", a: `Only for antibiotics and controlled medicines, as Mexican law requires. If you need one, an English-speaking doctor can see you by video ($${MEDICAL_PRICES.video}) or at your hotel ($${MEDICAL_PRICES.hotel}); the doctor decides what is appropriate.` },
+  { q: "Do I need a prescription?", a: `${RX_NOTE.en} If you need one, an English-speaking doctor can see you by video ($${MEDICAL_PRICES.video}) or at your hotel ($${MEDICAL_PRICES.hotel}); the doctor decides what is appropriate.` },
   { q: "Do you deliver to villas and Airbnb rentals?", a: "Yes. We deliver to villas, vacation rentals, condos and homes in Pedregal, Médano, El Tezal, Cabo del Sol, Cabo Real, Palmilla, Querencia, Costa Azul, Puerto Los Cabos and the rest of our delivery area. Gated communities usually ask us to meet you at the gate." },
   { q: "Which hotels do you deliver to?", a: "Hotels and resorts in Cabo San Lucas (Médano Beach, the Marina and the Pacific side), along the Tourist Corridor and in San José del Cabo. Search your hotel on this page; if it is not listed, type it and we confirm. Hotel names only describe where we deliver: we are not affiliated with them." },
   { q: "Where does my order come from?", a: `From the ${LOCATIONS.length} pharmacies in Cabo San Lucas we work with: Ocean Pharmacy, Celeste Pharmacy and the RMC Pharmacy stores at Plaza Gali, Plaza Embarcadero and Mercado Marina. You can also walk in.` },

@@ -28,7 +28,7 @@ const FAQ = [
   },
   {
     q: "Do I need a prescription to buy antibiotics in Cabo?",
-    a: "Only for antibiotics and controlled medicines, as Mexican law requires. Other medicines can be requested without one; a pharmacist confirms every request. If you need a prescription and don't have one, our English-speaking doctors can consult with you by video or at your hotel.",
+    a: "Yes. Antibiotics need a valid prescription in Mexico, and so do some other medicines. We'll confirm on WhatsApp whether yours does. If you need a prescription and don't have one, our English-speaking doctors can consult with you by video or at your hotel.",
   },
   {
     q: "How much does pharmacy delivery cost in Cabo?",
