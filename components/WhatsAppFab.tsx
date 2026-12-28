@@ -44,7 +44,7 @@ export function WhatsAppFab() {
         </div>
       </nav>}
       <a href={href} target="_blank" rel="noopener" aria-label={es ? "Escríbenos por WhatsApp" : "Message us on WhatsApp"}
-        className={`fixed bottom-6 short:bottom-4 right-6 z-40 hidden items-center gap-3 rounded-full bg-[#25d366] ${SALES.test(path) ? "p-3.5" : "py-3 pl-4 pr-5 short:py-1.5"} text-[#05301b] shadow-xl shadow-emerald-900/20 transition hover:-translate-y-0.5 hover:bg-[#2ee170] lg:flex`}>
+        className={`fixed bottom-6 lg:[@media(max-height:760px)]:bottom-4 right-6 z-40 hidden items-center gap-3 rounded-full bg-[#25d366] ${SALES.test(path) ? "p-3.5" : "py-3 pl-4 pr-5 lg:[@media(max-height:760px)]:py-1.5"} text-[#05301b] shadow-xl shadow-emerald-900/20 transition hover:-translate-y-0.5 hover:bg-[#2ee170] lg:flex`}>
         <IconChat className="h-6 w-6" />
         {/* Sales pages: only the icon, so it never lies over a "Book" button */}
         <span className={SALES.test(path) ? "sr-only" : "leading-tight"}>

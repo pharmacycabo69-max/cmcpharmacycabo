@@ -20,9 +20,6 @@
   --font-display: var(--font-heading), var(--font-inter), system-ui, sans-serif;
 }
 
-/* Laptops with little height (1366 × 650…): the first screen of the home pages must fit without scrolling */
-@custom-variant short (@media (min-width: 64rem) and (max-height: 47.5rem));
-
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
