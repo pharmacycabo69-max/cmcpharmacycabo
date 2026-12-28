@@ -34,6 +34,7 @@ export function Concierge() {
   const [svc, setSvc] = useState<Service | null>(null); // service asked for, read apart from the place
   const [time, setTime] = useState(""); // preferred time mentioned ("5 pm"): repeated back, never stored
   const [scroll, setScroll] = useState<"up" | "down">("up");
+  const [top, setTop] = useState(true); // first screen: on phones the round button would sit on the home page's own buttons
 
   const open = () => {
     setL(pageLang); setIntent(intentFromPath(path)); setPeople(3); setTerm(""); setFound(null); setSvc(null); setTime("");
@@ -53,23 +54,25 @@ export function Concierge() {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
+      setTop(y < 300);
       if (Math.abs(y - last) < 12) return;
       setScroll(y > last && y > 80 ? "down" : "up");
       last = y;
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   if (QUIET_PATHS.test(path)) return null;
   const es = l === "es";
   const t = (en: string, s: string) => (es ? s : en);
-  const onService = SERVICE.test(path);
+  const onService = SERVICE.test(path) || (top && /^\/(es)?$/.test(path));
 
   return (
     <>
       <button type="button" onClick={open} aria-haspopup="dialog"
-        className={`fixed bottom-[5.25rem] left-3 z-40 flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-navy text-sm font-semibold text-white shadow-lg shadow-navy/25 transition duration-200 hover:bg-navy-deep lg:pl-3 lg:pr-4 lg:bottom-6 lg:left-6 ${onService ? "max-lg:hidden" : ""} ${scroll === "down" ? "max-lg:pointer-events-none max-lg:translate-y-24 max-lg:opacity-0" : ""}`}>
+        className={`fixed bottom-[5.25rem] left-3 z-40 flex h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-navy text-sm font-semibold text-white shadow-lg shadow-navy/25 transition duration-200 hover:bg-navy-deep lg:pl-3 lg:pr-4 lg:bottom-6 lg:left-6 short:bottom-4 ${onService ? "max-lg:hidden" : ""} ${scroll === "down" ? "max-lg:pointer-events-none max-lg:translate-y-24 max-lg:opacity-0" : ""}`}>
         <svg viewBox="0 0 24 24" className="h-5 w-5 text-teal-200" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M11 3a1 1 0 0 1 2 0l1 5.5a2 2 0 0 0 1.6 1.6L21 11a1 1 0 0 1 0 2l-5.4 1a2 2 0 0 0-1.6 1.6L13 21a1 1 0 0 1-2 0l-1-5.4A2 2 0 0 0 8.4 14L3 13a1 1 0 0 1 0-2l5.4-1A2 2 0 0 0 10 8.4z" /></svg>
         <span className="max-lg:sr-only">{pageLang === "es" ? "Guía" : "Concierge"}</span>
       </button>
