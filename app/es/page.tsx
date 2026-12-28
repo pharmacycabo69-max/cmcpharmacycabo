@@ -47,23 +47,28 @@ export default function Inicio() {
     <div lang="es">
       <JsonLd data={faqSchema(FAQ)} />
       <section className="bg-surface">
-        <div className="mx-auto grid max-w-[73.75rem] items-center gap-10 px-4 pb-14 pt-10 lg:grid-cols-[1.05fr_1fr] lg:pb-20 lg:pt-14">
-          <div>
-            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-navy ring-1 ring-line"><span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden />Farmacéuticos por WhatsApp de 8 am a 11:30 pm</p>
-            <h1 className="mt-5 font-display text-[2.6rem] font-extrabold leading-[1.02] tracking-tight text-navy sm:text-6xl">¿Cómo podemos ayudarte hoy?</h1>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">Atención médica y farmacia a domicilio en Los Cabos. Farmacéuticos y médicos bilingües, en tu hotel, villa o casa.</p>
-            <HeroSearch lang="es" />
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-              <BookAnything videoPay={videoPaymentsEnabled()} className="btn btn-primary !py-3.5" label="Solicitar o reservar" />
-              <Link href={ES_IV} className="btn btn-navy !py-3.5">Sueros a domicilio</Link>
-              <Link href={ES_DOCTOR} className="btn btn-outline !py-3.5">Médico a domicilio</Link>
+        {/* Phones: title beside the photo, like the English home. Desktop: text left, photo right. All of it shows without scrolling. */}
+        <div className="wrap grid grid-cols-[1.25fr_1fr] gap-x-3 pb-3 pt-4 lg:grid-cols-[1.05fr_1fr] lg:gap-x-10 lg:pt-10 short:pt-5">
+          <div className="self-center lg:self-end">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-navy ring-1 ring-line max-sm:rounded-xl max-sm:px-2.5 max-sm:text-balance max-sm:text-[11px] max-sm:leading-snug"><span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />Farmacéuticos por WhatsApp de 8 am a 11:30 pm</p>
+            <h1 className="mt-3 font-display text-[clamp(1.55rem,1rem+2.6vw,2.6rem)] font-extrabold leading-[1.04] tracking-tight text-navy lg:mt-5 lg:text-6xl lg:leading-[1.02] short:mt-3 short:text-5xl">¿Cómo podemos ayudarte hoy?</h1>
+          </div>
+          <div className="relative min-h-[172px] overflow-hidden rounded-3xl shadow-navy/20 lg:row-span-2 lg:h-[460px] lg:self-center lg:rounded-[2rem] lg:shadow-2xl short:h-[396px]">
+            <Image src="/locations/plaza-gali/05-counter-team.jpg" alt="Farmacéutica en el mostrador de nuestra farmacia Plaza Gali en Cabo San Lucas" fill priority sizes="(min-width: 1024px) 560px, 44vw" className="object-cover object-[80%_50%] lg:object-center" />
+          </div>
+          <div className="col-span-2 lg:col-span-1">
+            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-slate-600 lg:mt-4 lg:text-lg short:mt-3 short:text-base">Atención médica y farmacia a domicilio en Los Cabos. Farmacéuticos y médicos bilingües, en tu hotel, villa o casa.</p>
+            <HeroSearch lang="es" compact className="mt-4 lg:mt-6 short:mt-4" />
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:gap-3">
+              <BookAnything videoPay={videoPaymentsEnabled()} className="btn btn-primary !py-3.5 max-sm:col-span-2" label="Solicitar o reservar" />
+              <Link href={ES_IV} className="btn btn-navy !py-3.5 max-sm:!px-2 max-sm:text-sm">Sueros a domicilio</Link>
+              <Link href={ES_DOCTOR} className="btn btn-outline !py-3.5 max-sm:!px-2 max-sm:text-sm">Médico a domicilio</Link>
             </div>
-            <PromoBanner es className="mt-4" />
-            <p className="mt-4 text-sm text-slate-500">El catálogo de farmacia está en inglés por ahora; las reservas de médico y suero ya están en español. También te atendemos en español por WhatsApp ({SITE.whatsappDisplay}) o teléfono ({SITE.phone}).</p>
           </div>
-          <div className="relative aspect-[4/3.4] overflow-hidden rounded-[2rem] shadow-2xl shadow-navy/20">
-            <Image src="/locations/plaza-gali/05-counter-team.jpg" alt="Farmacéutica en el mostrador de nuestra farmacia Plaza Gali en Cabo San Lucas" fill priority sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
-          </div>
+        </div>
+        <div className="wrap grid items-center gap-4 pb-10 pt-3 lg:grid-cols-2 lg:gap-10 short:pt-20">
+          <PromoBanner es />
+          <p className="text-sm text-slate-500">El catálogo de farmacia está en inglés por ahora; las reservas de médico y suero ya están en español. También te atendemos en español por WhatsApp ({SITE.whatsappDisplay}) o teléfono ({SITE.phone}).</p>
         </div>
       </section>
 

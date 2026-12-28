@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { addItem, useRequest, type RequestItem } from "@/lib/request";
+import { useT } from "@/lib/use-t";
 
 type Item = Omit<RequestItem, "qty">;
 
@@ -34,11 +35,12 @@ export function AddToRequest({ item, size = "md" }: { item: Item; size?: "sm" | 
 /** Header link with the number of items in the request. */
 export function RequestBadge({ className = "" }: { className?: string }) {
   const n = useRequest().reduce((s, i) => s + i.qty, 0);
+  const { es } = useT();
   return (
-    <Link href="/request" aria-label={`Your pharmacy request: ${n} item${n === 1 ? "" : "s"}`}
+    <Link href="/request" aria-label={es ? `Tu solicitud de farmacia: ${n} producto${n === 1 ? "" : "s"}` : `Your pharmacy request: ${n} item${n === 1 ? "" : "s"}`}
       className={`relative inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-white px-3 text-sm font-semibold text-navy transition hover:border-brand hover:text-brand ${className}`}>
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 4h6l1 3h3a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1h3z" /><path d="M12 11v6M9 14h6" /></svg>
-      <span className="hidden xl:inline">Request</span>
+      <span className="hidden xl:inline">{es ? "Solicitud" : "Request"}</span>
       {n > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-bold text-white">{n}</span>}
     </Link>
   );

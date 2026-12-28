@@ -77,8 +77,8 @@ export default function Home() {
 
       {/* 1. Design B V3 (13 Dec): lead, search, shortcuts and the two services booked online. Title and H1 unchanged (they bring the traffic). */}
       <section className="bg-ivory">
-        <div className="wrap pb-2 lg:grid lg:grid-cols-2 lg:gap-9 lg:pb-6 lg:pt-7">
-          <div className="relative -mx-4 grid grid-cols-[56%_44%] items-center bg-sand lg:mx-0 lg:block lg:h-[440px] lg:overflow-hidden lg:rounded-[22px] lg:bg-navy">
+        <div className="wrap pb-2 lg:grid lg:grid-cols-2 lg:gap-9 lg:pb-6 lg:pt-7 short:pb-19 short:pt-3.5">
+          <div className="relative -mx-4 grid grid-cols-[56%_44%] items-center bg-sand lg:mx-0 lg:block lg:h-[440px] short:h-[404px] lg:overflow-hidden lg:rounded-[22px] lg:bg-navy">
             <div className="relative z-10 py-4 pl-4 pr-2 lg:absolute lg:inset-x-0 lg:bottom-0 lg:bg-navy-deep/95 lg:px-7 lg:py-6">
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand lg:text-teal-200">Los Cabos · México</p>
               <h1 className="mt-1.5 font-display text-[clamp(1.3rem,0.9rem+2.2vw,2rem)] font-extrabold leading-[1.08] tracking-tight text-navy lg:text-white">Pharmacy delivery to your hotel in Cabo San Lucas</h1>
@@ -102,17 +102,17 @@ export default function Home() {
             <ul className="mt-4 grid grid-cols-2 gap-3" aria-label="Book online">
               <li>
                 <BookDoctorButton service="home-visit" from="/" videoPay={videoPaymentsEnabled()}
-                  className="group relative block h-full w-full overflow-hidden rounded-[14px] border border-line bg-white text-left shadow-sm transition hover:border-brand"
+                  className="group relative block h-full w-full overflow-hidden short:flex short:h-[196px] rounded-[14px] border border-line bg-white text-left shadow-sm transition hover:border-brand"
                   label={<>
-                    <Image src={DOCTOR.photo} alt={`${DOCTOR.name}, physician`} width={720} height={900} sizes="(min-width: 1024px) 270px, 50vw" className="aspect-[16/11] w-full object-cover object-[50%_18%] lg:aspect-[16/10]" />
-                    <span className="block p-3"><span className="block font-display text-[16px] font-bold leading-tight text-navy lg:text-lg">Book a doctor</span><span className="mt-0.5 block text-[13px] text-slate-600">Hotel visit · ${MEDICAL_PRICES.hotel} USD</span></span>
+                    <Image src={DOCTOR.photo} alt={`${DOCTOR.name}, physician`} width={720} height={900} sizes="(min-width: 1024px) 270px, 50vw" className="aspect-[16/11] w-full object-cover object-[50%_18%] lg:aspect-[16/10] short:aspect-auto short:h-full short:w-[44%] short:shrink-0" />
+                    <span className="block p-3 short:self-end"><span className="block font-display text-[16px] font-bold leading-tight text-navy lg:text-lg">Book a doctor</span><span className="mt-0.5 block text-[13px] text-slate-600">Hotel visit · ${MEDICAL_PRICES.hotel} USD</span></span>
                     <span aria-hidden className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand shadow"><IconArrow className="h-4 w-4 -rotate-45" /></span>
                   </>} />
               </li>
               <li>
-                <Link href="/iv-therapy" className="group relative block h-full overflow-hidden rounded-[14px] border border-line bg-white shadow-sm transition hover:border-brand">
-                  <Image src="/images/iv/hydration-boost.jpg" alt="CMC Pharmacy Cabo Hydration Boost IV bag" width={1254} height={1254} sizes="(min-width: 1024px) 270px, 50vw" className="aspect-[16/11] w-full object-cover object-[50%_43%] lg:aspect-[16/10]" />
-                  <span className="block p-3"><span className="block font-display text-[16px] font-bold leading-tight text-navy lg:text-lg">Book IV therapy</span><span className="mt-0.5 block text-[13px] text-slate-600">Mobile · from ${PRICE_FROM} USD</span></span>
+                <Link href="/iv-therapy" className="group relative block h-full overflow-hidden short:flex short:h-[196px] rounded-[14px] border border-line bg-white shadow-sm transition hover:border-brand">
+                  <Image src="/images/iv/hydration-boost.jpg" alt="CMC Pharmacy Cabo Hydration Boost IV bag" width={1254} height={1254} sizes="(min-width: 1024px) 270px, 50vw" className="aspect-[16/11] w-full object-cover object-[50%_43%] short:object-[10%_50%] lg:aspect-[16/10] short:aspect-auto short:h-full short:w-[44%] short:shrink-0" />
+                  <span className="block p-3 short:self-end"><span className="block font-display text-[16px] font-bold leading-tight text-navy lg:text-lg">Book IV therapy</span><span className="mt-0.5 block text-[13px] text-slate-600">Mobile · from ${PRICE_FROM} USD</span></span>
                   <span aria-hidden className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand shadow"><IconArrow className="h-4 w-4 -rotate-45" /></span>
                 </Link>
               </li>
