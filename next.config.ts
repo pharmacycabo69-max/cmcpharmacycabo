@@ -3,6 +3,9 @@ import merged from "./content/merged-pages.json";
 import retired from "./content/retired-products.json";
 
 const nextConfig: NextConfig = {
+  // lib/content.ts fingerprints post photos from /public at build time, so the tracer copied the whole folder (~210 MB)
+  // into 13 functions. Every page that shows those photos is static and the CDN serves /public: no function reads it.
+  outputFileTracingExcludes: { "/**": ["./public/**/*"] },
   images: { formats: ["image/avif", "image/webp"], qualities: [60, 75] },
   // Pre-migration (WordPress/Yoast) sitemap URLs and /sitemap.xml serve the current sitemap index
   async rewrites() {
